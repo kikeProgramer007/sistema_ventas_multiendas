@@ -1,0 +1,108 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Tema "Verde farmacia" (predeterminado). Solo colores: la estructura es la misma.
+   Se activa con <html data-skin="skin-verde"> (así también alcanza a modales,
+   calendarios y avisos, que se dibujan fuera del layout). En modo oscuro no aplica.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html[data-skin="skin-verde"]:not(.modo-oscuro) {
+  --v-oscuro: #0b4a37;      /* barra y menú */
+  --v-oscuro-2: #083a2c;    /* parte baja del menú */
+  --v-activo: #1a8456;      /* ítem activo del menú */
+  --v-primario: #167a50;    /* botones, enlaces, selección */
+  --v-primario-hover: #11633f;
+  --v-claro: #e8f4ee;       /* fondos suaves */
+  --v-borde: #dfe9e4;
+  --v-fondo: #f4f7f5;       /* fondo de la página */
+}
+
+/* Variables del tema compacto (las usan muchos componentes). */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .tema-compacto {
+  --c-primario: var(--v-primario);
+  --c-primario-hover: var(--v-primario-hover);
+  --c-barra: var(--v-oscuro);
+  --c-menu: var(--v-oscuro);
+  --c-menu-activo: var(--v-activo);
+  --c-fondo: var(--v-fondo);
+  --c-borde: var(--v-borde);
+  --c-texto: #1f2d2a;
+}
+
+/* ───────── Barra superior ───────── */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .navbar { background: var(--v-oscuro); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .ace-nav > li > a:hover,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .ace-nav > li.open > a { background: rgba(255, 255, 255, .1); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .ace-nav > li.indicador-conexion { color: #cfe5da; }
+
+/* ───────── Menú lateral ───────── */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .sidebar.responsive {
+  background: linear-gradient(180deg, #0d4f3b 0%, var(--v-oscuro-2) 100%);
+  border-right: 0;
+}
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li { border-color: rgba(255, 255, 255, .06); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li.nav-grupo { background: transparent; color: #8fc0aa; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li > a { background: transparent; color: #d9ebe2; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li > a:hover,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li > a:focus { background: rgba(255, 255, 255, .08); color: #fff; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li.active > a,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li.active > a:hover { background: var(--v-activo); color: #fff; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li.active > a > .menu-icon { color: #fff; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .nav-list > li.active.highlight > a { box-shadow: inset 4px 0 0 #7fd1a8; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .sidebar-toggle { background: var(--v-oscuro-2); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .sidebar-collapse-button,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .sidebar-toggle > button > .ace-icon { background: transparent; border-color: rgba(255, 255, 255, .35); color: #cfe5da; }
+
+/* ───────── Encabezado y contenido ───────── */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .page-bar-titulo h1 { color: #0f5a44; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .page-bar-migas > li > a { color: var(--v-primario); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .widget-header > .widget-title > .fa { color: var(--v-primario); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .widget-header > .widget-title { color: #1f3b33; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .page-content a:not(.btn),
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .btn-enlace { color: var(--v-primario); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .page-content a:not(.btn):hover,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .btn-enlace:hover { color: var(--v-primario-hover); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app h4.header.blue { color: var(--v-primario) !important; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pantalla-carga { color: var(--v-primario); }
+
+/* Total a cobrar de la caja */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .cobro-total { background: linear-gradient(135deg, #0f5a44, var(--v-oscuro)); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .cobro-total span { color: #a9d4bf; }
+
+/* ───────── Botones, paginación, pestañas y campos (incluye modales y calendarios) ───────── */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-primary,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-primary:focus,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-primary.focus { background-color: var(--v-primario) !important; border-color: var(--v-primario); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-primary:hover,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-primary:active,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-primary.active,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .open > .btn-primary.dropdown-toggle { background-color: var(--v-primario-hover) !important; border-color: var(--v-primario-hover); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-white.btn-primary,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-white.btn-primary:focus { background-color: #fff !important; border-color: #8cc2a8; color: var(--v-primario) !important; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .btn-white.btn-primary:hover { background-color: var(--v-claro) !important; border-color: var(--v-primario); color: var(--v-primario-hover) !important; }
+
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pagination > .active > a,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pagination > .active > a:hover,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pagination > .active > a:focus { background-color: var(--v-primario); border-color: var(--v-primario); color: #fff !important; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pagination > li:not(.active):not(.disabled) > a { color: var(--v-primario); }
+
+html[data-skin="skin-verde"]:not(.modo-oscuro) .nav-tabs > li.active > a,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .nav-tabs > li.active > a:hover,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .nav-tabs > li.active > a:focus { border-top-color: var(--v-primario); color: #0f5a44; }
+
+html[data-skin="skin-verde"]:not(.modo-oscuro) .form-control:focus { border-color: #5fae88; box-shadow: 0 0 0 2px rgba(22, 122, 80, .12); }
+
+/* Calendario */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .datepicker td.active,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .datepicker td.active:hover,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .datepicker span.active,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .datepicker-months .month.active,
+html[data-skin="skin-verde"]:not(.modo-oscuro) .datepicker-years .year.active { background: var(--v-primario) !important; color: #fff; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .popup-fecha td.day.range:not(.active) { background: var(--v-claro); }
+
+/* Ventanas de SweetAlert */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .swal2-styled.swal2-confirm { background-color: var(--v-primario); }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px rgba(22, 122, 80, .35); }
+
+/* Íconos de acción de las tablas (editar, escuchar…) y controles de rango */
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .btn-icono.blue { color: var(--v-primario) !important; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app .btn-icono.blue:hover { color: var(--v-primario-hover) !important; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) input[type="range"] { accent-color: var(--v-primario); }

@@ -1,0 +1,47 @@
+.cotiza .widget-box {
+  margin-bottom: 8px;
+}
+.cotiza .resultado {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--ph-border);
+}
+.cotiza .resultado[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.cotiza td input {
+  width: 80px;
+}
+.cotiza .form-control,
+.cotiza .btn {
+  margin: 3px 4px 3px 0;
+}
+.cotiza article {
+  overflow: auto;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body:has(.detalle-cot)
+    :is(.navbar, .sidebar, .footer, .breadcrumbs, .page-header, .widget-header, .ace-settings-container),
+  .cotiza > :not(.detalle-cot),
+  .detalle-cot .widget-main > :not(article) {
+    display: none !important;
+  }
+  body:has(.detalle-cot) :is(.main-content, .page-content, .main-content-inner, .detalle-cot, .widget-body, .widget-main) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .detalle-cot article {
+    overflow: visible;
+  }
+  .detalle-cot tr {
+    break-inside: avoid;
+  }
+}

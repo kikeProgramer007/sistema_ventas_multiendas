@@ -1,0 +1,13 @@
+.playwright-cli/
+output/playwright/
+output/pdf/
+output/backups/
+
+# Sistema anterior (PHP) y plantilla Ace original (legacy/ace-master): solo de referencia, no se suben
+legacy/
+
+# Instalador de colaboradores generado (se sirve desde el servidor)
+descargas/
+
+# Servicio de licencias: proyecto independiente (tiene su propio repositorio)
+licencias/

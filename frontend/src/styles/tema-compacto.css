@@ -1,0 +1,1224 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Tema compacto sobre Ace Admin.
+   Solo ajusta TAMAÑOS y ESPACIADOS. Los colores son los de Ace y farmacia.css.
+   Todas las reglas usan .tema-compacto para ganar a farmacia.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.tema-compacto {
+  /* Colores tomados de farmacia.css y Ace (no se cambian): */
+  --c-primario: #277bb6;
+  --c-primario-hover: #1d6497;
+  --c-texto: #20364c;
+  --c-texto-2: #435c70;
+  --c-texto-3: #667c90;
+  --c-borde: #e0e8ef;
+  --c-fondo: #ffffff;
+  --c-superficie: #ffffff;
+  --c-barra: #404040;
+  --c-menu: #dbdbdb;
+  --c-menu-activo: #f3faff;
+  --alto-barra: 44px;
+  --ancho-menu: 200px;
+  --radio: 6px;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 13px;
+  color: var(--c-texto);
+}
+
+/* ───────── Barra superior ───────── */
+.pharmacy-app.tema-compacto .navbar { height: var(--alto-barra); min-height: var(--alto-barra); background: var(--c-barra); }
+.pharmacy-app.tema-compacto .navbar .navbar-brand { height: var(--alto-barra); padding: 12px 0; font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+.pharmacy-app.tema-compacto .ace-nav > li { height: var(--alto-barra); line-height: var(--alto-barra); }
+.pharmacy-app.tema-compacto .ace-nav > li > a { background: transparent; padding: 0 10px; gap: 8px; }
+.pharmacy-app.tema-compacto .ace-nav > li > a:hover,
+.pharmacy-app.tema-compacto .ace-nav > li.open > a { background: #353535; }
+.tema-compacto .user-avatar { width: 28px; height: 28px; font-size: 13px; }
+.pharmacy-app.tema-compacto .user-info { line-height: 15px; font-size: 13px; }
+.tema-compacto .user-info small { font-size: 10px; }
+.pharmacy-app.tema-compacto .dropdown-menu { min-width: 200px; border-radius: var(--radio); }
+.pharmacy-app.tema-compacto .dropdown-menu > li > a { padding: 8px 14px; font-size: 13px; }
+
+/* ───────── Menú lateral ───────── */
+.pharmacy-app.tema-compacto .main-container { padding-top: var(--alto-barra); background: var(--c-fondo); }
+.pharmacy-app.tema-compacto .main-container:before { background: var(--c-fondo); }
+.pharmacy-app.tema-compacto .sidebar.sidebar-fixed {
+  top: var(--alto-barra); width: var(--ancho-menu); height: calc(100vh - var(--alto-barra));
+  background: var(--c-menu); border-right: 1px solid #a4c6dd;
+  display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: thin;
+}
+.pharmacy-app.tema-compacto .sidebar + .main-content { margin-left: var(--ancho-menu); }
+.pharmacy-app.tema-compacto .nav-list { flex: 1; padding: 0; }
+.pharmacy-app.tema-compacto .nav-list > li { margin: 0; border: 0; border-top: 1px solid #f2f2f2; border-bottom: 1px solid #c8c8c8; }
+.pharmacy-app.tema-compacto .nav-list > li.nav-grupo {
+  padding: 10px 12px 4px; color: #666; font-size: 9px; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase; background: var(--c-menu); border-top: 0; border-bottom: 0;
+}
+.pharmacy-app.tema-compacto .nav-list > li > a {
+  display: flex; align-items: center; height: 34px; padding: 0 9px; margin: 0;
+  border-radius: 0; background: #e3e3e3; color: #5a5a5a; font-size: 13px;
+}
+.pharmacy-app.tema-compacto .nav-list > li > a > .menu-icon { width: 22px; margin-right: 8px; font-size: 15px; text-align: center; color: inherit; }
+.pharmacy-app.tema-compacto .nav-list > li > a:hover,
+.pharmacy-app.tema-compacto .nav-list > li > a:focus { background: #fff; color: #337dbb; }
+.pharmacy-app.tema-compacto .nav-list > li.active > a,
+.pharmacy-app.tema-compacto .nav-list > li.active > a:hover { background: var(--c-menu-activo); color: #337dbb; font-weight: 600; }
+.pharmacy-app.tema-compacto .nav-list > li.active > a > .menu-icon { color: #4d96cb; }
+.pharmacy-app.tema-compacto .sidebar-toggle { background: #d0d0d0; padding: 6px 0; }
+.pharmacy-app.tema-compacto .sidebar-toggle:before { display: none; }
+.pharmacy-app.tema-compacto .sidebar-toggle > button > .ace-icon { font-size: 13px; }
+
+/* Menú contraído: solo íconos */
+.pharmacy-app.tema-compacto .sidebar.sidebar-fixed.menu-min { width: 52px; }
+.pharmacy-app.tema-compacto .sidebar.menu-min + .main-content { margin-left: 52px; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-grupo,
+.pharmacy-app.tema-compacto .sidebar.menu-min .menu-pronto { display: none; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > a { justify-content: center; padding: 0; margin: 0; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > a > .menu-icon { flex: none; width: auto; margin: 0; font-size: 15px; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > a > .menu-text { display: none; }
+/* Al pasar el cursor: el nombre y el submenú salen flotando a la derecha del ícono (como el menú contraído de Ace). */
+.pharmacy-app.tema-compacto .sidebar.sidebar-fixed.menu-min { overflow: visible; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li { position: relative; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li:hover > a > .menu-text,
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > a:focus-visible > .menu-text {
+  display: flex; align-items: center; position: absolute; z-index: 1025; left: 100%; top: 0; height: 100%; width: 200px;
+  padding: 0 14px; margin: 0; border: 1px solid #c8d6e0; border-left: 0; background: #f5f7f9; color: #337dbb;
+  font-weight: 600; text-align: left; white-space: nowrap; box-shadow: 3px 3px 10px rgba(0, 0, 0, .15);
+}
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu { left: 100%; top: 100%; margin-top: -1px; width: 200px; border: 1px solid #c8d6e0; border-left: 0; background: #fff; box-shadow: 3px 4px 10px rgba(0, 0, 0, .15); }
+/* Igual que Ace: se muestra solo con el cursor encima. Con teclado (Tab), mientras el foco esté dentro;
+   un clic con el mouse no deja el foco "visible", así el menú no se queda abierto al mover el cursor a otro ícono. */
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li:has(:focus-visible) > .submenu { display: block !important; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li > a { display: block; padding: 8px 14px 8px 30px; margin: 0; color: #4c5b66; background: #fff; border-top: 1px dotted #e4e8eb; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li:first-child > a { border-top: 0; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li > a:hover { background: #f1f5f9; color: #337dbb; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li.active > a { color: #337dbb !important; background: #eaf3fa !important; font-weight: 600; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li.active > a { color: #167a50 !important; background: #e8f4ee !important; }
+html[data-skin="skin-verde"]:not(.modo-oscuro) .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li:hover > a > .menu-text { color: #167a50; }
+html.modo-oscuro .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu,
+html.modo-oscuro .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li > a { background: var(--o-superficie-2); border-color: var(--o-borde); color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li.active > a,
+html.modo-oscuro .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li > a:hover { background: var(--o-hover) !important; color: #8cc4ee !important; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li > a > .menu-icon { display: inline-block; left: 12px; }
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .arrow,
+.pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > a > .arrow { display: none !important; }
+
+/* ───────── Encabezado de página ───────── */
+.pharmacy-app.tema-compacto .page-content { padding: 16px 20px 20px; background: transparent; }
+.page-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.page-bar-titulo h1 { margin: 0; font-size: 20px; font-weight: 400; color: #2679b5; }
+.page-bar-desc { display: block; margin-top: 2px; color: #8089a0; font-size: 12px; }
+.pharmacy-app.tema-compacto .page-bar-migas { margin: 0; padding: 0; background: none; font-size: 12px; }
+.pharmacy-app.tema-compacto .page-bar-migas > li,
+.pharmacy-app.tema-compacto .page-bar-migas > li > a { color: #4b7698; }
+.pharmacy-app.tema-compacto .page-bar-migas > li.active { color: #555; }
+.pharmacy-app.tema-compacto .page-bar-migas > li + li:before { padding: 0 6px; }
+.bienvenida { margin: -6px 0 14px; color: var(--c-texto-2); }
+
+/* ───────── Tarjetas (widget-box) ───────── */
+.pharmacy-app.tema-compacto .widget-box { margin: 0 0 16px; border: 1px solid var(--c-borde); border-radius: var(--radio); box-shadow: 0 1px 2px #1f2d3d0a; }
+.pharmacy-app.tema-compacto .widget-header { min-height: 42px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--c-borde); border-radius: var(--radio) var(--radio) 0 0; background: var(--c-superficie); }
+.pharmacy-app.tema-compacto .widget-header > .widget-title { line-height: 40px; font-size: 13px; font-weight: 600; color: #315570; }
+.pharmacy-app.tema-compacto .widget-header .fa { color: #3b88b9; margin-right: 6px; }
+.pharmacy-app.tema-compacto .widget-main.padding-8 { padding: 0; }
+.pharmacy-app.tema-compacto .widget-body { border-radius: 0 0 var(--radio) var(--radio); }
+
+/* Botones */
+.pharmacy-app.tema-compacto .btn { border-width: 1px; border-radius: 4px; text-shadow: none; box-shadow: none; font-weight: 500; transition: background .12s, border-color .12s; }
+.pharmacy-app.tema-compacto .btn-sm { padding: 4px 12px; font-size: 12px; line-height: 18px; }
+.pharmacy-app.tema-compacto .btn .fa { margin-right: 4px; }
+.btn-enlace { color: var(--c-primario); font-size: 12px; font-weight: 600; }
+.btn-enlace:hover { color: var(--c-primario-hover); text-decoration: none; }
+
+/* ───────── Tablas ───────── */
+.tema-compacto .tabla-toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--c-borde); }
+.tema-compacto .tabla-mostrar { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--c-texto-2); font-size: 12px; font-weight: 400; }
+.tema-compacto .tabla-mostrar select { width: 64px; height: 28px; padding: 2px 6px; }
+.tema-compacto .tabla-buscar { margin-left: auto; width: 240px; max-width: 100%; }
+.pharmacy-app.tema-compacto .tabla-buscar input { width: 100%; height: 30px; padding-left: 28px; border-radius: 4px !important; }
+.tema-compacto .tabla-buscar > .ace-icon { left: 3px; color: var(--c-texto-3); line-height: 30px; }
+.pharmacy-app.tema-compacto .table-responsive { border: 0; border-radius: 0; }
+.pharmacy-app.tema-compacto .table { margin: 0; font-size: 13px; color: var(--c-texto); }
+.pharmacy-app.tema-compacto .table > thead > tr > th {
+  padding: 7px 10px; font-size: 11px;
+}
+.pharmacy-app.tema-compacto .table > tbody > tr > td { padding: 6px 10px; vertical-align: middle; }
+.pharmacy-app.tema-compacto .table .dataTables_empty { padding: 28px 12px; color: var(--c-texto-3); }
+.tema-compacto .tabla-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--c-borde); }
+.pharmacy-app.tema-compacto .dataTables_info { padding: 0; color: var(--c-texto-3); font-size: 12px; }
+.pharmacy-app.tema-compacto .pagination { margin: 0; }
+.pharmacy-app.tema-compacto .pagination > li > a,
+.pharmacy-app.tema-compacto .pagination > li > span { min-width: 28px; height: 28px; padding: 0 8px; margin: 0 1px; line-height: 26px; text-align: center; }
+.pharmacy-app.tema-compacto .pagination > .active > a { background: var(--c-primario); border-color: var(--c-primario); color: #fff; }
+
+.tema-compacto .producto-nombre { color: var(--c-texto); font-weight: 600; }
+.tema-compacto .producto-sub { color: var(--c-texto-3); }
+.tema-compacto .codigo-barras { color: var(--c-texto-2); font-size: 12px; }
+.tema-compacto .col-id { color: var(--c-texto-3); }
+
+/* Badges y etiquetas: colores de Ace, solo tamaño compacto */
+
+/* Íconos de acción */
+.tema-compacto .action-buttons { gap: 2px; }
+.tema-compacto .btn-icono { width: 26px; height: 26px; }
+.tema-compacto .btn-icono .bigger-130 { font-size: 14px; }
+
+/* ───────── Indicadores (infobox) ─────────
+   Diseño original de Ace (borde punteado, ícono redondo); la fila solo las acomoda una tras otra. */
+.pharmacy-app .fila-indicadores { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 10px; margin-bottom: 12px; }
+/* Cada tarjeta mide lo que necesita su texto (mínimo el tamaño de Ace, 210×66): la descripción
+   siempre cabe en una línea. Solo si no entra en la pantalla, el texto baja y la tarjeta crece en alto. */
+.pharmacy-app .fila-indicadores > .tooltip-ancla-bloque,
+.pharmacy-app .fila-indicadores .infobox { flex: 0 0 auto; width: auto; min-width: 210px; max-width: 100%; height: auto; min-height: 66px; margin: 0; }
+.pharmacy-app .fila-indicadores > .tooltip-ancla-bloque > .infobox { width: 100%; min-width: 0; }
+.pharmacy-app .fila-indicadores .infobox > .infobox-data { min-width: 0; max-width: calc(100% - 46px); vertical-align: top; }
+.pharmacy-app .fila-indicadores .infobox > .infobox-data > .infobox-data-number { white-space: nowrap; }
+.pharmacy-app .fila-indicadores .infobox .infobox-content { max-width: none; white-space: nowrap; line-height: 18px; padding-bottom: 2px; }
+@media (max-width: 600px) {
+  .pharmacy-app .fila-indicadores > .tooltip-ancla-bloque,
+  .pharmacy-app .fila-indicadores .infobox { flex: 1 1 100%; }
+  .pharmacy-app .fila-indicadores .infobox .infobox-content { white-space: normal; }
+}
+.pharmacy-app .infobox-boton { cursor: pointer; font: inherit; }
+.pharmacy-app .infobox-boton:hover { box-shadow: 0 2px 8px #20364c1a; }
+.tema-compacto .infobox-activo { border-style: solid; border-color: var(--c-primario) !important; }
+
+/* ───────── Formularios y modal ───────── */
+.pharmacy-app.tema-compacto label { color: var(--c-texto-2); font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.pharmacy-app.tema-compacto .form-group { margin-bottom: 12px; }
+.pharmacy-app.tema-compacto .form-control { height: 32px; padding: 5px 10px; font-size: 13px; }
+.pharmacy-app.tema-compacto .input-group-addon { height: 32px; padding: 0 10px; font-size: 12px; }
+.pharmacy-app.tema-compacto .input-group .form-control:first-child { border-radius: 4px 0 0 4px !important; }
+.pharmacy-app.tema-compacto .input-group .form-control:last-child { border-radius: 0 4px 4px 0 !important; }
+.pharmacy-app.tema-compacto .help-block { font-size: 11px; margin-top: 3px; }
+
+.modal-raiz.tema-compacto .modal-dialog { margin-top: 70px; }
+.modal-raiz.tema-compacto .modal-content { border-radius: 8px; box-shadow: 0 12px 40px #0f1a2440; }
+.modal-raiz.tema-compacto .modal-header { padding: 12px 16px; }
+.modal-raiz.tema-compacto .modal-title { font-size: 15px; }
+.modal-raiz.tema-compacto .modal-header .close { margin-top: 0; font-size: 22px; opacity: .4; }
+.modal-raiz.tema-compacto .modal-body { padding: 16px; }
+.modal-raiz.tema-compacto .modal-body .header { margin: 0 0 12px; padding-bottom: 4px; font-size: 14px; }
+.modal-raiz.tema-compacto .modal-body .row + .header { margin-top: 4px; }
+.modal-raiz.tema-compacto .modal-footer { padding: 10px 16px; }
+.modal-raiz.tema-compacto .interruptor { margin-top: 2px; min-height: 32px; }
+
+/* ───────── Inicio ───────── */
+.tema-compacto .accesos-rapidos { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; padding: 12px; }
+.acceso-rapido {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 72px;
+  border: 1px solid var(--c-borde); border-radius: var(--radio); color: var(--c-texto-2) !important; font-size: 12px;
+  text-align: center; text-decoration: none !important; transition: border-color .12s, background .12s;
+}
+.acceso-rapido > .ace-icon { font-size: 18px; color: var(--c-primario); }
+.acceso-rapido:hover { border-color: #b8d3ea; background: #f6faff; color: var(--c-texto) !important; }
+.tema-compacto .tabla-atencion td { padding: 8px 14px !important; }
+.tema-compacto .padding-8 { padding: 14px; }
+
+/* ───────── Pie ───────── */
+.pharmacy-app.tema-compacto .pharmacy-footer { margin: 0 20px; padding: 10px 0 14px; border-top: 1px solid var(--c-borde); background: transparent; color: var(--c-texto-3); font-size: 11px; }
+.pharmacy-app.tema-compacto .pharmacy-footer .fa { color: var(--c-texto-3); }
+
+/* ───────── Responsive ───────── */
+@media (max-width: 991px) {
+  .pharmacy-app.tema-compacto .sidebar.responsive { margin-left: calc(-1 * var(--ancho-menu) - 10px); }
+  .pharmacy-app.tema-compacto .sidebar.responsive.display { margin-left: 0; }
+  .pharmacy-app.tema-compacto .sidebar.responsive + .main-content { margin-left: 0; }
+  .pharmacy-app.tema-compacto .navbar .navbar-toggle { margin: 7px 12px 0 0; }
+}
+@media (max-width: 600px) {
+  .pharmacy-app.tema-compacto .page-content { padding: 12px; }
+  .page-bar-migas { display: none; }
+  .tema-compacto .tabla-toolbar { flex-wrap: wrap; }
+  .tema-compacto .tabla-buscar { width: 100%; margin-left: 0; }
+  .pharmacy-app.tema-compacto .navbar .navbar-toggle { margin: 0 8px 0 0; }
+}
+
+/* ───────── Ajustes finos ───────── */
+
+/* Menú: una sola línea por ítem y sin los adornos de Ace (triángulo y barra lateral). */
+.pharmacy-app.tema-compacto .nav-list > li:before,
+.pharmacy-app.tema-compacto .nav-list > li:after,
+.pharmacy-app.tema-compacto .nav-list > li > a:before,
+.pharmacy-app.tema-compacto .nav-list > li > a:after,
+.pharmacy-app.tema-compacto .nav-list > li > .arrow { display: none !important; }
+.pharmacy-app.tema-compacto .nav-list > li > a > .menu-text {
+  flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  position: static; display: block; width: auto; height: auto; padding: 0; line-height: normal;
+  background: none; border: 0; box-shadow: none; color: inherit;
+}
+
+
+/* Enlace "Ver todos" de los widgets. */
+.pharmacy-app.tema-compacto .widget-toolbar .btn-enlace { font-size: 12px !important; line-height: 1; font-weight: 600; }
+.pharmacy-app.tema-compacto .widget-toolbar .btn-enlace .ace-icon { font-size: 12px; margin: 0 0 0 2px; color: inherit; }
+
+/* Lupa dentro del buscador. */
+.tema-compacto .tabla-buscar { position: relative; }
+.tema-compacto .tabla-buscar > .ace-icon { position: absolute; top: 0; left: 10px; padding: 0; font-size: 13px; }
+.pharmacy-app.tema-compacto .tabla-buscar input { padding-left: 30px; }
+
+/* Secciones todavía no migradas: visibles pero atenuadas. */
+.pharmacy-app.tema-compacto .nav-list > li.menu-pendiente > a { opacity: .5; }
+.pharmacy-app.tema-compacto .nav-list > li.menu-pendiente > a:hover { opacity: .8; }
+
+/* ───────── Personas (clientes y usuarios) ───────── */
+.celda-persona { display: flex; align-items: center; gap: 10px; }
+.avatar-iniciales {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border-radius: 50%; background: #e7f2f8; color: var(--c-primario); font-size: 11px; font-weight: 700; letter-spacing: .3px;
+}
+.avatar-iniciales.avatar-admin { background: var(--c-primario); color: #fff; }
+.lista-permisos { color: var(--c-texto-2); font-size: 12px; }
+
+/* Permisos con casillas de Ace */
+.grilla-permisos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-bottom: 6px; }
+.pharmacy-app.tema-compacto .opcion-permiso {
+  display: flex; align-items: center; margin: 0; padding: 8px 10px; border: 1px solid var(--c-borde); border-radius: var(--radio);
+  background: #fff; color: var(--c-texto); font-weight: 400; font-size: 13px; cursor: pointer; transition: border-color .12s, background .12s;
+}
+.pharmacy-app.tema-compacto .opcion-permiso:hover { border-color: #b8d3ea; background: #f6faff; }
+.pharmacy-app.tema-compacto .opcion-permiso:has(input:checked) { border-color: var(--c-primario); background: #eef5fc; }
+.opcion-permiso input.ace { position: absolute; opacity: 0; }
+.alerta-compacta { padding: 8px 12px; margin: 0; font-size: 12px; }
+.rol-fijo { margin: 4px 0 0; }
+
+/* Encabezado del menú de usuario */
+.pharmacy-app.tema-compacto .user-menu .dropdown-header { padding: 10px 14px 6px; color: var(--c-texto); font-size: 13px; font-weight: 600; }
+.pharmacy-app.tema-compacto .user-menu .dropdown-header small { color: var(--c-texto-3); font-weight: 400; font-size: 11px; }
+
+/* Campos con ícono (input-icon de Ace): dejar espacio para el ícono. */
+.pharmacy-app.tema-compacto .input-icon > input.form-control { padding-left: 30px; }
+.pharmacy-app.tema-compacto .input-icon.input-icon-right > input.form-control { padding-left: 10px; padding-right: 30px; }
+.pharmacy-app.tema-compacto .input-icon > .ace-icon { top: 0; line-height: 32px; left: 10px; font-size: 13px; color: var(--c-texto-3); }
+.pharmacy-app.tema-compacto .input-icon.input-icon-right > .ace-icon { left: auto; right: 10px; }
+.pharmacy-app.tema-compacto .tabla-buscar > input.form-control { padding-left: 30px; }
+.pharmacy-app.tema-compacto .tabla-buscar > .ace-icon { line-height: 30px; }
+
+/* ═════════════ Tiempo real ═════════════ */
+.pharmacy-app.tema-compacto .ace-nav > li.indicador-conexion { display: flex; align-items: center; gap: 6px; padding: 0 12px; color: #9fb1c2; font-size: 11px; cursor: default; }
+.punto-conexion { width: 8px; height: 8px; border-radius: 50%; background: #8a98a6; }
+.punto-conexion.conectado { background: #3ecf8e; box-shadow: 0 0 0 3px #3ecf8e33; }
+.punto-conexion.conectando { background: #f5b942; animation: parpadeo 1s infinite; }
+.punto-conexion.desconectado { background: #e5534b; }
+@keyframes parpadeo { 50% { opacity: .3; } }
+@media (max-width: 600px) { .texto-conexion { display: none; } }
+
+/* ═════════════ Caja (nueva venta) ═════════════ */
+.padding-buscador { padding: 12px 14px; border-bottom: 1px solid var(--c-borde); }
+.buscador-venta { position: relative; }
+.pharmacy-app.tema-compacto .buscador-venta .form-control.input-lg { height: 44px; padding-left: 38px; font-size: 15px; }
+.pharmacy-app.tema-compacto .buscador-venta .input-icon > .ace-icon { line-height: 44px; left: 13px; font-size: 16px; color: var(--c-primario); }
+.resultados-venta {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); max-height: 360px; overflow-y: auto; margin: 0; padding: 4px;
+  list-style: none; background: #fff; border: 1px solid var(--c-borde); border-radius: var(--radio); box-shadow: 0 10px 30px #1f2d3d26;
+}
+.resultados-venta > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 4px; cursor: pointer; }
+.resultados-venta > li.resaltado { background: #eef5fc; }
+.resultados-venta > li.bloqueado { opacity: .55; cursor: not-allowed; }
+.resultados-venta > li.sin-resultados { color: var(--c-texto-3); cursor: default; }
+.resultados-venta > li.resultados-titulo { padding: 4px 10px; color: var(--c-texto-3); font-size: 11px; font-weight: 600; text-transform: uppercase; cursor: default; }
+.resultado-info small,
+.resultado-meta { display: block; color: var(--c-texto-3); font-size: 11px; line-height: 1.45; margin-top: 2px; }
+.resultado-nombre { font-size: 13px; }
+.resultado-codigo { margin-right: 6px; }
+.resultado-lab {
+  display: inline-block; padding: 0 6px; border-radius: 3px;
+  background: #e8f2fa; color: #2b6a96; font-weight: 700; font-size: 11px; letter-spacing: .2px;
+}
+.resultado-datos { display: flex; align-items: center; gap: 12px; flex: none; }
+.resultado-stock { width: 100%; text-align: right; white-space: nowrap; }
+.resultado-stock .badge, .resultado-stock .label { display: inline-block; min-width: 6.5rem; text-align: center; }
+.resultado-precios { width: 100%; text-align: right; }
+.resultado-precio { display: block; font-size: 15px; font-weight: 700; color: var(--c-texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.carrito-vacio { padding: 48px 16px; text-align: center; color: var(--c-texto-3); }
+.carrito-vacio > .ace-icon { font-size: 36px; color: #cfd7df; }
+.carrito-vacio p { margin: 10px 0 2px; color: var(--c-texto-2); font-size: 14px; }
+.pharmacy-app.tema-compacto .tabla-carrito > tbody > tr > td { padding: 8px 12px; }
+.pharmacy-app.tema-compacto .tabla-carrito > tfoot > tr.fila-total > td {
+  padding: 10px 12px; background: #f3f6f9; border-top: 2px solid var(--c-borde);
+}
+.control-cantidad { width: 118px; margin: 0 auto; }
+.pharmacy-app.tema-compacto .control-cantidad .form-control { height: 30px; padding: 0 4px; border-radius: 0 !important; -moz-appearance: textfield; }
+.control-cantidad input::-webkit-outer-spin-button, .control-cantidad input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pharmacy-app.tema-compacto .control-cantidad .btn { height: 30px; padding: 0 9px; }
+.pharmacy-app.tema-compacto .control-cantidad .input-group-btn:first-child .btn { border-radius: 4px 0 0 4px; }
+.pharmacy-app.tema-compacto .control-cantidad .input-group-btn:last-child .btn { border-radius: 0 4px 4px 0; }
+.pharmacy-app.tema-compacto .control-cantidad .btn .fa { margin: 0; font-size: 10px; }
+.pharmacy-app.tema-compacto .input-descuento { width: 90px; height: 30px; margin-left: auto; }
+.importe-linea { font-weight: 600; font-size: 14px; white-space: nowrap; }
+
+.panel-cobro { padding: 14px; }
+.cobro-seccion { margin-bottom: 14px; }
+.pharmacy-app.tema-compacto .cobro-etiqueta { display: block; margin-bottom: 5px; color: var(--c-texto-3); font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+.cliente-elegido { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--c-borde); border-radius: var(--radio); background: #f8fafb; }
+.cliente-elegido .ace-icon { color: var(--c-texto-3); }
+.cliente-nombre { flex: 1; font-weight: 600; }
+.cliente-elegido .btn-enlace, .buscador-cliente .btn-enlace { background: none; border: 0; padding: 0; }
+.resultados-cliente { margin: 4px 0; padding: 0; list-style: none; max-height: 180px; overflow-y: auto; border: 1px solid var(--c-borde); border-radius: var(--radio); }
+.resultados-cliente li + li { border-top: 1px solid #eef1f4; }
+.resultados-cliente button { display: block; width: 100%; padding: 7px 10px; border: 0; background: #fff; text-align: left; }
+.resultados-cliente button:hover { background: #eef5fc; }
+.resultados-cliente .sin-resultados { padding: 8px 10px; color: var(--c-texto-3); font-size: 12px; }
+
+.cobro-resumen { margin: 0 0 10px; }
+.cobro-resumen > div { display: flex; justify-content: space-between; padding: 4px 0; color: var(--c-texto-2); }
+.cobro-resumen dt { font-weight: 400; }
+.cobro-resumen dd { margin: 0; }
+.cobro-resumen .descuento dd { color: #1e7b3c; }
+.cobro-total { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radio); background: var(--c-barra); color: #fff; }
+.cobro-total span { color: #9fb1c2; font-size: 12px; }
+.cobro-total strong { font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+.billetes { display: flex; gap: 4px; margin-top: 6px; }
+.pharmacy-app.tema-compacto .billetes .btn { flex: 1; padding: 3px 0; font-size: 12px; }
+.cobro-cambio { display: flex; align-items: baseline; justify-content: space-between; margin: -4px 0 14px; padding: 10px 14px; border-radius: var(--radio); background: #dff0d8; color: #3c763d; }
+.cobro-cambio strong { font-size: 20px; }
+/* Reparto mixto: QR + efectivo, legible como el bloque de cambio */
+.cobro-reparto { display: flex; gap: 8px; margin-top: 10px; }
+.cobro-reparto-item {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: var(--radio);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.cobro-reparto-item span {
+  font-size: 11px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; opacity: .85;
+}
+.cobro-reparto-item span .fa { margin-right: 4px; }
+.cobro-reparto-item strong { font-size: 18px; font-weight: 600; letter-spacing: -.3px; line-height: 1.2; }
+.cobro-reparto-qr { background: #d9edf7; color: #31708f; }
+.cobro-reparto-efectivo { background: #dff0d8; color: #3c763d; }
+.pharmacy-app.tema-compacto .btn-cobrar { height: 46px; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+.btn-cobrar kbd, .modal-footer kbd { margin-left: 6px; padding: 1px 5px; border-radius: 3px; background: #ffffff33; color: inherit; font-size: 10px; box-shadow: none; }
+
+/* Venta registrada + ticket */
+.venta-exitosa-cifras { display: flex; gap: 8px; margin-bottom: 12px; }
+.venta-exitosa-cifras > div { flex: 1; padding: 10px 12px; border: 1px solid var(--c-borde); border-radius: var(--radio); }
+.venta-exitosa-cifras span { display: block; color: var(--c-texto-3); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+.venta-exitosa-cifras strong { font-size: 20px; }
+.venta-exitosa-cifras .cifra-cambio { background: #dff0d8; border-color: #d6e9c6; color: #3c763d; }
+.visor-pdf { border: 1px solid var(--c-borde); border-radius: var(--radio); overflow: hidden; background: #f8fafb; }
+.visor-pdf-acciones { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--c-borde); background: #fff; }
+.visor-pdf-iframe { display: block; width: 100%; height: 380px; border: 0; background: #e9edf1; }
+.visor-pdf-cargando { padding: 60px 12px; text-align: center; color: var(--c-texto-3); }
+
+/* Historial */
+.filtro-periodo .btn { padding: 3px 10px; font-size: 12px; }
+.filtro-rango { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px 0; }
+.pharmacy-app.tema-compacto .filtro-rango label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+.datos-venta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.datos-venta dt { color: var(--c-texto-3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.datos-venta dd { margin: 2px 0 0; font-weight: 600; }
+.pharmacy-app.tema-compacto tfoot .fila-total td { font-size: 14px; font-weight: 700; border-top: 2px solid var(--c-borde); }
+
+/* ═════════════ Configuración ═════════════ */
+.padding-form { padding: 16px; }
+.vista-ticket { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 280px; margin: 16px auto; padding: 16px; border: 1px dashed #cfd7df; background: #fff; font-family: Helvetica, Arial, sans-serif; text-align: center; font-size: 12px; }
+.vista-ticket-nombre { font-size: 16px; }
+.vista-ticket hr { width: 100%; margin: 8px 0; border-top: 1px dashed #b9c3cc; }
+
+/* ═════════════ Reportes ═════════════ */
+.pharmacy-app.tema-compacto .pestanas-reporte { margin-bottom: 14px; border-bottom-color: var(--c-borde); }
+.pharmacy-app.tema-compacto .pestanas-reporte > li > a { padding: 8px 16px; border-radius: 6px 6px 0 0; color: var(--c-texto-2); font-weight: 600; font-size: 13px; }
+.pharmacy-app.tema-compacto .pestanas-reporte > li.active > a { color: var(--c-primario); border-color: var(--c-borde) var(--c-borde) transparent; border-top: 2px solid var(--c-primario); background: var(--c-fondo); }
+.filtros-reporte { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.filtros-reporte .filtro-rango { padding: 0; }
+.periodo-texto { margin-left: auto; color: var(--c-texto-3); font-size: 12px; }
+.pharmacy-app.tema-compacto .widget-toolbar .btn-enlace { background: none; border: 0; padding: 0 0 0 10px; }
+.pharmacy-app.tema-compacto .widget-toolbar .btn-enlace:disabled { color: var(--c-texto-3); cursor: not-allowed; }
+.padding-grafico { padding: 14px 14px 6px 4px; }
+.tabla-scroll { max-height: 300px; overflow-y: auto; }
+.nota-reporte { font-size: 12px; margin-top: -6px; }
+
+/* Gráfico de columnas (una serie, un tono) */
+.grafico { position: relative; }
+.grafico-grilla { stroke: #eef1f4; stroke-width: 1; }
+.grafico-base { stroke: #cfd7df; stroke-width: 1; }
+.grafico-eje { fill: var(--c-texto-3); font-size: 11px; }
+.grafico-columna { fill: var(--c-primario); }
+.grafico-banda { fill: #277bb60f; }
+.grafico-tooltip {
+  position: absolute; transform: translateX(-50%); padding: 6px 10px; border-radius: 4px; background: var(--c-barra); color: #fff;
+  font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px #0f1a2433;
+}
+
+/* Barra de dato dentro de tablas */
+.col-barra { width: 42%; }
+.barra-dato { display: flex; align-items: center; gap: 8px; }
+.barra-dato-pista { flex: 1; height: 8px; border-radius: 4px; background: #eef1f4; overflow: hidden; }
+.barra-dato-relleno { display: block; height: 100%; border-radius: 4px; background: var(--c-primario); }
+.barra-dato-texto { min-width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
+.contenido-pestana { padding-top: 4px; }
+/* Punto naranja en la pestaña con cambios sin guardar (Configuración). */
+.pestanas-reporte .pestana-cambios { margin-left: 5px; font-size: 7px; vertical-align: super; color: #f0ad4e; }
+/* Los íconos de los botones del encabezado conservan el color del botón. */
+.pharmacy-app.tema-compacto .widget-header .widget-toolbar .btn .fa { color: inherit; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DENSIDAD COMPACTA
+   Alturas y rellenos reducidos en tablas, botones, campos, selects y menú.
+   Va al final para tener prioridad. Solo tamaños: no cambia colores.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.tema-compacto { --alto-barra: 40px; --ancho-menu: 190px; --alto-control: 28px; font-size: 12.5px; }
+
+/* Barra superior */
+.pharmacy-app.tema-compacto .navbar .navbar-brand { padding: 10px 0; font-size: 15px; }
+.tema-compacto .user-avatar { width: 24px; height: 24px; font-size: 11px; }
+.pharmacy-app.tema-compacto .user-info { line-height: 13px; font-size: 12px; }
+.pharmacy-app.tema-compacto .dropdown-menu > li > a { padding: 6px 12px; font-size: 12px; }
+
+/* Menú lateral */
+.pharmacy-app.tema-compacto .nav-list > li > a { height: 30px; font-size: 12.5px; }
+.pharmacy-app.tema-compacto .nav-list > li > a > .menu-icon { font-size: 13px; width: 20px; margin-right: 6px; }
+.pharmacy-app.tema-compacto .nav-list > li.nav-grupo { padding: 7px 10px 3px; }
+.pharmacy-app.tema-compacto .sidebar-toggle { padding: 4px 0; }
+
+/* Página */
+.pharmacy-app.tema-compacto .page-content { padding: 10px 14px 14px; }
+.page-bar { margin-bottom: 10px; }
+.page-bar-titulo h1 { font-size: 17px; }
+.page-bar-desc { margin-top: 0; font-size: 11px; }
+.bienvenida { margin: -4px 0 10px; }
+.pharmacy-app.tema-compacto .pharmacy-footer { margin: 0 14px; padding: 6px 0 10px; }
+
+/* Tarjetas */
+.pharmacy-app.tema-compacto .widget-box { margin-bottom: 12px; }
+.pharmacy-app.tema-compacto .widget-header { min-height: 34px; padding: 0 8px 0 12px; }
+.pharmacy-app.tema-compacto .widget-header > .widget-title { line-height: 32px; font-size: 12.5px; }
+
+/* Botones */
+.pharmacy-app.tema-compacto .btn { padding: 3px 10px; font-size: 12px; line-height: 18px; }
+.pharmacy-app.tema-compacto .btn-sm { padding: 2px 9px; font-size: 12px; line-height: 18px; }
+.pharmacy-app.tema-compacto .btn-xs { padding: 1px 6px; font-size: 11px; line-height: 16px; }
+.pharmacy-app.tema-compacto .btn .fa { margin-right: 3px; }
+
+/* Campos, selects y grupos */
+.pharmacy-app.tema-compacto label { font-size: 11.5px; margin-bottom: 2px; }
+.pharmacy-app.tema-compacto .form-group { margin-bottom: 8px; }
+.pharmacy-app.tema-compacto .form-control,
+.pharmacy-app.tema-compacto select.form-control { height: var(--alto-control); padding: 3px 8px; font-size: 12.5px; }
+.pharmacy-app.tema-compacto select.form-control { padding-right: 22px; }
+.pharmacy-app.tema-compacto .input-group-addon { height: var(--alto-control); padding: 0 8px; font-size: 11.5px; }
+.pharmacy-app.tema-compacto .input-icon > .ace-icon { line-height: var(--alto-control); font-size: 12px; }
+.pharmacy-app.tema-compacto .input-icon > input.form-control { padding-left: 26px; }
+.pharmacy-app.tema-compacto .input-icon.input-icon-right > input.form-control { padding-left: 8px; padding-right: 26px; }
+.pharmacy-app.tema-compacto .help-block { font-size: 10.5px; margin-top: 2px; }
+
+/* Tablas: filas de ~30 px */
+.tema-compacto .tabla-toolbar { padding: 6px 10px; gap: 10px; }
+.tema-compacto .tabla-mostrar select { width: 58px; height: 26px; padding: 1px 4px; }
+.tema-compacto .tabla-buscar { width: 220px; }
+.pharmacy-app.tema-compacto .tabla-buscar input { height: 26px; padding-left: 26px; }
+.pharmacy-app.tema-compacto .tabla-buscar > .ace-icon { line-height: 26px; left: 8px; }
+.pharmacy-app.tema-compacto .table { font-size: 12.5px; }
+.pharmacy-app.tema-compacto .table > thead > tr > th { padding: 5px 8px; font-size: 11px; line-height: 1.3; }
+.pharmacy-app.tema-compacto .table > tbody > tr > td { padding: 4px 8px; line-height: 1.35; }
+.pharmacy-app.tema-compacto .table .dataTables_empty { padding: 16px 8px; }
+.tema-compacto .tabla-footer { padding: 5px 10px; }
+.pharmacy-app.tema-compacto .pagination > li > a,
+.pharmacy-app.tema-compacto .pagination > li > span { min-width: 24px; height: 24px; padding: 0 6px; line-height: 22px; font-size: 11.5px; }
+.pharmacy-app.tema-compacto .dataTables_info { font-size: 11.5px; }
+
+/* Texto secundario en la misma línea (nombre · detalle) para no duplicar la altura de la fila */
+.tema-compacto .producto-nombre { display: inline; font-size: 12.5px; }
+.tema-compacto .producto-sub { display: inline; margin-left: 6px; font-size: 11px; }
+.tema-compacto .celda-persona { gap: 7px; }
+.avatar-iniciales { width: 22px !important; height: 22px !important; font-size: 9px !important; letter-spacing: 0 !important; }
+.tema-compacto .btn-icono { width: 22px; height: 22px; }
+.tema-compacto .btn-icono .bigger-130 { font-size: 13px; }
+.tema-compacto .action-buttons { gap: 4px; }
+.col-acciones { width: 80px; }
+
+/* Indicadores */
+
+/* Filtro de estado dentro del encabezado de un widget (historial). */
+.pharmacy-app.tema-compacto .widget-toolbar .filtro-estado { width: 110px; height: 26px; padding: 1px 6px; }
+@media (max-width: 600px) {
+  .pharmacy-app.tema-compacto .widget-toolbar .filtro-estado { width: 84px; margin-right: 4px; }
+}
+
+/* Ajuste de lotes: motivos rápidos */
+.pharmacy-app .motivos-rapidos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -4px; }
+
+/* Nueva compra */
+.pharmacy-app .tabla-compra .col-cant { width: 118px; }
+.pharmacy-app .tabla-compra .col-monto { width: 110px; }
+.pharmacy-app .tabla-compra .col-vence { width: 150px; }
+.pharmacy-app .tabla-compra .col-lote { width: 110px; }
+.pharmacy-app .tabla-compra .col-stock-act,
+.pharmacy-app .tabla-compra .col-stock-nuevo { width: 88px; white-space: nowrap; }
+.pharmacy-app .tabla-compra .col-quitar { width: 34px; text-align: center; }
+.pharmacy-app .tabla-compra td { vertical-align: top; }
+.pharmacy-app .tabla-ingreso-stock .precio-cambiado { border-color: #f0ad4e; background: #fffbf0; }
+.pharmacy-app .ingreso-stock-ayuda { margin: 0 0 10px; font-size: 13px; }
+.modal-raiz .modal-dialog.modal-xl {
+  width: min(1120px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+}
+.modal-raiz .modal-dialog.modal-full,
+.modal-raiz .modal-dialog.modal-ingreso-stock {
+  width: calc(100vw - 16px);
+  max-width: none;
+  margin: 8px auto;
+}
+.modal-raiz .modal-full .modal-content,
+.modal-raiz .modal-ingreso-stock .modal-content {
+  height: calc(100vh - 16px);
+  display: flex;
+  flex-direction: column;
+}
+.modal-raiz .modal-full .modal-header,
+.modal-raiz .modal-ingreso-stock .modal-header,
+.modal-raiz .modal-full .modal-footer,
+.modal-raiz .modal-ingreso-stock .modal-footer {
+  flex: 0 0 auto;
+}
+.modal-raiz .modal-full .modal-body,
+.modal-raiz .modal-ingreso-stock .modal-body {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px;
+}
+.ingreso-stock-datos { margin-bottom: 4px; }
+.ingreso-stock-buscador { padding: 0 0 10px; }
+.ingreso-stock-vacio { padding: 28px 8px; }
+.ingreso-stock-tabla { margin-bottom: 0; }
+.pharmacy-app .tabla-ingreso-stock {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 980px;
+}
+.pharmacy-app .tabla-ingreso-stock th,
+.pharmacy-app .tabla-ingreso-stock td {
+  padding: 8px 10px;
+  vertical-align: middle;
+}
+.pharmacy-app .tabla-ingreso-stock .col-cant { width: 128px; }
+.pharmacy-app .tabla-ingreso-stock .col-monto { width: 118px; }
+.pharmacy-app .tabla-ingreso-stock .col-vence { width: 158px; }
+.pharmacy-app .tabla-ingreso-stock .col-subtotal { width: 88px; white-space: nowrap; }
+.ingreso-stock-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.ingreso-stock-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.pharmacy-app .vence-celda .no-vence { display: block; margin: 2px 0 0; font-size: 11px; font-weight: 400; color: var(--c-texto-3); }
+.pharmacy-app .vence-celda .no-vence input { margin: 0 2px 0 0; vertical-align: -2px; }
+
+/* Select con buscador (estilo Select2/Chosen) */
+.select-buscador { position: relative; }
+.select-buscador-fila { display: flex; gap: 4px; }
+.pharmacy-app.tema-compacto .select-buscador-campo { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; text-align: left; cursor: pointer; background: #fff; }
+.pharmacy-app.tema-compacto .select-buscador-campo:disabled { background: #eee; cursor: not-allowed; }
+.select-buscador-campo.abierto { border-color: var(--c-primario); }
+.select-buscador-valor, .select-buscador-placeholder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-buscador-placeholder { color: #999; }
+.select-buscador-campo > .ace-icon { color: #888; }
+.select-buscador-limpiar { color: #999; font-size: 16px; line-height: 1; padding: 0 2px; }
+.select-buscador-limpiar:hover { color: #d15b47; }
+.select-buscador.invalido .select-buscador-campo, .has-error .select-buscador-campo { border-color: #d16e6c; }
+.pharmacy-app.tema-compacto .select-buscador-agregar { flex: none; height: var(--alto-control, 28px); padding: 0 8px; }
+.capa-flotante-raiz .capa-flotante { position: fixed; z-index: 1060; right: auto; bottom: auto; margin: 0; overflow-y: auto; }
+.select-buscador-menu { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--c-primario); box-shadow: 0 6px 18px #1f2d3d26; }
+.select-buscador-busqueda { position: relative; padding: 4px; }
+.pharmacy-app.tema-compacto .select-buscador-busqueda .form-control { padding-right: 26px; }
+.select-buscador-busqueda > .ace-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #888; }
+.select-buscador-lista { flex: 1 1 auto; min-height: 0; list-style: none; margin: 0; padding: 0 0 4px; max-height: 220px; overflow-y: auto; }
+.select-buscador-lista li { padding: 5px 10px; cursor: pointer; font-size: 13px; }
+.select-buscador-lista li small { color: #888; }
+.select-buscador-lista li.resaltado { background: #4f99c6; color: #fff; }
+.select-buscador-lista li.resaltado small { color: #e8f1f8; }
+.select-buscador-lista li.elegido:not(.resaltado) { font-weight: 600; }
+.select-buscador-lista li.sin-resultados { color: #999; cursor: default; }
+.select-buscador-lista li.opcion-agregar { color: var(--c-primario); border-top: 1px solid #eef1f4; }
+.select-buscador-lista li.opcion-agregar.resaltado { color: #fff; }
+.pharmacy-app.tema-compacto .select-buscador-campo .select-buscador-valor { color: #333; }
+.pharmacy-app .control-cantidad.control-cantidad-bloque { width: 100%; margin: 0; }
+.pharmacy-app.tema-compacto .control-cantidad.has-error .form-control { border-color: #d16e6c; }
+.pharmacy-app.tema-compacto .control-cantidad .form-control { color: #333; font-weight: 600; }
+
+/* ---------- Arqueo de caja ---------- */
+.arqueo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 14px;
+  align-items: start;
+  max-width: 1450px;
+  margin: 0 auto 12px;
+}
+.arqueo-paneles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.pharmacy-app .arqueo-trabajo .fila-indicadores > .tooltip-ancla-bloque { flex: 1 1 180px; min-width: 0; }
+.pharmacy-app .arqueo-trabajo .fila-indicadores .infobox {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--c-borde);
+  border-radius: 7px;
+  background: var(--c-superficie);
+}
+.pharmacy-app .arqueo-trabajo .fila-indicadores .infobox .infobox-data { display: flex; flex-direction: column-reverse; }
+.pharmacy-app .arqueo-trabajo .infobox .infobox-data .infobox-data-number { color: var(--c-texto); font-weight: 700; font-size: 19px; }
+.arqueo-trabajo .tabla-arqueo { white-space: nowrap; }
+.arqueo-trabajo .table-responsive { overflow-x: auto; }
+.arqueo-trabajo .turno-elegido td, .arqueo-desglose .arbol > li:last-child > .arbol-fila {
+  background: color-mix(in srgb, var(--c-primario) 10%, var(--c-superficie));
+}
+.arqueo-desglose .arbol .arbol-hijos { padding-left: 12px; margin-left: 8px; }
+.arqueo-desglose .arbol-fila { min-height: 24px; padding-block: 2px; }
+.arqueo-desglose .arbol-valor { min-width: 60px; }
+.arqueo-desglose .arbol-etiqueta { overflow-wrap: anywhere; }
+.arqueo-conteo .vs-sistema { display: grid; gap: 9px; padding: 14px; }
+.arqueo-conteo .vs-fila { padding: 9px; background: color-mix(in srgb, var(--c-texto) 5%, var(--c-superficie)); border: 0; margin: 0; border-radius: 5px; }
+.arqueo-conteo .vs-fila strong { white-space: nowrap; }
+.arqueo-conteo .vs-sistema label { margin: 0; }
+.arqueo-conteo .cuadra { background: #daf7e6; color: #075636; }
+.arqueo-conteo .falta { background: #fee4df; color: #98291b; }
+.arqueo-conteo .sobra { background: #e4efff; color: #174e88; }
+.arqueo-conteo .vs-diferencia strong { color: inherit; }
+.arqueo-balance {
+  background: color-mix(in srgb, #82a5c2 15%, var(--c-superficie));
+  border: 1px solid var(--c-borde);
+  border-radius: 8px;
+  padding: 13px;
+}
+.arqueo-balance h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--c-texto); }
+.arqueo-balance h3 span { float: right; padding: 2px 6px; border: 1px solid var(--c-borde); border-radius: 4px; background: var(--c-superficie); font-size: 11px; }
+.papel-arqueo {
+  width: 80mm;
+  max-width: 100%;
+  margin: auto;
+  background: white;
+  color: #141414;
+  padding: 14px 11px 18px;
+  position: relative;
+  font: 13px/1.26 'Courier New', monospace;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 10px #16304026;
+}
+.papel-arqueo::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 5px;
+  background: linear-gradient(135deg, white 50%, transparent 51%) 0 0 / 10px 10px,
+              linear-gradient(225deg, white 50%, transparent 51%) 0 0 / 10px 10px;
+}
+.papel-arqueo header, .papel-arqueo h4, .ticket-resultado {
+  text-align: center;
+  font: bold 14px/1.3 'Courier New', monospace;
+  text-transform: uppercase;
+  color: #141414;
+}
+.pharmacy-app .papel-arqueo .ticket-fila span, .pharmacy-app .papel-arqueo footer,
+.pharmacy-app .papel-arqueo header div, .pharmacy-app .papel-arqueo p { color: #141414; }
+.papel-arqueo header { display: grid; gap: 2px; }
+.papel-arqueo header strong:nth-child(2) { font-size: 19px; }
+.papel-arqueo header div { text-transform: none; font-weight: normal; }
+.papel-arqueo h4 { border-block: 1px dashed; padding: 2px 0; margin: 5px 0 4px; }
+.papel-arqueo .ticket-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: baseline; }
+.papel-arqueo .ticket-fila span:last-child { text-align: right; }
+.papel-arqueo .ticket-dato { grid-template-columns: auto minmax(0, 1fr); }
+.ticket-dato span:first-child { font-weight: bold; }
+.ticket-detalle { padding-left: 2ch; }
+.ticket-total, .ticket-subtotal { font-weight: bold; text-transform: uppercase; }
+.ticket-subtotal { border-bottom: 1px dashed; padding-bottom: 3px; margin: 3px 0 5px; }
+.ticket-subtotal span:last-child { min-width: 8ch; border-top: 1px solid; padding-top: 4px; }
+.papel-arqueo .ticket-cuadre {
+  display: grid;
+  grid-template-columns: 8ch repeat(2, minmax(0, 1fr));
+  column-gap: 1ch;
+  text-align: right;
+  align-items: baseline;
+}
+.ticket-cuadre > :nth-child(3n + 1) { text-align: left; }
+.ticket-cuadre .suma { border-top: 1px dashed; margin-top: 3px; padding-top: 3px; }
+.ticket-cuadre .ticket-fila { grid-column: 1 / -1; border-top: 1px dashed; margin-top: 3px; padding-top: 3px; }
+.ticket-resultado { text-align: center; margin-top: 6px; }
+.papel-arqueo p { white-space: pre-wrap; margin: 10px 0 0; }
+.papel-arqueo footer { margin: 40px auto 0; padding-top: 5px; width: 75%; text-align: center; border-top: 1px solid; }
+@media (max-width: 1180px) {
+  .arqueo-layout { grid-template-columns: minmax(0, 1fr); }
+  .arqueo-balance { width: min(100%, 340px); justify-self: center; }
+}
+@media (max-width: 730px) {
+  .arqueo-paneles { grid-template-columns: minmax(0, 1fr); }
+}
+
+.pharmacy-app .filtros-arqueo .fecha-arqueo { width: 150px; }
+.pharmacy-app .filtros-arqueo .vendedor-arqueo { width: 220px; }
+.pharmacy-app .filtros-arqueo .boton-derecha { margin-left: auto; }
+.pharmacy-app .conteo-efectivo { padding: 4px 2px; }
+.pharmacy-app .conteo-fila { display: flex; justify-content: space-between; padding: 6px 0 10px; font-size: 13px; }
+.pharmacy-app .conteo-fila strong { font-size: 16px; }
+.pharmacy-app .conteo-resultado { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 8px; border-radius: 3px; font-weight: 600; }
+.pharmacy-app .conteo-resultado strong { font-size: 18px; }
+.pharmacy-app .conteo-resultado.cuadra { background: #dff0d8; color: #3c763d; }
+.pharmacy-app .conteo-resultado.sobra { background: #d9edf7; color: #31708f; }
+.pharmacy-app .conteo-resultado.falta { background: #f2dede; color: #a94442; }
+.pharmacy-app .tabla-arqueo { margin: 0; }
+.pharmacy-app .tabla-arqueo .fila-subtotal td { font-weight: 600; border-top: 1px solid #ccc; }
+.pharmacy-app .nota-arqueo { padding: 6px 10px; margin: 0; font-size: 12px; border-top: 1px solid var(--c-borde); }
+@media (max-width: 767px) {
+  .pharmacy-app .filtros-arqueo .vendedor-arqueo { width: 100%; }
+  .pharmacy-app .filtros-arqueo .boton-derecha { margin-left: 0; width: 100%; }
+}
+.pharmacy-app .fila-indicadores + .alert, .pharmacy-app .fila-indicadores ~ .alert { margin-bottom: 10px; }
+.pharmacy-app .conteo-efectivo { padding: 4px 8px 6px; }
+
+/* ---------- Reportes: hora pico, rotación, vencimientos ---------- */
+.pharmacy-app .mapa-calor { border-collapse: separate; border-spacing: 2px; margin: 8px; font-size: 11px; }
+.pharmacy-app .mapa-calor th { font-weight: 600; color: var(--c-texto-3); text-align: center; padding: 2px 4px; }
+.pharmacy-app .mapa-calor tbody th { text-align: left; padding-right: 8px; }
+.pharmacy-app .mapa-calor td { width: 34px; min-width: 28px; height: 26px; text-align: center; background: #f3f6f9; border-radius: 3px; font-weight: 600; }
+.pharmacy-app .objetivo-compra { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+.pharmacy-app .objetivo-compra select { width: auto; }
+.pharmacy-app .tabla-vencimientos tr.fila-vencida td { background: #f8d7da; color: #a4262c; }
+.pharmacy-app .tabla-vencimientos tr.fila-por-vencer td { background: #fdf0ef; color: #c0392b; }
+.pharmacy-app .tabla-vencimientos tr td .producto-sub { color: inherit; opacity: .75; }
+.pharmacy-app .tabla-rotacion td { vertical-align: middle; }
+@media (max-width: 767px) {
+  .pharmacy-app .pestanas-reporte > li > a { padding: 6px 8px; }
+  .pharmacy-app .pestanas-reporte .texto-pestana { display: none; }
+  .pharmacy-app .pestanas-reporte > li.active .texto-pestana { display: inline; }
+}
+.pharmacy-app .cargando-pantalla { padding: 30px 10px; text-align: center; }
+.pharmacy-app .lista-respaldos { max-height: 260px; overflow-y: auto; }
+.pharmacy-app .interruptor-alineado { margin-top: 24px; }
+/* ---- Venta fraccionada y turnos de caja ---- */
+.pharmacy-app .equivalencia { display: block; font-size: 11px; }
+.pharmacy-app .nota-stock { font-size: 12px; margin: -4px 0 8px; }
+.pharmacy-app .selector-fraccion { display: inline-flex; margin: 2px 6px 2px 0; vertical-align: middle; }
+.pharmacy-app .selector-fraccion .btn { padding: 0 6px; line-height: 18px; }
+.pharmacy-app .resultado-precio-unidad { display: block; color: #888; font-size: 11px; text-align: inherit; line-height: 1.2; margin-top: 1px; }
+.pharmacy-app .barra-turno { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; background: #f5f9fc; border: 1px solid #dce8f1; padding: 4px 10px; margin-bottom: 8px; font-size: 12px; }
+.pharmacy-app .barra-turno-acciones { margin-left: auto; display: inline-flex; gap: 4px; }
+.pharmacy-app .tabla-cierre td { padding: 3px 6px; }
+.pharmacy-app .tabla-cierre .fila-total td { font-weight: bold; border-top: 2px solid #ddd; }
+.pharmacy-app .diferencia-caja { font-weight: bold; font-size: 14px; margin: -4px 0 8px; }
+.pharmacy-app .venta-anulada td { color: #999; text-decoration: line-through; }
+.pharmacy-app .venta-anulada td:nth-child(4), .pharmacy-app .venta-anulada td:last-child { text-decoration: none; }
+
+/* ═════════════ Reconstruido (bloques que se perdieron) ═════════════ */
+
+/* Menú en celular: fondo oscuro detrás del menú abierto */
+.sidebar-fondo { display: none; }
+@media (max-width: 991px) {
+  .pharmacy-app .sidebar-fondo { display: block; position: fixed; inset: var(--alto-barra) 0 0 0; z-index: 1027; background: #0f1a2459; }
+}
+
+/* Caja: resultados del buscador alineados en columnas (foto | info | stock | precio) */
+.resultados-venta > li.resultado-producto { display: block; }
+.resultado-fila {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 7.75rem 6.25rem;
+  gap: 8px 12px;
+  align-items: center;
+  width: 100%;
+}
+.resultado-info { min-width: 0; }
+@media (max-width: 640px) {
+  .resultado-fila { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .resultado-precios { grid-column: 2; text-align: left; }
+  .resultado-stock { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+}
+.resultado-lotes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chip-lote { padding: 1px 7px; border: 1px solid #cfd7df; border-radius: 3px; background: #fff; color: var(--c-texto); font-size: 11.5px; line-height: 18px; cursor: pointer; }
+.chip-lote:hover { border-color: var(--c-primario); color: var(--c-primario); }
+.chip-lote.chip-por_vencer { border-color: #d15b47; background: #fdf0ef; color: #c0392b; }
+.chip-lote.chip-vencido { border-color: #ddd; background: #f5f5f5; color: #999; cursor: not-allowed; text-decoration: line-through; }
+.chip-lote.chip-sugerido { box-shadow: 0 0 0 1px currentColor; }
+
+/* Caja: servicios rápidos */
+.servicios-rapidos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.servicios-titulo { margin-right: 2px; color: var(--c-texto-2); font-size: 12px; font-weight: 600; }
+.servicios-rapidos .btn small { opacity: .75; }
+
+/* Caja: línea con lote por vencer y selector de lote */
+.pharmacy-app .tabla-carrito > tbody > tr.linea-por-vencer > td { background: #fdf0ef; }
+.pharmacy-app select.lote-linea { display: block; max-width: 340px; margin-top: 3px; }
+.pharmacy-app span.lote-linea { display: block; margin-top: 2px; color: var(--c-texto-3); font-size: 11px; }
+.pharmacy-app .lote-linea.lote-por_vencer { border-color: #d15b47; color: #c0392b; font-weight: 600; }
+.pharmacy-app .tabla-carrito .text-muted { display: block; font-size: 11px; }
+.pharmacy-app .cobro-qr { margin-bottom: 14px; }
+
+/* Lotes de un producto */
+.pharmacy-app .tabla-lotes tr.fila-vencida td { background: #f8d7da; color: #a4262c; }
+.pharmacy-app .tabla-lotes tr.fila-por-vencer td { background: #fdf0ef; color: #c0392b; }
+.pharmacy-app .mas-lotes { color: var(--c-texto-3); font-size: 11px; }
+
+/* Nueva compra: pie con nota y botón */
+.pie-compra { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--c-borde); }
+.datos-compra { padding: 4px 4px 0; }
+
+/* Ventas y compras anuladas */
+.total-anulado del { color: var(--c-texto-3); }
+.aviso-anulada { margin-bottom: 10px !important; }
+.espacio-arriba { margin-top: 10px; }
+
+/* Visor de PDF en modales grandes */
+.visor-reporte .visor-pdf-iframe { height: 70vh; }
+
+/* ═════════════ Indicadores de carga ═════════════ */
+.cargando-pagina { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 48px 12px; color: var(--c-texto-3); font-size: 13px; }
+.cargando-pagina .fa { font-size: 20px; color: var(--c-primario); }
+.cargando-valor { font-size: 14px; color: #c5ced6; }
+/* Capa sobre una tabla o panel mientras se actualiza */
+.capa-cargando { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: 40px; background: #ffffffb3; }
+.capa-cargando .fa { font-size: 22px; color: var(--c-primario); }
+/* Esqueleto: barras grises con un brillo que se desplaza */
+.esqueleto {
+  display: block; height: 10px; max-width: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, #edf1f5 25%, #f7f9fb 50%, #edf1f5 75%); background-size: 200% 100%;
+  animation: esqueleto-brillo 1.2s ease-in-out infinite;
+}
+.fila-esqueleto td { padding-top: 10px !important; padding-bottom: 10px !important; }
+.lineas-esqueleto { display: flex; flex-direction: column; gap: 12px; padding: 6px 4px; }
+@keyframes esqueleto-brillo { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ═════════════ Correcciones del modo compacto ═════════════ */
+/* "Mostrar N registros": el número no se cortaba con el relleno del select. */
+.pharmacy-app.tema-compacto .tabla-mostrar select.form-control { width: 64px; padding-right: 18px; }
+/* Listas de Inicio: nombre y código en dos líneas (en una sola se cortaban a mitad del nombre). */
+.tema-compacto .tabla-atencion .producto-nombre,
+.tema-compacto .tabla-atencion .producto-sub { display: block; margin-left: 0; }
+/* Notas debajo de una fila de campos: siempre debajo de todas las columnas. */
+.pharmacy-app .nota-stock { clear: both; }
+/* Enlaces que son <button> (ej: el stock que abre los lotes): sin el borde del navegador. */
+button.btn-enlace { padding: 0; border: 0; background: none; }
+/* Barra superior en celular: todo en una sola fila (antes los íconos se apilaban y tapaban el título). */
+@media (max-width: 600px) {
+  .pharmacy-app.tema-compacto .navbar-container { display: flex; align-items: center; height: var(--alto-barra); min-height: 0; padding: 0 8px; }
+  .pharmacy-app.tema-compacto .navbar .menu-toggler { flex: none; margin: 0 6px 0 0; }
+  .pharmacy-app.tema-compacto .navbar .navbar-header.pull-left { flex: 1; min-width: 0; float: none !important; }
+  .pharmacy-app.tema-compacto .navbar .navbar-brand { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pharmacy-app.tema-compacto .navbar .navbar-buttons { flex: none; float: none !important; width: auto !important; margin: 0 !important; padding: 0; border: 0 !important; background: transparent !important; position: static; }
+  .pharmacy-app.tema-compacto .ace-nav { display: flex; height: var(--alto-barra); margin: 0; }
+  .pharmacy-app.tema-compacto .ace-nav > li { float: none !important; height: var(--alto-barra) !important; line-height: var(--alto-barra) !important; border: 0 !important; background: transparent !important; }
+  .pharmacy-app.tema-compacto .ace-nav > li > a { height: var(--alto-barra); background: transparent !important; }
+  .pharmacy-app.tema-compacto .ace-nav > li.indicador-conexion { padding: 0 6px; }
+  .pharmacy-app.tema-compacto .ace-nav > li > .dropdown-menu { right: 0; left: auto; }
+}
+@media (max-width: 600px) {
+  .pharmacy-app.tema-compacto .ace-nav > li { position: relative !important; }
+  .pharmacy-app.tema-compacto .ace-nav > li > .dropdown-menu { position: absolute !important; top: 100% !important; bottom: auto !important; right: 0 !important; left: auto !important; margin-top: 2px; }
+}
+/* Acciones de cada fila alineadas a la izquierda: si una fila tiene menos íconos, los demás no se corren. */
+.pharmacy-app .table td .action-buttons { display: flex; justify-content: flex-start; }
+.pharmacy-app .table td.col-acciones, .pharmacy-app .table th.col-acciones { text-align: left; }
+/* Listas de inicio/alertas: etiqueta y badge centrados verticalmente con el nombre, sin partirse. */
+.pharmacy-app .tabla-atencion > tbody > tr > td { vertical-align: middle; }
+
+/* ───────── Campo + botón (input-group) alineados, como el "Search Form" de Ace ─────────
+   Ace da a .btn-sm bordes de 4px: medía 30px y el campo 28px, así que el botón sobresalía.
+   El botón toma exactamente la altura del campo; el texto queda centrado.
+   (control-cantidad tiene sus propias medidas de 30px.) */
+.pharmacy-app.tema-compacto .input-group:not(.control-cantidad) > .input-group-btn > .btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: var(--alto-control); padding-top: 0; padding-bottom: 0; line-height: 1;
+  border-radius: 0 !important;
+}
+/* Como en Ace, dentro del grupo todo va recto: campo, ícono y botón forman una sola barra
+   (farmacia.css redondea todos los input con !important). */
+.pharmacy-app.tema-compacto .input-group:not(.control-cantidad) > .form-control { border-radius: 0 !important; }
+
+/* ───────── Encabezados ordenables (estilo DataTables de Ace: .dataTable th.sorting / sorting_asc / sorting_desc) ─────────
+   Ace pone las flechas y el puntero; aquí solo se toman los colores del tema (verde, azul u oscuro). */
+.pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sort] { user-select: none; padding-right: 22px; position: relative; }
+.pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sort]:after { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); float: none; font-size: 11px; color: #a9b5c0; }
+.pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sort]:hover { color: var(--c-primario); }
+.pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sorting_] { color: var(--c-primario); }
+.pharmacy-app.tema-compacto .dataTable > thead > tr > th.sorting_asc:after,
+.pharmacy-app.tema-compacto .dataTable > thead > tr > th.sorting_desc:after { top: 50%; color: var(--c-primario); }
+.pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sort]:focus-visible { outline: 2px solid var(--c-primario); outline-offset: -2px; }
+
+/* Barra de filtros: "Consultar", PDF y Excel con la misma altura que el buscador y los filtros
+   (Ace da a los botones bordes gruesos y app.css los fijaba en 32 px: quedaban más altos). */
+.pharmacy-app.tema-compacto .barra-filtros .campo-filtro-boton .btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: var(--alto-control); padding-top: 0; padding-bottom: 0; line-height: 1;
+}
+
+/* ───────── Contar stock (corrección por conteo físico) ─────────
+   Spinner grande como el de Ace (− rojo, + verde, esquinas rectas) y tres cajas: sistema → contaste → diferencia.
+   Los colores usan las variables del tema y tintes transparentes, así sirven igual en modo oscuro. */
+.pharmacy-app .control-cantidad.control-cantidad-spinner { width: 200px; margin: 0 auto; }
+.pharmacy-app.tema-compacto .control-cantidad-spinner .form-control { height: 42px; font-size: 22px; }
+.pharmacy-app.tema-compacto .control-cantidad-spinner .btn { height: 42px; width: 48px; padding: 0; border-radius: 0 !important; }
+.pharmacy-app.tema-compacto .control-cantidad-spinner .btn .fa { font-size: 14px; }
+.pharmacy-app .conteo-stock { padding: 2px 4px; }
+.pharmacy-app .conteo-producto { margin: 0; font-size: 15px; font-weight: 600; color: var(--c-texto); text-align: center; }
+.pharmacy-app .conteo-pregunta { display: block; margin: 2px 0 10px; font-weight: normal; color: var(--c-texto-3); text-align: center; }
+.pharmacy-app .conteo-control { margin-bottom: 14px; }
+.pharmacy-app .conteo-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.pharmacy-app .conteo-caja { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid var(--c-borde); border-radius: 4px; }
+.pharmacy-app .conteo-etiqueta { font-size: 11px; color: var(--c-texto-3); text-transform: uppercase; letter-spacing: .3px; }
+.pharmacy-app .conteo-numero { font-size: 22px; font-weight: 600; line-height: 1.2; color: var(--c-texto); }
+.pharmacy-app .conteo-caja.conteo-faltan { background: rgba(209, 91, 71, .1); border-color: rgba(209, 91, 71, .45); }
+.pharmacy-app .conteo-caja.conteo-faltan .conteo-etiqueta, .pharmacy-app .conteo-caja.conteo-faltan .conteo-numero { color: #c1453a; }
+.pharmacy-app .conteo-caja.conteo-sobran { background: rgba(105, 170, 70, .12); border-color: rgba(105, 170, 70, .5); }
+.pharmacy-app .conteo-caja.conteo-sobran .conteo-etiqueta, .pharmacy-app .conteo-caja.conteo-sobran .conteo-numero { color: #4f8a2c; }
+.pharmacy-app .conteo-subtitulo { margin: 10px 0 6px; font-weight: 600; color: var(--c-texto-2); }
+.pharmacy-app .conteo-motivos { display: flex; flex-wrap: wrap; gap: 6px; }
+.pharmacy-app .conteo-motivos .btn { margin: 0; }
+.pharmacy-app .conteo-otro { margin-top: 8px; }
+.pharmacy-app .conteo-error { margin: 6px 0 0; }
+.pharmacy-app .conteo-ayuda { margin: 4px 0 0; }
+.pharmacy-app .conteo-lotes { margin-bottom: 0; }
+.pharmacy-app .conteo-vencido { margin-left: 6px; }
+
+/* ───────── Vencimiento (columna "Vence" y ficha del producto) ─────────
+   Rojo = vencido, naranja = por vencer (días de Configuración), normal = ok. */
+.pharmacy-app .vencimiento { white-space: nowrap; color: var(--c-texto); }
+.pharmacy-app .vencimiento .ace-icon { margin-right: 4px; }
+.pharmacy-app .vencimiento-aviso { display: block; font-size: 11px; }
+.pharmacy-app span.vencimiento-aviso { display: inline; font-size: inherit; }
+.pharmacy-app .vencimiento-vencido { color: #c1453a; font-weight: 600; }
+.pharmacy-app .vencimiento-por_vencer { color: #c77c12; font-weight: 600; }
+/* Celdas clicables que se ven como texto normal (nombre del producto y vencimiento abren la ficha). */
+.pharmacy-app .producto-nombre-enlace, .pharmacy-app .celda-vence { background: none; border: 0; padding: 0; text-align: left; font-size: inherit; font-weight: inherit; }
+.pharmacy-app .producto-nombre-enlace:hover .producto-nombre, .pharmacy-app .celda-vence:hover .vencimiento-ok { color: var(--c-primario); }
+.pharmacy-app .celda-vence .producto-sub { display: block; font-weight: normal; }
+
+/* Ficha del producto (Ver) */
+.pharmacy-app .ficha-pestanas { margin-top: -4px; }
+.pharmacy-app .ficha-contenido { min-height: 220px; }
+.pharmacy-app .ficha-datos { display: flex; gap: 18px; align-items: flex-start; }
+.pharmacy-app .ficha-foto { width: 150px; height: 150px; object-fit: contain; border: 1px solid var(--c-borde); border-radius: 4px; padding: 4px; background: #fff; flex-shrink: 0; }
+.pharmacy-app .ficha-lista { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 7px 12px; margin: 0; flex: 1; }
+.pharmacy-app .ficha-lista dt { color: var(--c-texto-3); font-weight: 600; }
+.pharmacy-app .ficha-lista dd { margin: 0; color: var(--c-texto); }
+.pharmacy-app .ficha-lotes { margin-bottom: 6px; }
+.pharmacy-app .ficha-lotes .producto-sub { display: block; }
+.pharmacy-app .ficha-nota, .pharmacy-app .ficha-vacio { margin: 6px 0 0; font-size: 12px; }
+@media (max-width: 600px) {
+  .pharmacy-app .ficha-datos { flex-direction: column; align-items: center; }
+  .pharmacy-app .ficha-lista { grid-template-columns: 120px minmax(0, 1fr); width: 100%; }
+}
+/* Precio con empaque: precio por unidad arriba (con "c/u") y el del empaque abajo, con su nombre. */
+.pharmacy-app .celda-precio .producto-sub { display: block; white-space: nowrap; }
+.pharmacy-app .precio-unidad { color: var(--c-texto-3); font-weight: normal; }
+
+/* Dato sensible oculto (serial, código de equipo): puntos + ojo para mostrarlo, como una contraseña. */
+.pharmacy-app .dato-oculto { display: inline-flex; align-items: center; gap: 6px; }
+.pharmacy-app .dato-oculto-puntos { letter-spacing: 1px; color: var(--c-texto-3); background: transparent; }
+.pharmacy-app .btn-ojo { background: none; border: 0; padding: 0 4px; color: var(--c-texto-3); line-height: 1; cursor: pointer; }
+.pharmacy-app .btn-ojo:hover, .pharmacy-app .btn-ojo[aria-pressed=true] { color: var(--c-primario); }
+.pharmacy-app .btn-ojo .ace-icon { font-size: 15px; }
+/* Configuración > Control de caja: interruptor de compras con su explicación debajo. */
+.pharmacy-app .cfg-interruptor { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--c-borde); }
+.pharmacy-app .cfg-interruptor .nota-stock { margin: 6px 0 0; }
+
+/* Nueva compra: forma de pago (mismo selector que la venta) */
+.pharmacy-app .control-label-pago { display: block; margin-bottom: 5px; font-weight: 600; }
+.pharmacy-app .pago-compra .metodo-pago .btn { padding-left: 4px; padding-right: 4px; }
+.pharmacy-app .pago-compra-mixto { margin-top: 6px; }
+.pharmacy-app .pago-compra .help-block { margin: 4px 0 0; }
+.pharmacy-app .pago-compra-caja .ace-icon { margin-right: 3px; }
+.pharmacy-app .pago-de-caja { margin-left: 6px; }
+/* Nueva compra: total al pie de la tabla (abajo a la derecha) */
+.pharmacy-app .tabla-ingreso-stock .fila-total-compra td { font-size: 15px; font-weight: 600; color: var(--c-texto); background: var(--c-fondo); border-top: 2px solid var(--c-borde); }
+.pharmacy-app .tabla-ingreso-stock .fila-total-compra td.col-subtotal { color: var(--c-primario); white-space: nowrap; }
+/* Forma de pago debajo de la tabla, a la derecha; en mixto, QR (se escribe) y Efectivo (se calcula) lado a lado. */
+.pharmacy-app .pago-compra-panel { width: 440px; max-width: 100%; margin: 10px 0 0 auto; }
+.pharmacy-app .pago-compra-montos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pharmacy-app.tema-compacto .pago-compra-calculado[readonly] { background: var(--c-fondo); color: var(--c-texto); font-weight: 600; cursor: default; }
+
+/* Selector de íconos (servicios): grilla de casillas, la elegida en verde. */
+.pharmacy-app .selector-iconos { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; }
+.pharmacy-app .selector-icono { margin: 0; cursor: pointer; font-weight: normal; }
+.pharmacy-app .selector-icono input { position: absolute; opacity: 0; pointer-events: none; }
+.pharmacy-app .selector-icono-caja { display: flex; align-items: center; justify-content: center; height: 38px; border: 1px solid var(--c-borde); border-radius: 4px; color: var(--c-texto-2); font-size: 17px; background: var(--c-superficie); }
+.pharmacy-app .selector-icono:hover .selector-icono-caja { border-color: var(--c-primario); color: var(--c-primario); }
+.pharmacy-app .selector-icono input:checked + .selector-icono-caja { border-color: var(--c-primario); background: var(--c-primario); color: #fff; }
+.pharmacy-app .selector-icono input:focus-visible + .selector-icono-caja { outline: 2px solid var(--c-primario); outline-offset: 2px; }
+.pharmacy-app .servicio-con-icono { display: inline-flex; align-items: center; gap: 8px; }
+.pharmacy-app .servicio-icono { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(46, 125, 50, .12); color: var(--c-primario); font-size: 13px; }
+
+/* ═════════ Nueva venta (diseño tipo POS) ═════════
+   Verde del tema en botones, total y cobro; tintes con color-mix para que sirvan en modo oscuro. */
+.pharmacy-app { --verde-tinte: color-mix(in srgb, var(--c-primario) 12%, transparent); --verde-tinte-2: color-mix(in srgb, var(--c-primario) 22%, transparent); }
+
+/* Barra de la caja: datos con ícono separados por líneas */
+.pharmacy-app .barra-turno { gap: 6px 0; padding: 7px 12px; background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: 6px; font-size: 13px; color: var(--c-texto-2); }
+.pharmacy-app .barra-turno-dato { padding: 0 14px; border-right: 1px solid var(--c-borde); white-space: nowrap; }
+.pharmacy-app .barra-turno-dato:first-child { padding-left: 2px; }
+.pharmacy-app .barra-turno-dato .ace-icon { color: var(--c-primario); margin-right: 4px; font-size: 14px; }
+.pharmacy-app .barra-turno-dato strong { color: var(--c-texto); }
+.pharmacy-app .barra-turno-acciones { padding-left: 10px; }
+
+/* Servicios rápidos: tarjetas compactas con ícono, nombre y precio */
+.pharmacy-app .servicios-rapidos { display: block; margin-top: 10px; }
+.pharmacy-app .servicios-titulo { margin-bottom: 6px; font-weight: 600; color: var(--c-texto); font-size: 13px; }
+.pharmacy-app .servicios-titulo .ace-icon { color: var(--c-primario); }
+.pharmacy-app .servicios-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.pharmacy-app .tarjeta-servicio { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 5px 8px; text-align: left; background: var(--c-superficie); border: 1px solid var(--c-borde); border-radius: 6px; color: var(--c-texto); cursor: pointer; transition: border-color .15s, background .15s; }
+.pharmacy-app .tarjeta-servicio:hover, .pharmacy-app .tarjeta-servicio:focus-visible { border-color: var(--c-primario); background: var(--verde-tinte); outline: none; }
+.pharmacy-app .tarjeta-servicio:active { transform: scale(.98); }
+.pharmacy-app .tarjeta-servicio-icono { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--verde-tinte); color: var(--c-primario); font-size: 14px; }
+.pharmacy-app .tarjeta-servicio-texto { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.pharmacy-app .tarjeta-servicio-nombre { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pharmacy-app .tarjeta-servicio-precio { font-size: 11px; color: var(--c-texto-3); }
+.pharmacy-app .tarjeta-servicio-mas { justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--c-primario); }
+.pharmacy-app .tarjeta-servicio-mas .fa-chevron-right, .pharmacy-app .tarjeta-servicio-mas .fa-chevron-up { font-size: 10px; }
+
+/* Tabla del detalle: importe resaltado, − / + verdes y totales en franja */
+.pharmacy-app.tema-compacto .tabla-carrito > thead > tr > th { background: var(--c-fondo); color: var(--c-texto-2); font-weight: 600; }
+.pharmacy-app.tema-compacto .tabla-carrito .importe-linea { background: var(--verde-tinte); font-weight: 700; color: var(--c-texto); }
+.pharmacy-app.tema-compacto .tabla-carrito .control-cantidad .btn { background: var(--c-primario) !important; border-color: var(--c-primario) !important; color: #fff !important; }
+.pharmacy-app.tema-compacto .tabla-carrito .control-cantidad .btn:disabled { opacity: .45; }
+.pharmacy-app.tema-compacto .tabla-carrito > tfoot > tr.fila-total > td { background: var(--verde-tinte); font-size: 15px; font-weight: 700; border-top: 0; }
+.pharmacy-app.tema-compacto .tabla-carrito .total-carrito { font-size: 17px; }
+.pharmacy-app .servicio-icono-carrito { width: 30px; height: 30px; font-size: 14px; flex-shrink: 0; }
+.pharmacy-app .btn-vaciar .ace-icon { margin-right: 2px; }
+
+/* Panel de cobro */
+.pharmacy-app.tema-compacto .widget-cobro > .widget-header { background: var(--c-primario); border-color: var(--c-primario); }
+.pharmacy-app.tema-compacto .widget-cobro > .widget-header .widget-title, .pharmacy-app.tema-compacto .widget-cobro > .widget-header .widget-title .ace-icon { color: #fff; }
+.pharmacy-app .panel-cobro .cobro-etiqueta .ace-icon { margin-right: 4px; color: var(--c-primario); }
+.pharmacy-app .panel-cobro .cobro-resumen > div { display: flex; justify-content: space-between; padding: 3px 0; }
+.pharmacy-app .panel-cobro .cobro-resumen dt { font-weight: normal; color: var(--c-texto-2); }
+.pharmacy-app .panel-cobro .cobro-resumen dt .ace-icon { width: 16px; color: var(--c-primario); }
+.pharmacy-app .panel-cobro .cobro-resumen .cobro-subtotal { font-weight: 600; color: var(--c-texto); }
+.pharmacy-app .panel-cobro .cobro-total { align-items: center; padding: 12px 16px; background: var(--c-primario); color: #fff; border-radius: 6px; }
+.pharmacy-app .panel-cobro .cobro-total span { color: #fff; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; padding-right: 12px; border-right: 1px solid rgba(255, 255, 255, .35); }
+.pharmacy-app .panel-cobro .cobro-total strong { font-size: 30px; font-weight: 700; }
+.pharmacy-app .metodos-cobro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pharmacy-app .metodo-cobro { position: relative; height: 40px; border: 1px solid var(--c-borde); border-radius: 6px; background: var(--c-superficie); color: var(--c-texto); font-weight: 600; font-size: 13px; cursor: pointer; }
+.pharmacy-app .metodo-cobro:hover { border-color: var(--c-primario); }
+.pharmacy-app .metodo-cobro.activo { background: var(--c-primario); border-color: var(--c-primario); color: #fff; }
+.pharmacy-app .metodo-cobro-marca { position: absolute; top: -7px; right: -5px; font-size: 16px; color: var(--c-primario); background: #fff; border-radius: 50%; }
+.pharmacy-app .cobro-montos { margin-bottom: 12px; }
+.pharmacy-app .cobro-fila { display: grid; grid-template-columns: minmax(0, 1fr) 130px; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--c-borde); }
+.pharmacy-app .cobro-fila > label, .pharmacy-app .cobro-fila > span { margin: 0; font-weight: normal; color: var(--c-texto-2); }
+.pharmacy-app .cobro-fila .ace-icon { width: 16px; color: var(--c-primario); }
+.pharmacy-app.tema-compacto .cobro-fila .form-control { height: 32px; font-weight: 600; }
+.pharmacy-app .cobro-calculado { display: block; padding: 6px 10px; text-align: right; font-weight: 700; background: var(--verde-tinte); border-radius: 4px; color: var(--c-texto); }
+.pharmacy-app .cobro-error { margin: 2px 0 0; }
+.pharmacy-app .panel-cobro .billetes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.pharmacy-app .billete { height: 34px; border: 1px solid var(--c-borde); border-radius: 6px; background: var(--c-fondo); color: var(--c-texto); font-weight: 600; cursor: pointer; }
+.pharmacy-app .billete:hover { border-color: var(--c-primario); }
+.pharmacy-app .billete.activo { border: 2px solid var(--c-primario); background: var(--verde-tinte); }
+.pharmacy-app .panel-cobro .cobro-cambio { align-items: center; margin: 0; padding: 10px 16px; background: var(--verde-tinte); color: var(--c-texto); border-radius: 6px; }
+.pharmacy-app .panel-cobro .cobro-cambio span { font-size: 15px; font-weight: 700; }
+.pharmacy-app .panel-cobro .cobro-cambio span .ace-icon { color: var(--c-primario); margin-right: 4px; }
+.pharmacy-app .panel-cobro .cobro-cambio strong { font-size: 26px; font-weight: 700; }
+.pharmacy-app .panel-cobro .cobro-cambio-vacio { opacity: .55; }
+.pharmacy-app .panel-cobro .cobro-falta { background: rgba(209, 91, 71, .12); color: #c1453a; }
+.pharmacy-app .panel-cobro .cobro-falta .ace-icon { color: #c1453a !important; }
+.pharmacy-app.tema-compacto .panel-cobro .btn-cobrar { height: 50px; font-size: 18px; border-radius: 6px !important; }
+/* Título centrado en el encabezado de una tarjeta (Nueva venta) */
+.pharmacy-app .widget-header { position: relative; }
+.pharmacy-app .widget-titulo-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; color: var(--c-primario); font-size: 17px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 767px) { .pharmacy-app .widget-titulo-centro { display: none; } }
+/* Encabezado verde de "Cobro": texto e ícono blancos (Ace pone su propio color al título). */
+.pharmacy-app.tema-compacto .widget-cobro > .widget-header > .widget-title,
+.pharmacy-app.tema-compacto .widget-cobro > .widget-header > .widget-title > .ace-icon { color: #fff !important; }
+/* Nueva compra: debajo de la tabla, "Descontar de caja" a la izquierda y la forma de pago a la derecha. */
+.pharmacy-app .pie-compra { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+.pharmacy-app .pie-compra .pago-compra-panel { margin: 0 0 0 auto; }
+.pharmacy-app .descontar-caja { max-width: 420px; padding: 8px 12px; border: 1px solid var(--c-borde); border-radius: 6px; }
+.pharmacy-app .descontar-caja .interruptor-texto { font-weight: 600; }
+.pharmacy-app .descontar-caja .help-block { margin: 4px 0 0; }
+/* Caja: fondo total al abrir y bloque de la cuenta QR al cerrar */
+.pharmacy-app .fondo-total-caja { margin: 4px 0 0; padding: 8px 10px; background: var(--verde-tinte); border-radius: 4px; display: flex; justify-content: space-between; }
+.pharmacy-app .tabla-cierre-qr caption { padding: 6px 0 2px; color: var(--c-texto); font-weight: 600; text-align: left; }
+.pharmacy-app .tabla-cierre-qr caption .ace-icon { color: var(--c-primario); }
+/* Gastos / otros ingresos en mixto: QR (se escribe) y Efectivo (se calcula) lado a lado */
+.pharmacy-app .metodo-movimiento {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 7px 0;
+  border: 1px solid var(--c-borde);
+  border-radius: 5px;
+  background: var(--c-superficie);
+  font-size: 11px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pharmacy-app .metodo-movimiento .fa { font-size: 19px; color: var(--c-primario); }
+.pharmacy-app .metodo-movimiento input { position: absolute; left: 7px; top: 7px; margin: 0; accent-color: var(--c-primario); }
+.pharmacy-app .metodo-movimiento:hover { border-color: var(--c-primario); }
+.pharmacy-app .metodo-movimiento:has(:checked) {
+  border-color: var(--c-primario);
+  background: color-mix(in srgb, var(--c-primario) 10%, var(--c-superficie));
+}
+.pharmacy-app .metodo-movimiento:has(:focus-visible) { outline: 2px solid var(--c-primario); }
+.pharmacy-app .metodo-movimiento:has(:disabled) { opacity: .5; cursor: not-allowed; }
+
+.pharmacy-app .montos-mixto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.pharmacy-app .montos-mixto .help-block { grid-column: 1 / -1; margin: 0; }
+/* Arqueo: selector de caja y aviso cuando se ve todo el día */
+.pharmacy-app .filtros-arqueo .caja-arqueo { width: 300px; }
+.pharmacy-app .vs-elegir-caja { margin: 4px 0 10px; }
+/* Arqueo: montos del árbol que abren su detalle */
+.pharmacy-app .arbol-valor-enlace { background: none; border: 0; padding: 0; color: var(--c-primario); font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.pharmacy-app .arbol-valor-enlace:hover { text-decoration-style: solid; }
+.pharmacy-app .tabla-detalle-arqueo .fila-total td { font-weight: 700; }
+
+/* ───────── Cerrar caja: paso 1 (lo que debe haber, Efectivo y QR) y paso 2 (contar el cajón) ───────── */
+.pharmacy-app .cierre-paso { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-weight: 600; color: var(--c-texto); }
+.pharmacy-app .cierre-paso-numero { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c-primario); color: #fff; font-size: 12px; flex-shrink: 0; }
+.pharmacy-app .cierre-cuentas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 600px) { .pharmacy-app .cierre-cuentas { grid-template-columns: 1fr; } }
+.pharmacy-app .cuenta-cierre { display: flex; flex-direction: column; border: 1px solid var(--c-borde); border-radius: 6px; overflow: hidden; }
+.pharmacy-app .cuenta-cierre-titulo { margin: 0; padding: 7px 10px; font-size: 13px; font-weight: 700; color: var(--c-primario); background: var(--verde-tinte); }
+.pharmacy-app .cuenta-cierre-lista { list-style: none; margin: 0; padding: 6px 10px; flex: 1; }
+.pharmacy-app .cuenta-cierre-lista li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 3px 0; font-size: 12.5px; color: var(--c-texto-2); }
+.pharmacy-app .cuenta-cierre-lista li strong { font-weight: 600; white-space: nowrap; }
+.pharmacy-app .cuenta-cierre-lista li.entra .ace-icon, .pharmacy-app .cuenta-cierre-lista li.entra strong { color: #4f8a2c; }
+.pharmacy-app .cuenta-cierre-lista li.sale .ace-icon, .pharmacy-app .cuenta-cierre-lista li.sale strong { color: #c1453a; }
+.pharmacy-app .cuenta-cierre-total { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--c-borde); background: var(--c-fondo); font-size: 12px; color: var(--c-texto-2); }
+.pharmacy-app .cuenta-cierre-total strong { font-size: 18px; color: var(--c-texto); white-space: nowrap; }
+.pharmacy-app .cierre-nota-qr { margin: 6px 0 14px; font-size: 11.5px; }
+.pharmacy-app .cierre-conteo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch; margin-bottom: 12px; }
+@media (max-width: 600px) { .pharmacy-app .cierre-conteo { grid-template-columns: 1fr; } }
+.pharmacy-app .cierre-conteo .form-control { font-size: 20px; font-weight: 700; }
+.pharmacy-app .cierre-resultado { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; font-size: 16px; font-weight: 700; padding: 8px; }
+.pharmacy-app .cierre-resultado .ace-icon { font-size: 22px; }
+.pharmacy-app .cierre-vacio { background: var(--c-fondo); color: var(--c-texto-3); font-weight: normal; font-size: 13px; }
+.pharmacy-app .cierre-cuadra { background: rgba(105, 170, 70, .14); color: #4f8a2c; }
+.pharmacy-app .cierre-sobra { background: rgba(39, 123, 182, .12); color: #277bb6; }
+.pharmacy-app .cierre-falta { background: rgba(209, 91, 71, .12); color: #c1453a; }
+.pharmacy-app .cierre-observacion label .ace-icon { color: var(--c-primario); }
+/* Cerrar caja: "Bs" y el campo del efectivo contado con la misma altura (Ace redondea y achica los addon) */
+.pharmacy-app.tema-compacto .cierre-contado > .input-group-addon,
+.pharmacy-app.tema-compacto .cierre-contado > .form-control { height: 46px; }
+.pharmacy-app.tema-compacto .cierre-contado > .input-group-addon { display: table-cell; vertical-align: middle; padding: 0 12px; font-size: 14px; line-height: 1; }
+.pharmacy-app.tema-compacto .cierre-contado > .form-control { padding: 0 12px; border-radius: 0 !important; }
+.pharmacy-app .cierre-resultado { min-height: 46px; }
+/* Reporte de productos vendidos: filtros y resumen "Vendiste / Te costó / Te quedó" */
+.pharmacy-app .indicadores-cierres.fila-indicadores > .tooltip-ancla-bloque,
+.pharmacy-app .indicadores-cierres.fila-indicadores > .infobox {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.pharmacy-app .indicadores-cierres .infobox-data .infobox-data-number { font-size: 17px; }
+.pharmacy-app .filtro-vendedor-vendido { width: 240px; }
+.pharmacy-app .filtro-buscar-vendido { width: 240px; }
+.pharmacy-app .resumen-vendidos { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 12px; border-top: 1px solid var(--c-borde); }
+.pharmacy-app .resumen-vendidos div { display: flex; gap: 8px; align-items: baseline; }
+.pharmacy-app .resumen-vendidos span { color: var(--c-texto-2); }
+.pharmacy-app .resumen-vendidos strong { font-size: 15px; color: var(--c-texto); }
+.pharmacy-app .resumen-vendidos .ganancia strong { color: var(--c-primario); }
+
+/* En celular la tabla se desplaza: el botón de editar queda fijo a la derecha. */
+@media (max-width: 767px) {
+  .pharmacy-app .table > thead > tr > th.col-acciones,
+  .pharmacy-app .table > tbody > tr > td.col-acciones {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: #fff;
+    box-shadow: -8px 0 8px -8px #1f2d3d33;
+  }
+  .pharmacy-app .table > thead > tr > th.col-acciones { background: #f4f8fb; z-index: 3; }
+  .pharmacy-app .table-striped > tbody > tr:nth-of-type(odd) > td.col-acciones { background: #f9f9f9; }
+  .pharmacy-app .table > tbody > tr:hover > td.col-acciones { background: #f5f8fa; }
+}

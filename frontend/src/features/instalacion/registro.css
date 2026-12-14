@@ -1,0 +1,73 @@
+.registro-inicial.tema-compacto {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  background: #f4f7fb;
+}
+
+html[data-skin="skin-verde"]:not(.modo-oscuro) .registro-inicial.tema-compacto { background: #f4f7f5; }
+html[data-skin="skin-1"]:not(.modo-oscuro) .registro-inicial.tema-compacto { background: #f3f5f6; }
+html[data-skin="skin-2"]:not(.modo-oscuro) .registro-inicial.tema-compacto { background: #fbf5f8; }
+html[data-skin="skin-3"]:not(.modo-oscuro) .registro-inicial.tema-compacto { background: #f5f5f5; }
+html.modo-oscuro .registro-inicial.tema-compacto { background: var(--o-fondo); }
+
+.registro-caja {
+  width: 100%;
+  max-width: 460px;
+}
+
+.registro-inicial .widget-box {
+  margin: 0;
+}
+
+.registro-paso {
+  margin: 0 0 12px;
+  color: var(--c-texto-3);
+  font-size: 12px;
+}
+
+.registro-confirmacion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.registro-resumen {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  margin: 0;
+}
+
+.registro-resumen dd {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.registro-bloque .header {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+}
+
+.registro-modulos {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--c-texto);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.registro-aviso {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.registro-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-borde);
+}

@@ -1,0 +1,74 @@
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  ConflictException,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import { PrismaService } from '../../core/database/prisma.service.js';
+import { RequierePermiso } from '../../core/auth/auth.decorators.js';
+import { tipoSchema, type TipoDto } from './catalogos.schemas.js';
+
+// /api/tipos
+// Listar: cualquier usuario con sesión (lo necesita el formulario de productos).
+// Crear, editar y desactivar: permiso "tipos".
+@ApiTags('tipos')
+@ApiBearerAuth()
+@Controller('tipos')
+export class TiposController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Lista los registros activos con la cantidad de productos activos que los usan. */
+  @Get()
+  async listar() {
+    const registros = await this.prisma.tipo.findMany({
+      where: { activo: true },
+      orderBy: { nombre: 'asc' },
+      include: { _count: { select: { productos: { where: { activo: true } } } } },
+    });
+    return registros.map(({ _count, activo: _activo, eliminadoEn: _eliminadoEn, ...registro }) => ({
+      ...registro,
+      productos: _count.productos,
+    }));
+  }
+
+  @RequierePermiso('tipos')
+  @Post()
+  crear(@Body({ schema: tipoSchema }) data: TipoDto) {
+    return this.prisma.tipo.create({ data });
+  }
+
+  @RequierePermiso('tipos')
+  @Patch(':id')
+  async editar(@Param('id', ParseIntPipe) id: number, @Body({ schema: tipoSchema }) data: TipoDto) {
+    await this.buscarActivo(id);
+    return this.prisma.tipo.update({ where: { id }, data });
+  }
+
+  /** Desactiva el registro. No se permite si todavía hay productos activos que lo usan. */
+  @RequierePermiso('tipos')
+  @Delete(':id')
+  async desactivar(@Param('id', ParseIntPipe) id: number) {
+    await this.buscarActivo(id);
+    const enUso = await this.prisma.producto.count({ where: { tipoId: id, activo: true } });
+    if (enUso > 0) {
+      throw new ConflictException(
+        `No se puede eliminar: ${enUso} producto(s) activo(s) usan este tipo. Cámbialos primero.`,
+      );
+    }
+    await this.prisma.tipo.update({ where: { id }, data: { activo: false, eliminadoEn: new Date() } });
+    return { ok: true };
+  }
+
+  private async buscarActivo(id: number) {
+    const registro = await this.prisma.tipo.findFirst({ where: { id, activo: true } });
+    if (!registro) throw new NotFoundException('Registro no encontrado');
+    return registro;
+  }
+}

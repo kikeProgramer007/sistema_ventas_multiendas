@@ -1,0 +1,40 @@
+SISTEMA DE FARMACIA
+===================
+
+ENTRAR
+  - En esta PC: icono "BITSYS Comercial" del escritorio (o http://localhost:3000)
+  - Desde otras PCs de la red (recomendado): en el sistema, menu del usuario >
+    "Compartir acceso" > enviar por WhatsApp. En cada PC se instala
+    FarmaciaConnect.exe: crea el icono "BITSYS Connect", que encuentra esta PC
+    aunque cambie su direccion.
+  - Tambien con el navegador: http://NOMBRE-DE-ESTA-PC:3000
+    (si el puerto 3000 estaba ocupado se usa otro, ej: 3080; las direcciones
+    exactas estan en C:\ProgramData\Farmacia\COMO-ENTRAR.txt)
+  - Primer ingreso: registra la tienda y crea el administrador desde localhost en esta PC.
+
+LICENCIA
+  - Funciona 30 dias de prueba. Para activarlo: Configuracion > Licencia >
+    Activar, con el serial que entrega Bitsys (se necesita internet solo esa vez).
+  - Sin internet: pestana "Sin internet", enviar el codigo de equipo a Bitsys
+    por WhatsApp (+591 61335228) y pegar el codigo que responden.
+  - La activacion no se pierde al actualizar ni al reinstalar en esta PC.
+
+DATOS Y RESPALDOS
+  - Base de datos: C:\ProgramData\Farmacia\farmacia.db
+  - Respaldos automaticos (uno por dia, se guardan 30): C:\ProgramData\Farmacia\respaldos
+  - Tambien se pueden crear y descargar desde Configuracion > Respaldos.
+
+RESTAURAR UN RESPALDO
+  1. Servicios de Windows > "BITSYS Comercial" > Detener.
+  2. Copiar el respaldo elegido sobre C:\ProgramData\Farmacia\farmacia.db
+     (borrar farmacia.db-wal y farmacia.db-shm si existen).
+  3. Iniciar el servicio otra vez.
+
+ACTUALIZAR
+  Ejecutar el instalador nuevo encima (boton "Actualizar"). Los datos se
+  conservan y se hace un respaldo automatico antes de actualizar la base.
+  Cuando hay una version nueva, el sistema lo avisa al administrador.
+
+SI ALGO FALLA
+  - Registro del sistema: C:\ProgramData\Farmacia\logs\farmacia.log
+  - Registro de la instalacion: C:\ProgramData\Farmacia\logs\instalacion.log

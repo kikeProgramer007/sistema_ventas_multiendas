@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+src/generated/
+*.tsbuildinfo
+
+
+# Licencia y período de prueba (en la PC del cliente: C:\ProgramData\Farmacia\licencia.json)
+licencia.json

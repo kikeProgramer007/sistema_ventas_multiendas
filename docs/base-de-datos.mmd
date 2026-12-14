@@ -1,0 +1,338 @@
+%% Sistema de Farmacia v2 (BITSYS) - estructura de la base de datos (SQLite, Prisma 7)
+%% Generado desde backend/prisma/schema.prisma el 13/12/2026 (28 tablas, sin _prisma_migrations).
+%% Nombres reales de tablas y columnas. PK = clave primaria, FK = clave foránea, UK = única.
+%% Dinero en centavos (enteros): Bs 10.50 = 1050. Borrado lógico con "activo" + "eliminado_en".
+%% Relaciones:  ||--o{  uno a muchos (obligatoria)   |o--o{  uno a muchos (opcional, FK nullable)
+%%              ||--o|  uno a uno
+erDiagram
+    producto ||--o| producto_imagen : "producto_id"
+    usuario |o--o{ notificacion : "para_usuario_id"
+    usuario |o--o{ notificacion : "creado_por_id"
+    notificacion ||--o{ notificacion_lectura : "notificacion_id"
+    usuario ||--o{ notificacion_lectura : "usuario_id"
+    sonidos |o--o{ configuracion_sonidos : "venta_id"
+    sonidos |o--o{ configuracion_sonidos : "exito_id"
+    sonidos |o--o{ configuracion_sonidos : "error_id"
+    sonidos |o--o{ configuracion_sonidos : "notificacion_id"
+    sonidos |o--o{ configuracion_sonidos : "advertencia_id"
+    usuario ||--o{ usuario_permiso : "usuario_id"
+    permiso ||--o{ usuario_permiso : "permiso_id"
+    laboratorio ||--o{ producto : "laboratorio_id"
+    presentacion ||--o{ producto : "presentacion_id"
+    tipo ||--o{ producto : "tipo_id"
+    producto ||--o{ lote : "producto_id"
+    compra |o--o{ lote : "compra_id"
+    caja_turno |o--o{ compra : "turno_id"
+    usuario ||--o{ compra : "usuario_id"
+    proveedor |o--o{ compra : "proveedor_id"
+    usuario |o--o{ compra : "anulada_por_id"
+    compra ||--o{ detalle_compra : "compra_id"
+    producto ||--o{ detalle_compra : "producto_id"
+    lote |o--o{ ajuste_inventario : "lote_id"
+    producto |o--o{ ajuste_inventario : "producto_id"
+    usuario ||--o{ ajuste_inventario : "usuario_id"
+    cliente ||--o{ venta : "cliente_id"
+    usuario ||--o{ venta : "usuario_id"
+    usuario |o--o{ venta : "anulada_por_id"
+    caja_turno |o--o{ venta : "turno_id"
+    usuario ||--o{ caja_turno : "usuario_id"
+    venta ||--o{ detalle_venta : "venta_id"
+    producto |o--o{ detalle_venta : "producto_id"
+    lote |o--o{ detalle_venta : "lote_id"
+    servicio |o--o{ detalle_venta : "servicio_id"
+    categoria_gasto ||--o{ gasto : "categoria_id"
+    usuario ||--o{ gasto : "usuario_id"
+    usuario |o--o{ gasto : "anulado_por_id"
+    caja_turno |o--o{ gasto : "turno_id"
+    categoria_ingreso ||--o{ otro_ingreso : "categoria_id"
+    usuario ||--o{ otro_ingreso : "usuario_id"
+    usuario |o--o{ otro_ingreso : "anulado_por_id"
+    caja_turno |o--o{ otro_ingreso : "turno_id"
+
+    configuracion {
+        int id PK
+        text nombre
+        text telefono
+        text email
+        text direccion
+        int dias_por_vencer
+        text pie_ticket
+        text caja_dia_anterior
+        int horas_aviso_caja
+        bool compras_descuentan_caja
+        text instalacion_id
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    configuracion_logo {
+        int id PK
+        text tipo
+        int tamano
+        blob datos
+        int version
+        datetime actualizado_en
+    }
+    producto_imagen {
+        int producto_id PK,FK
+        text tipo
+        int tamano
+        blob datos
+        datetime actualizado_en
+    }
+    notificacion {
+        int id PK
+        text categoria
+        text titulo
+        text mensaje
+        text enlace "nullable"
+        text permiso "nullable"
+        int para_usuario_id FK "nullable"
+        int creado_por_id FK "nullable"
+        bool sistema
+        datetime fecha_aviso
+        bool emitida
+        datetime creado_en
+    }
+    notificacion_lectura {
+        int notificacion_id PK,FK
+        int usuario_id PK,FK
+        datetime leida_en
+    }
+    sonidos {
+        int id PK
+        text nombre
+        text tipo
+        int tamano
+        blob datos
+        bool predeterminado
+        datetime creado_en
+    }
+    configuracion_sonidos {
+        int id PK
+        bool activos
+        int volumen
+        int venta_id FK "nullable"
+        int exito_id FK "nullable"
+        int error_id FK "nullable"
+        int notificacion_id FK "nullable"
+        int advertencia_id FK "nullable"
+    }
+    usuario {
+        int id PK
+        text nombre
+        text correo
+        text usuario UK
+        text clave_hash
+        bool es_admin
+        bool activo
+        datetime eliminado_en "nullable"
+        datetime creado_en
+    }
+    permiso {
+        int id PK
+        text clave UK
+        text nombre
+    }
+    usuario_permiso {
+        int usuario_id PK,FK
+        int permiso_id PK,FK
+    }
+    cliente {
+        int id PK
+        text nombre
+        text telefono
+        text direccion
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    laboratorio {
+        int id PK
+        text nombre
+        text direccion
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    presentacion {
+        int id PK
+        text nombre
+        text nombre_corto
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    tipo {
+        int id PK
+        text nombre
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    producto {
+        int id PK
+        text codigo UK
+        text descripcion
+        text nombre_generico
+        int precio_centavos
+        int precio_compra_centavos
+        int existencia
+        int stock_minimo
+        int unidades_por_tira
+        int precio_tira_centavos "nullable"
+        text empaque
+        int laboratorio_id FK
+        int presentacion_id FK
+        int tipo_id FK
+        bool activo
+        datetime eliminado_en "nullable"
+        int imagen_version "nullable"
+        datetime proximo_vencimiento "nullable"
+    }
+    lote {
+        int id PK
+        int producto_id FK
+        int compra_id FK "nullable"
+        text numero
+        datetime vencimiento "nullable"
+        datetime fabricado "nullable"
+        datetime comprado "nullable"
+        int cantidad_inicial
+        int existencia
+        int costo_centavos
+        bool activo
+        datetime creado_en
+    }
+    compra {
+        int id PK
+        datetime fecha
+        int usuario_id FK
+        int proveedor_id FK "nullable"
+        text documento
+        text observacion
+        int total_centavos
+        bool anulada
+        datetime anulada_en "nullable"
+        int anulada_por_id FK "nullable"
+        text motivo_anulacion "nullable"
+        text metodo_pago
+        int pago_efectivo_centavos
+        int pago_qr_centavos
+        int turno_id FK "nullable"
+    }
+    proveedor {
+        int id PK
+        text nombre
+        text nit
+        text telefono
+        text direccion
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    detalle_compra {
+        int id PK
+        int compra_id FK
+        int producto_id FK
+        int cantidad
+        int costo_centavos
+    }
+    ajuste_inventario {
+        int id PK
+        datetime fecha
+        int lote_id FK "nullable"
+        int producto_id FK "nullable"
+        int usuario_id FK
+        int cantidad
+        text motivo
+    }
+    servicio {
+        int id PK
+        text nombre
+        int precio_centavos
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    venta {
+        int id PK
+        datetime fecha
+        int cliente_id FK
+        int usuario_id FK
+        int total_centavos
+        int importe_recibido_centavos "nullable"
+        int cambio_centavos "nullable"
+        int pago_efectivo_centavos
+        int pago_qr_centavos
+        int turno_id FK "nullable"
+        bool activo
+        datetime eliminado_en "nullable"
+        bool anulada
+        datetime anulada_en "nullable"
+        int anulada_por_id FK "nullable"
+        text motivo_anulacion "nullable"
+    }
+    caja_turno {
+        int id PK
+        int usuario_id FK
+        datetime abierta_en
+        int monto_inicial_centavos
+        datetime cerrada_en "nullable"
+        int esperado_centavos "nullable"
+        int contado_centavos "nullable"
+        int diferencia_centavos "nullable"
+        text observacion
+        datetime aviso_abierta_en "nullable"
+    }
+    detalle_venta {
+        int id PK
+        int venta_id FK
+        int producto_id FK "nullable"
+        int lote_id FK "nullable"
+        int servicio_id FK "nullable"
+        text descripcion
+        int cantidad
+        int precio_centavos
+        int descuento_centavos
+        int total_centavos
+        int costo_centavos
+        bool fraccion
+        bool por_tira
+        int unidades
+    }
+    categoria_gasto {
+        int id PK
+        text nombre
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    gasto {
+        int id PK
+        datetime fecha
+        int categoria_id FK
+        text descripcion
+        int monto_centavos
+        text metodo
+        text comprobante
+        int usuario_id FK
+        int turno_id FK "nullable"
+        bool anulado
+        datetime anulado_en "nullable"
+        int anulado_por_id FK "nullable"
+        text motivo_anulacion "nullable"
+    }
+    categoria_ingreso {
+        int id PK
+        text nombre
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    otro_ingreso {
+        int id PK
+        datetime fecha
+        int categoria_id FK
+        text descripcion
+        int monto_centavos
+        text metodo
+        text comprobante
+        int usuario_id FK
+        int turno_id FK "nullable"
+        bool anulado
+        datetime anulado_en "nullable"
+        int anulado_por_id FK "nullable"
+        text motivo_anulacion "nullable"
+    }

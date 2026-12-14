@@ -1,0 +1,303 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODO OSCURO
+   Se activa con la clase "modo-oscuro" en <html> (botón luna/sol de la barra).
+   Solo cambia COLORES; tamaños y espacios son los del tema normal.
+   Si se borra este archivo, el sistema queda exactamente en modo claro.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html.modo-oscuro {
+  color-scheme: dark; /* calendarios, barras de desplazamiento y listas nativas en oscuro */
+  --o-fondo: #171c22;
+  --o-superficie: #1f262e;
+  --o-superficie-2: #262e38;
+  --o-hover: #2c3642;
+  --o-borde: #323c48;
+  --o-texto: #d5dde5;
+  --o-texto-2: #aab6c2;
+  --o-texto-3: #7d8a97;
+  --o-primario: #4a9ee0;
+
+  /* Variables del tema claro, reemplazadas */
+  --ph-ink: var(--o-texto);
+  --ph-muted: var(--o-texto-3);
+  --ph-border: var(--o-borde);
+  --ph-surface: var(--o-fondo);
+}
+html.modo-oscuro .tema-compacto {
+  --c-primario: var(--o-primario);
+  --c-primario-hover: #6fb3e8;
+  --c-texto: var(--o-texto);
+  --c-texto-2: var(--o-texto-2);
+  --c-texto-3: var(--o-texto-3);
+  --c-borde: var(--o-borde);
+  --c-fondo: var(--o-fondo);
+  --c-superficie: var(--o-superficie);
+  --c-barra: #11151a;
+  --c-menu: #1b2128;
+  --c-menu-activo: #22344a;
+}
+
+html.modo-oscuro body { background: var(--o-fondo); color: var(--o-texto); }
+html.modo-oscuro a { color: #6fb3e8; }
+html.modo-oscuro .text-muted { color: var(--o-texto-3); }
+html.modo-oscuro hr { border-top-color: var(--o-borde); }
+
+/* ───────── Barra superior ───────── */
+html.modo-oscuro .pharmacy-app.tema-compacto .navbar { background: #11151a; }
+html.modo-oscuro .pharmacy-app.tema-compacto .ace-nav > li > a:hover,
+html.modo-oscuro .pharmacy-app.tema-compacto .ace-nav > li.open > a { background: #1e252d; }
+
+/* ───────── Menú lateral ───────── */
+html.modo-oscuro .pharmacy-app.tema-compacto .main-container,
+html.modo-oscuro .pharmacy-app.tema-compacto .main-container:before { background: var(--o-fondo); }
+html.modo-oscuro .pharmacy-app.tema-compacto .sidebar.sidebar-fixed { background: var(--c-menu); border-right-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .nav-list > li { border-top-color: #232a33; border-bottom-color: #12171c; }
+html.modo-oscuro .pharmacy-app.tema-compacto .nav-list > li.nav-grupo { color: var(--o-texto-3); background: var(--c-menu); }
+html.modo-oscuro .pharmacy-app.tema-compacto .nav-list > li > a { background: #20272f; color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app.tema-compacto .nav-list > li > a:hover,
+html.modo-oscuro .pharmacy-app.tema-compacto .nav-list > li > a:focus { background: var(--o-hover); color: #8cc4ee; }
+html.modo-oscuro .pharmacy-app.tema-compacto .nav-list > li.active > a,
+html.modo-oscuro .pharmacy-app.tema-compacto .nav-list > li.active > a:hover { background: var(--c-menu-activo); color: #8cc4ee; }
+html.modo-oscuro .pharmacy-app.tema-compacto .sidebar-toggle { background: #161b21; }
+html.modo-oscuro .pharmacy-app .sidebar-toggle > button > .ace-icon,
+html.modo-oscuro .sidebar-collapse-button { background: var(--o-superficie-2); border-color: var(--o-borde); color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > a > .menu-text { background: var(--o-superficie-2); border-color: var(--o-borde); color: #8cc4ee; }
+
+/* ───────── Encabezado y pie ───────── */
+html.modo-oscuro .page-bar-titulo h1 { color: #6fb3e8; }
+html.modo-oscuro .pharmacy-app.tema-compacto .page-bar-migas > li,
+html.modo-oscuro .pharmacy-app.tema-compacto .page-bar-migas > li > a { color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app.tema-compacto .page-bar-migas > li.active { color: var(--o-texto-3); }
+html.modo-oscuro .pharmacy-app.tema-compacto .pharmacy-footer { border-top-color: var(--o-borde); }
+
+/* ───────── Tarjetas (widget-box) ───────── */
+html.modo-oscuro .pharmacy-app.tema-compacto .widget-box,
+html.modo-oscuro .pharmacy-app.tema-compacto .widget-body,
+html.modo-oscuro .pharmacy-app.tema-compacto .widget-main { background: var(--o-superficie); border-color: var(--o-borde); box-shadow: none; }
+html.modo-oscuro .pharmacy-app.tema-compacto .widget-header { background: var(--o-superficie); border-bottom-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .widget-header > .widget-title { color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app .widget-header .fa { color: #6fb3e8; }
+html.modo-oscuro .pharmacy-app.tema-compacto .widget-header .widget-toolbar .btn .fa { color: inherit; }
+
+/* ───────── Tablas ───────── */
+html.modo-oscuro .pharmacy-app.tema-compacto .table-responsive,
+html.modo-oscuro .pharmacy-app.tema-compacto .table { background: var(--o-superficie); color: var(--o-texto); border-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .table > thead > tr,
+html.modo-oscuro .pharmacy-app.tema-compacto .table > thead > tr > th { background: var(--o-superficie-2); color: var(--o-texto-2); border-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .table > tbody > tr > td,
+html.modo-oscuro .pharmacy-app.tema-compacto .table > tfoot > tr > td,
+html.modo-oscuro .pharmacy-app.tema-compacto .table-bordered,
+html.modo-oscuro .pharmacy-app.tema-compacto .table-bordered > tbody > tr > td,
+html.modo-oscuro .pharmacy-app.tema-compacto .table-bordered > thead > tr > th { border-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .table-striped > tbody > tr:nth-of-type(odd) { background: #222a33; }
+html.modo-oscuro .pharmacy-app.tema-compacto .table > tbody > tr:hover { background: var(--o-hover); }
+@media (max-width: 767px) {
+  html.modo-oscuro .pharmacy-app .table > thead > tr > th.col-acciones { background: var(--o-superficie-2); }
+  html.modo-oscuro .pharmacy-app .table > tbody > tr > td.col-acciones { background: var(--o-superficie); }
+  html.modo-oscuro .pharmacy-app .table-striped > tbody > tr:nth-of-type(odd) > td.col-acciones { background: #222a33; }
+  html.modo-oscuro .pharmacy-app .table > tbody > tr:hover > td.col-acciones { background: var(--o-hover); }
+}
+html.modo-oscuro .pharmacy-app.tema-compacto .table .dataTables_empty { color: var(--o-texto-3); }
+html.modo-oscuro .pharmacy-app.tema-compacto .tabla-toolbar,
+html.modo-oscuro .pharmacy-app.tema-compacto .tabla-footer { border-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .dataTables_wrapper > .row { background: var(--o-superficie); }
+html.modo-oscuro .pharmacy-app.tema-compacto .pagination > li > a,
+html.modo-oscuro .pharmacy-app.tema-compacto .pagination > li > span { background: var(--o-superficie-2); border-color: var(--o-borde); color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app.tema-compacto .pagination > .active > a { background: var(--o-primario); border-color: var(--o-primario); color: #fff; }
+html.modo-oscuro .pharmacy-app.tema-compacto .pagination > .disabled > a { color: var(--o-texto-3); }
+/* Filas resaltadas (vencidos, por vencer, anuladas, totales) */
+html.modo-oscuro .pharmacy-app .tabla-vencimientos tr.fila-vencida td,
+html.modo-oscuro .pharmacy-app .tabla-lotes tr.fila-vencida td { background: #4a2328; color: #f2a7ad; }
+html.modo-oscuro .pharmacy-app .tabla-vencimientos tr.fila-por-vencer td,
+html.modo-oscuro .pharmacy-app .tabla-lotes tr.fila-por-vencer td,
+html.modo-oscuro .pharmacy-app .tabla-carrito > tbody > tr.linea-por-vencer > td { background: #3a2427; color: #f0b3b0; }
+html.modo-oscuro .pharmacy-app.tema-compacto .tabla-carrito > tfoot > tr.fila-total > td { background: var(--o-superficie-2); }
+html.modo-oscuro .pharmacy-app .venta-anulada td { color: var(--o-texto-3); }
+html.modo-oscuro .pharmacy-app #tblDetalle tfoot td { background: var(--o-superficie-2); color: var(--o-texto); }
+
+/* ───────── Formularios ───────── */
+html.modo-oscuro .pharmacy-app label,
+html.modo-oscuro .pharmacy-app.tema-compacto label { color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app.tema-compacto .form-control,
+html.modo-oscuro .pharmacy-app.tema-compacto select.form-control,
+html.modo-oscuro .pharmacy-app.tema-compacto textarea.form-control { background: #151a20; border-color: #3a4552; color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app.tema-compacto .form-control:focus { border-color: var(--o-primario); box-shadow: 0 0 0 3px #4a9ee026; }
+html.modo-oscuro .pharmacy-app .form-control::placeholder { color: #6b7885; }
+html.modo-oscuro .pharmacy-app.tema-compacto .form-control:disabled,
+html.modo-oscuro .pharmacy-app.tema-compacto .form-control[readonly] { background: #1c232b; color: var(--o-texto-3); }
+html.modo-oscuro .pharmacy-app.tema-compacto .input-group-addon { background: var(--o-superficie-2); border-color: #3a4552; color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app select option { background: var(--o-superficie); color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app .has-error .form-control { border-color: #c9605a; }
+html.modo-oscuro .pharmacy-app .has-error .help-block { color: #f08a84; }
+html.modo-oscuro .pharmacy-app .interruptor-texto { color: var(--o-texto-2); }
+/* Casillas de Ace */
+html.modo-oscuro .pharmacy-app input.ace[type=checkbox] + .lbl::before,
+html.modo-oscuro .pharmacy-app input.ace[type=radio] + .lbl::before { background-color: #151a20; border-color: #4a5664; }
+html.modo-oscuro .pharmacy-app .modal-body .header { border-bottom-color: var(--o-borde); }
+
+/* Botones blancos y grises de Ace */
+html.modo-oscuro .pharmacy-app .btn-white { background-color: var(--o-superficie-2) !important; border-color: #3a4552 !important; }
+html.modo-oscuro .pharmacy-app .btn-white.btn-primary { color: #6fb3e8 !important; }
+html.modo-oscuro .pharmacy-app .btn-white.btn-info { color: #7cc1e6 !important; }
+html.modo-oscuro .pharmacy-app .btn-white.btn-danger { color: #f08a84 !important; }
+html.modo-oscuro .pharmacy-app .btn-light { background-color: var(--o-superficie-2) !important; border-color: #3a4552 !important; color: var(--o-texto-2) !important; }
+html.modo-oscuro .pharmacy-app.tema-compacto .btn-default,
+html.modo-oscuro .pharmacy-app.tema-compacto .btn-default:focus { background-color: #3b4652 !important; border-color: #3b4652; }
+html.modo-oscuro .pharmacy-app.tema-compacto .btn-default:hover { background-color: #47535f !important; }
+
+/* ───────── Selects con buscador ───────── */
+html.modo-oscuro .pharmacy-app.tema-compacto .select-buscador-campo { background: #151a20; }
+html.modo-oscuro .pharmacy-app.tema-compacto .select-buscador-campo .select-buscador-valor { color: var(--o-texto); }
+html.modo-oscuro .select-buscador-placeholder { color: #6b7885; }
+html.modo-oscuro .select-buscador-menu { background: var(--o-superficie); border-color: var(--o-primario); box-shadow: 0 6px 18px #0008; }
+html.modo-oscuro .select-buscador-lista li { color: var(--o-texto); }
+html.modo-oscuro .select-buscador-lista li.resaltado { background: #2d6a9a; color: #fff; }
+html.modo-oscuro .select-buscador-lista li.opcion-agregar { border-top-color: var(--o-borde); color: #6fb3e8; }
+
+/* ───────── Menús desplegables ───────── */
+html.modo-oscuro .pharmacy-app .dropdown-menu { background: var(--o-superficie); border-color: var(--o-borde); box-shadow: 0 8px 24px #0009; }
+html.modo-oscuro .pharmacy-app .dropdown-menu > li > a { color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app .dropdown-menu > li > a:hover { background: var(--o-hover); color: #fff; }
+html.modo-oscuro .pharmacy-app .dropdown-menu .divider { background: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .user-menu .dropdown-header { color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app .dropdown-caret:before { border-bottom-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app .dropdown-caret:after { border-bottom-color: var(--o-superficie); }
+
+/* ───────── Indicadores (infobox) ───────── */
+html.modo-oscuro .pharmacy-app .infobox { background: var(--o-superficie); border-color: var(--o-borde) !important; color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app .infobox .infobox-content { color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app.tema-compacto .infobox-activo { border-color: var(--o-primario) !important; }
+
+/* ───────── Modales ───────── */
+html.modo-oscuro .modal-raiz .modal-content { background: var(--o-superficie); color: var(--o-texto); box-shadow: 0 12px 40px #000a; }
+html.modo-oscuro .modal-raiz .modal-header { background: var(--o-superficie-2); color: var(--o-texto); border-bottom-color: var(--o-borde); }
+html.modo-oscuro .modal-raiz .modal-header .close { color: var(--o-texto); text-shadow: none; opacity: .6; }
+html.modo-oscuro .modal-raiz .modal-footer { background: #1a2027; border-top-color: var(--o-borde); }
+html.modo-oscuro .modal-backdrop.in { opacity: .7; }
+
+/* ───────── Alertas, etiquetas y badges ───────── */
+html.modo-oscuro .pharmacy-app .alert-info { background: #18324a; border-color: #23496a; color: #a9d4f5; }
+html.modo-oscuro .pharmacy-app .alert-success { background: #1b3a26; border-color: #275535; color: #9fe0b2; }
+html.modo-oscuro .pharmacy-app .alert-warning { background: #3d3216; border-color: #5a4920; color: #f2d28b; }
+html.modo-oscuro .pharmacy-app .alert-danger { background: #3f1f22; border-color: #5e2b30; color: #f4a9a5; }
+html.modo-oscuro .pharmacy-app .label-light,
+html.modo-oscuro .pharmacy-app .badge-grey { background-color: #4a5562; }
+
+/* ───────── Inicio ───────── */
+html.modo-oscuro .bienvenida { color: var(--o-texto-2); }
+html.modo-oscuro .acceso-rapido { border-color: var(--o-borde); color: var(--o-texto-2) !important; }
+html.modo-oscuro .acceso-rapido:hover { border-color: #3d5a75; background: var(--o-hover); color: var(--o-texto) !important; }
+html.modo-oscuro .acceso-rapido > .ace-icon { color: #6fb3e8; }
+
+/* ───────── Caja ───────── */
+html.modo-oscuro .padding-buscador { border-bottom-color: var(--o-borde); }
+html.modo-oscuro .resultados-venta { background: var(--o-superficie); border-color: var(--o-borde); box-shadow: 0 10px 30px #000a; }
+html.modo-oscuro .resultados-venta > li.resaltado { background: var(--o-hover); }
+html.modo-oscuro .resultado-lab { background: #1a3348; color: #8cc4ee; }
+html.modo-oscuro .chip-lote { background: #151a20; border-color: #3a4552; color: var(--o-texto); }
+html.modo-oscuro .chip-lote.chip-por_vencer { background: #3a2427; border-color: #c9605a; color: #f4a9a5; }
+html.modo-oscuro .chip-lote.chip-vencido { background: #1c232b; border-color: var(--o-borde); color: var(--o-texto-3); }
+html.modo-oscuro .carrito-vacio > .ace-icon { color: #3a4552; }
+html.modo-oscuro .pharmacy-app .lote-linea.lote-por_vencer { border-color: #c9605a; color: #f4a9a5; }
+html.modo-oscuro .cliente-elegido { background: var(--o-superficie-2); }
+html.modo-oscuro .resultados-cliente button { background: var(--o-superficie); color: var(--o-texto); }
+html.modo-oscuro .resultados-cliente button:hover { background: var(--o-hover); }
+html.modo-oscuro .cobro-resumen .descuento dd { color: #7fd39a; }
+html.modo-oscuro .cobro-total { background: #11151a; }
+html.modo-oscuro .cobro-cambio,
+html.modo-oscuro .venta-exitosa-cifras .cifra-cambio { background: #1b3a26; border-color: #275535; color: #9fe0b2; }
+html.modo-oscuro .cobro-reparto-qr { background: #18324a; color: #a9d4f5; }
+html.modo-oscuro .cobro-reparto-efectivo { background: #1b3a26; color: #9fe0b2; }
+html.modo-oscuro .pharmacy-app .barra-turno { background: var(--o-superficie-2); border-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app .tabla-cierre .fila-total td { border-top-color: var(--o-borde); }
+
+/* ───────── Visor de PDF y vista del ticket ───────── */
+html.modo-oscuro .visor-pdf { background: var(--o-superficie-2); }
+html.modo-oscuro .visor-pdf-acciones { background: var(--o-superficie); }
+html.modo-oscuro .vista-ticket { color: #222; } /* el ticket impreso es blanco: se muestra igual */
+
+/* ───────── Arqueo y reportes ───────── */
+html.modo-oscuro .pharmacy-app .conteo-resultado.cuadra { background: #1b3a26; color: #9fe0b2; }
+html.modo-oscuro .pharmacy-app .conteo-resultado.sobra { background: #18324a; color: #a9d4f5; }
+html.modo-oscuro .pharmacy-app .conteo-resultado.falta { background: #3f1f22; color: #f4a9a5; }
+html.modo-oscuro .pharmacy-app .tabla-arqueo .fila-subtotal td { border-top-color: #4a5664; }
+html.modo-oscuro .pharmacy-app .nota-arqueo { border-top-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .pestanas-reporte { border-bottom-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .pestanas-reporte > li > a:hover { background: var(--o-hover); border-color: var(--o-borde); }
+html.modo-oscuro .pharmacy-app.tema-compacto .pestanas-reporte > li.active > a { background: var(--o-fondo); border-color: var(--o-borde) var(--o-borde) transparent; }
+html.modo-oscuro .grafico-grilla { stroke: #2a333d; }
+html.modo-oscuro .grafico-base { stroke: #3a4552; }
+html.modo-oscuro .grafico-banda { fill: #4a9ee01a; }
+html.modo-oscuro .grafico-tooltip { background: #0d1014; }
+html.modo-oscuro .barra-dato-pista { background: #2a333d; }
+html.modo-oscuro .pharmacy-app .mapa-calor td { background-color: #232b34; }
+
+/* ───────── Usuarios y permisos ───────── */
+html.modo-oscuro .avatar-iniciales { background: #22344a; color: #8cc4ee; }
+html.modo-oscuro .pharmacy-app.tema-compacto .opcion-permiso { background: var(--o-superficie-2); border-color: var(--o-borde); color: var(--o-texto); }
+html.modo-oscuro .pharmacy-app.tema-compacto .opcion-permiso:hover { background: var(--o-hover); }
+html.modo-oscuro .pharmacy-app.tema-compacto .opcion-permiso:has(input:checked) { background: #22344a; border-color: var(--o-primario); }
+
+/* ───────── Indicadores de carga ───────── */
+html.modo-oscuro .esqueleto { background: linear-gradient(90deg, #262e38 25%, #313b47 50%, #262e38 75%); background-size: 200% 100%; }
+html.modo-oscuro .capa-cargando { background: #171c22b3; }
+html.modo-oscuro .cargando-valor { color: #3a4552; }
+
+/* ───────── Avisos (SweetAlert2) ───────── */
+html.modo-oscuro .swal2-popup { background: var(--o-superficie) !important; color: var(--o-texto) !important; border-color: var(--o-borde) !important; }
+html.modo-oscuro .swal2-title { color: var(--o-texto) !important; }
+html.modo-oscuro .swal2-html-container { color: var(--o-texto-2) !important; }
+
+/* ───────── Login ───────── */
+html.modo-oscuro .login-page,
+html.modo-oscuro .login-form-area { background: var(--o-fondo); }
+html.modo-oscuro .login-box h2 { color: var(--o-texto); }
+html.modo-oscuro .login-box > p,
+html.modo-oscuro .login-caption { color: var(--o-texto-3); }
+html.modo-oscuro .login-box label { color: var(--o-texto-2); }
+html.modo-oscuro .login-page .form-control { background: #151a20; border-color: #3a4552; color: var(--o-texto); }
+
+/* El skin gris de Ace marca el ítem activo con !important: se reemplaza igual. */
+html.modo-oscuro .skin-3 .nav-list > li.active > a,
+html.modo-oscuro .skin-3 .nav-list > li.active.highlight > a { background-color: var(--c-menu-activo) !important; color: #8cc4ee !important; }
+html.modo-oscuro .skin-3 .nav-list > li.active,
+html.modo-oscuro .skin-3 .nav-list > li.active + li { border-color: #12171c; }
+html.modo-oscuro .skin-3 .nav-list > li.active,
+html.modo-oscuro .skin-3 .nav-list > li.active + li,
+html.modo-oscuro .skin-3 .nav-list > li:hover + li,
+html.modo-oscuro .skin-3 .nav-list > li.open + li { border-top-color: #232a33 !important; border-bottom-color: #12171c !important; }
+
+/* Pestañas de Reportes (Ace les da fondo claro a las inactivas) */
+html.modo-oscuro .pharmacy-app.tema-compacto .pestanas-reporte > li > a { background: var(--o-superficie-2); border-color: var(--o-borde); color: var(--o-texto-2); }
+html.modo-oscuro .pharmacy-app.tema-compacto .pestanas-reporte > li.active > a,
+html.modo-oscuro .pharmacy-app.tema-compacto .pestanas-reporte > li.active > a:hover { background: var(--o-fondo); color: #6fb3e8; border-top-color: var(--o-primario); }
+
+/* Botones blancos sin color (ej: "Unidad" en la caja): texto legible */
+html.modo-oscuro .pharmacy-app .btn-white:not(.btn-primary):not(.btn-info):not(.btn-danger):not(.btn-success):not(.btn-warning) { color: var(--o-texto) !important; }
+
+/* ───────── Licencia: pantalla cuando terminó la prueba ───────── */
+html.modo-oscuro .pharmacy-app .pantalla-bloqueo-caja {
+  background: var(--o-superficie);
+  border-color: var(--o-borde, #333c47);
+  box-shadow: none;
+}
+html.modo-oscuro .compartir-opcion:hover, html.modo-oscuro .compartir-opcion:focus-visible { background: var(--o-superficie-2); }
+/* Encabezado ordenado: sin el degradado claro de Ace. */
+html.modo-oscuro .pharmacy-app.tema-compacto .dataTable > thead > tr > th.sorting_asc,
+html.modo-oscuro .pharmacy-app.tema-compacto .dataTable > thead > tr > th.sorting_desc { background-image: none; background-color: var(--o-hover); }
+html.modo-oscuro .pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sort]:after { color: #5d6b7a; }
+html.modo-oscuro .pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sort]:hover,
+html.modo-oscuro .pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sorting_],
+html.modo-oscuro .pharmacy-app.tema-compacto .dataTable > thead > tr > th[class*=sorting_]:after { color: var(--o-primario); }
+
+/* Contar stock: textos de las cajas un poco más claros sobre fondo oscuro. */
+html.modo-oscuro .conteo-caja.conteo-faltan .conteo-etiqueta, html.modo-oscuro .conteo-caja.conteo-faltan .conteo-numero { color: #ef8a7c; }
+html.modo-oscuro .conteo-caja.conteo-sobran .conteo-etiqueta, html.modo-oscuro .conteo-caja.conteo-sobran .conteo-numero { color: #9fd17e; }
+html.modo-oscuro .vencimiento-vencido { color: #ef8a7c; }
+html.modo-oscuro .vencimiento-por_vencer { color: #f0b35a; }
+html.modo-oscuro .ficha-foto { background: var(--c-superficie); }
+html.modo-oscuro .metodo-cobro-marca { background: var(--c-superficie); }
+html.modo-oscuro .panel-cobro .cobro-falta, html.modo-oscuro .panel-cobro .cobro-falta .ace-icon { color: #ef8a7c !important; }
+html.modo-oscuro .cuenta-cierre-lista li.entra .ace-icon, html.modo-oscuro .cuenta-cierre-lista li.entra strong, html.modo-oscuro .cierre-cuadra { color: #9fd17e; }
+html.modo-oscuro .cuenta-cierre-lista li.sale .ace-icon, html.modo-oscuro .cuenta-cierre-lista li.sale strong, html.modo-oscuro .cierre-falta { color: #ef8a7c; }
+html.modo-oscuro .cierre-sobra { color: #6fb3e8; }

@@ -1,0 +1,44 @@
+﻿TÉRMINOS Y CONDICIONES DE USO
+SISTEMA DE FARMACIA - Bitsys
+
+Lea atentamente estos términos antes de instalar. Al marcar "Acepto el acuerdo" y continuar con la instalación, usted (en adelante, "el Cliente") acepta estas condiciones. Si no está de acuerdo, cancele la instalación.
+
+1. OBJETO
+Bitsys (en adelante, "el Proveedor"), empresa desarrolladora del Sistema, otorga al Cliente una licencia de uso del Sistema de Farmacia (en adelante, "el Sistema"), un programa para la gestión de ventas, caja, inventario, compras y reportes de una farmacia.
+
+2. LICENCIA DE USO
+2.1. La licencia se adquiere mediante un pago único y no tiene vencimiento.
+2.2. El Cliente puede instalar el Sistema en las computadoras de su propio negocio y acceder a él desde los equipos de su red interna.
+2.3. La licencia es para uso del Cliente y no puede venderse, alquilarse, cederse ni transferirse a terceros sin autorización escrita del Proveedor.
+
+3. PROPIEDAD INTELECTUAL
+3.1. El Sistema, su código fuente, su diseño y su documentación son propiedad del Proveedor. La licencia otorga solo el derecho de uso; no transfiere la propiedad del Sistema.
+3.2. Queda prohibido copiar, modificar, descompilar, desofuscar o aplicar ingeniería inversa al Sistema, así como intentar obtener su código fuente o distribuirlo a terceros.
+
+4. DATOS DEL CLIENTE
+4.1. La información que el Cliente registra (productos, ventas, clientes, caja y demás datos) le pertenece y se guarda en su propia computadora.
+4.2. El Proveedor no tiene acceso a esa información, salvo que el Cliente se la entregue para tareas de soporte.
+4.3. El Sistema genera respaldos automáticos en la misma computadora. Es responsabilidad del Cliente guardar copias de esos respaldos en otro medio (memoria USB, disco externo o la nube), ya que una falla del equipo puede afectar tanto a la base de datos como a los respaldos guardados en él.
+
+5. USO ADECUADO
+5.1. El Cliente es responsable de la exactitud de los datos que registra (precios, stock, vencimientos, montos de caja) y de las contraseñas y permisos que asigna a sus usuarios.
+5.2. El Sistema es una herramienta de gestión interna. No es un sistema de facturación autorizado por la administración tributaria y no reemplaza las obligaciones tributarias, sanitarias o regulatorias del Cliente.
+5.3. El Cliente debe mantener la computadora donde se instala con el sistema operativo actualizado, protección contra virus y suministro eléctrico adecuado.
+
+6. ACTUALIZACIONES Y SOPORTE
+6.1. El Proveedor puede publicar actualizaciones con correcciones o mejoras. Las actualizaciones conservan los datos del Cliente y crean un respaldo antes de aplicarse.
+6.2. Las condiciones de soporte técnico y de las actualizaciones (plazos, alcance y costo, si corresponde) son las acordadas entre el Cliente y el Proveedor al momento de la compra.
+
+7. GARANTÍA Y RESPONSABILIDAD
+7.1. El Proveedor garantiza que el Sistema funciona de acuerdo con las funciones acordadas con el Cliente y corregirá los errores que se le informen, según lo acordado en el punto 6.2.
+7.2. El Proveedor no se responsabiliza por pérdidas de información o perjuicios causados por fallas del equipo o de la red, cortes de energía, virus, mal uso del Sistema, modificaciones no autorizadas o falta de respaldos externos.
+7.3. En ningún caso la responsabilidad del Proveedor superará el monto pagado por la licencia.
+
+8. DESINSTALACIÓN
+Al desinstalar el Sistema se quitan el programa y el servicio de Windows, pero los datos y respaldos se conservan en la carpeta C:\ProgramData\Farmacia. Para eliminarlos definitivamente, el Cliente debe borrar esa carpeta manualmente.
+
+9. LEGISLACIÓN APLICABLE
+Estos términos se rigen por las leyes del Estado Plurinacional de Bolivia. Cualquier controversia se resolverá primero de forma directa entre las partes.
+
+10. ACEPTACIÓN
+Al instalar o usar el Sistema, el Cliente declara haber leído y aceptado estos Términos y Condiciones.
