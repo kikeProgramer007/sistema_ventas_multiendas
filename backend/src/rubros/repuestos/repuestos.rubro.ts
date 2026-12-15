@@ -1,0 +1,50 @@
+import { BadRequestException } from '@nestjs/common';
+import type { Rubro } from '../contrato.js';
+import { repuestosManifest } from './repuestos.manifest.js';
+import { filtroRepuesto } from './productos/busqueda.js';
+import { datosRepuesto } from './productos/datos.js';
+
+/** Repuestos: ficha con parte, OEM, marca, ubicación, códigos equivalentes y compatibilidad vehicular. */
+export const repuestos: Rubro = {
+  codigo: 'REPUESTOS',
+  nombre: 'Venta de repuestos',
+  etiquetas: { detalle: 'Parte', fabricante: 'Marca' },
+  manifiesto: repuestosManifest,
+  admite: ['sinStock', 'vehiculos', 'servicios', 'cotizaciones', 'vencimientos', 'empaques'],
+
+  filtrosBusqueda: (q) => [filtroRepuesto(q)],
+  textoRelevancia: (p) => [p.repuesto?.parte, p.repuesto?.oem].filter(Boolean).join(' '),
+  resumen: (p) => ({
+    detalle: p.repuesto ? [p.repuesto.parte, p.repuesto.oem, p.repuesto.ubicacion?.nombre].filter(Boolean).join(' · ') : '',
+    fabricante: p.repuesto?.marca?.nombre ?? '',
+  }),
+
+  async validarFicha(_db, dto) {
+    if (!dto.repuesto) throw new BadRequestException('La ficha no corresponde al rubro de la tienda');
+  },
+  fichaNueva: (dto, opciones) => ({ repuesto: { create: datosRepuesto(dto.repuesto!, false, opciones.vehiculos) } }),
+  fichaEditada: (dto, opciones) => ({
+    repuesto: {
+      upsert: {
+        create: datosRepuesto(dto.repuesto!, false, opciones.vehiculos),
+        update: datosRepuesto(dto.repuesto!, true, opciones.vehiculos),
+      },
+    },
+  }),
+  async guardarFichaImportada(tx, productoId, ficha) {
+    const marcaId = ficha.fabricante
+      ? (await tx.marca.upsert({ where: { nombre: ficha.fabricante }, create: { nombre: ficha.fabricante }, update: {} })).id
+      : null;
+    const datos = { marcaId, parte: ficha.detalle };
+    await tx.productoRepuesto.upsert({
+      where: { productoId },
+      create: { productoId, ...datos, oem: '', procedencia: '' },
+      update: datos,
+    });
+  },
+
+  async datosIniciales(tx) {
+    await tx.presentacion.create({ data: { nombre: 'Pieza', nombreCorto: 'ud.' } });
+    await tx.tipo.createMany({ data: ['Filtros', 'Motor', 'Frenos', 'Suspensión', 'Otros'].map((nombre) => ({ nombre })) });
+  },
+};

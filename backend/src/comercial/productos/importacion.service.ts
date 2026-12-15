@@ -1,3 +1,4 @@
+import { rubroActivo } from '../../sistema/rubros/perfil.js';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import ExcelJS from 'exceljs';
@@ -199,7 +200,7 @@ export class ImportacionProductosService {
 
   /** Plantilla .xlsx con listas desplegables. Con `conProductos`, viene llena con los productos actuales (para actualizarlos). */
   async plantilla(conProductos: boolean): Promise<Buffer> {
-    const repuestos = (await this.prisma.tienda.findUniqueOrThrow({ where: { id: 1 } })).rubro === 'REPUESTOS';
+    const repuestos = (await rubroActivo(this.prisma)).rubro.codigo === 'REPUESTOS';
     const columnas = COLUMNAS.map((c) => {
       if (!repuestos) return c;
       if (c.clave === 'laboratorio') return { ...c, titulo: 'Marca', obligatoria: false, nota: 'Marca del repuesto' };
@@ -435,7 +436,7 @@ export class ImportacionProductosService {
           return creado.id;
         };
 
-        const tienda = await tx.tienda.findUniqueOrThrow({ where: { id: 1 } });
+        const { rubro } = await rubroActivo(tx);
         const tocados: number[] = [];
         for (const f of validas) {
           const d = f.datos!;
@@ -467,25 +468,9 @@ export class ImportacionProductosService {
           }
           // El stock de la carga inicial queda en un lote (sin vencimiento), con su costo.
           if (d.stock) await asegurarCoberturaLotes(tx, id);
-          if (tienda.rubro === 'FARMACIA') {
-            const ficha = { nombreGenerico: d.nombreGenerico, laboratorioId: await idDe('laboratorio', d.laboratorio) };
-            await tx.productoFarmacia.upsert({
-              where: { productoId: id },
-              create: { productoId: id, ...ficha },
-              update: ficha,
-            });
-          } else {
-            const marcaId = d.laboratorio
-              ? (await tx.marca.upsert({ where: { nombre: d.laboratorio }, create: { nombre: d.laboratorio }, update: {} }))
-                  .id
-              : null;
-            const ficha = { marcaId, parte: d.nombreGenerico };
-            await tx.productoRepuesto.upsert({
-              where: { productoId: id },
-              create: { productoId: id, ...ficha, oem: '', procedencia: '' },
-              update: ficha,
-            });
-          }
+          await rubro.guardarFichaImportada(tx, id, { detalle: d.nombreGenerico, fabricante: d.laboratorio }, (nombre) =>
+            idDe('laboratorio', nombre),
+          );
           tocados.push(id);
         }
         return tocados;
@@ -546,7 +531,7 @@ export class ImportacionProductosService {
     if (!hoja) throw new BadRequestException('El archivo no tiene hojas.');
 
     // Columnas por su título (el orden no importa; acepta "Código *", "codigo", etc.)
-    const repuestos = (await this.prisma.tienda.findUniqueOrThrow({ where: { id: 1 } })).rubro === 'REPUESTOS';
+    const repuestos = (await rubroActivo(this.prisma)).rubro.codigo === 'REPUESTOS';
     const columna = new Map<Clave, number>();
     hoja.getRow(1).eachCell((celda, n) => {
       const titulo = normalizar(textoDe(celda.value).replace('*', ''));

@@ -1,6 +1,5 @@
-import {perfil} from '../../sistema/rubros/perfil.js';
-import { datosFarmacia } from '../../rubros/farmacia/productos/datos.js';
-import { datosRepuesto } from '../../rubros/repuestos/productos/datos.js';
+import { rubroActivo } from '../../sistema/rubros/perfil.js';
+import { filtroTextoProducto } from './busqueda.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/database/prisma.service.js';
 import { EventosGateway } from '../../core/eventos/eventos.gateway.js';
@@ -65,7 +64,6 @@ const ORDEN_PRODUCTOS: Record<string, (d: Direccion) => Prisma.ProductoOrderByWi
   vence: (d) => ({ proximoVencimiento: { sort: d, nulls: 'last' } }),
 };
 
-import { filtroRepuesto } from '../../rubros/repuestos/productos/busqueda.js';
 const incluir = {
   repuesto: { include: { marca: true, ubicacion: true, referencias: true, aplicaciones: true } },
   tipo: { select: { id: true, nombre: true } },
@@ -92,19 +90,10 @@ export class ProductosService {
     return referenciaVencimiento(await this.configuracion.diasPorVencer());
   }
 
-  private filtroListado(query: Omit<ListadoProductosQuery, 'pagina' | 'porPagina'>): Prisma.ProductoWhereInput {
+  private async filtroListado(query: Omit<ListadoProductosQuery, 'pagina' | 'porPagina'>): Promise<Prisma.ProductoWhereInput> {
     const minimo = this.prisma.producto.fields.stockMinimo;
     const condiciones: Prisma.ProductoWhereInput[] = [{ activo: true }];
-    if (query.q) {
-      condiciones.push({
-        OR: [
-          filtroRepuesto(query.q),
-          { codigo: { contains: query.q } },
-          { descripcion: { contains: query.q } },
-          { farmacia: { nombreGenerico: { contains: query.q } } },
-        ],
-      });
-    }
+    if (query.q) condiciones.push(filtroTextoProducto(query.q, (await rubroActivo(this.prisma)).rubro));
     if (query.alerta) condiciones.push(filtroStock(query.alerta, minimo));
     if (query.stock === 'con_stock') condiciones.push({ existencia: { gt: 0 } });
     else if (query.stock) condiciones.push(filtroStock(query.stock, minimo));
@@ -115,7 +104,7 @@ export class ProductosService {
   }
 
   async exportar(query: ExportarProductosQuery): Promise<Exportable> {
-    const where = this.filtroListado(query);
+    const where = await this.filtroListado(query);
     const ref = await this.referencia();
     const nombres = { select: { nombre: true }, orderBy: { nombre: 'asc' } } as const;
     const [productos, tipos, presentaciones, laboratorios] = await Promise.all([
@@ -133,7 +122,7 @@ export class ProductosService {
         ? this.prisma.laboratorio.findMany({ where: { id: { in: query.laboratorioIds } }, ...nombres })
         : [],
     ]);
-    const repuestos = (await this.prisma.tienda.findUniqueOrThrow({ where: { id: 1 } })).rubro === 'REPUESTOS';
+    const { etiquetas } = (await rubroActivo(this.prisma)).rubro;
     const ALERTA = { agotados: 'Agotados', stock_bajo: 'Stock bajo' } as const;
     const filtros: FiltroAplicado[] = [];
     filtro(filtros, 'Alerta', query.alerta ? ALERTA[query.alerta] : null);
@@ -154,10 +143,10 @@ export class ProductosService {
       columnas: [
         { titulo: 'Código', ancho: 15 },
         { titulo: 'Producto', ancho: 30 },
-        { titulo: repuestos ? 'Parte' : 'Genérico', ancho: 18 },
+        { titulo: etiquetas.detalle, ancho: 18 },
         { titulo: 'Tipo', ancho: 16 },
         { titulo: 'Presentación', ancho: 13 },
-        { titulo: repuestos ? 'Marca' : 'Laboratorio', ancho: 16 },
+        { titulo: etiquetas.fabricante, ancho: 16 },
         { titulo: 'Compra (Bs)', ancho: 11, tipo: 'dinero' },
         { titulo: 'Venta (Bs)', ancho: 11, tipo: 'dinero' },
         { titulo: 'Stock (unid.)', ancho: 11, tipo: 'entero' },
@@ -187,7 +176,7 @@ export class ProductosService {
   }
 
   async listar(query: ListadoProductosQuery) {
-    const where = this.filtroListado(query);
+    const where = await this.filtroListado(query);
     const ref = await this.referencia();
     const [productos, total] = await this.prisma.$transaction([
       this.prisma.producto.findMany({
@@ -253,18 +242,12 @@ export class ProductosService {
   }
 
   async crear(dto: CrearProductoDto) {
-    const tienda=await perfil(this.prisma);
-    if(!tienda)throw new BadRequestException('Tienda no registrada');
-    if (Boolean(dto.repuesto) !== (tienda.rubro === 'REPUESTOS'))
-      throw new BadRequestException('La ficha no corresponde al rubro de la tienda');
+    const { rubro, opciones } = await rubroActivo(this.prisma);
+    await rubro.validarFicha(this.prisma, dto);
     await this.validarReferencias(dto);
     await this.validarCodigo(dto.codigo);
     const { id } = await this.prisma.producto.create({
-      data: {
-        ...aDatos(dto),
-        farmacia: dto.repuesto ? undefined : { create: datosFarmacia(dto) },
-        repuesto: dto.repuesto ? { create: datosRepuesto(dto.repuesto,false,tienda.vehiculos) } : undefined,
-      },
+      data: { ...aDatos(dto), ...rubro.fichaNueva(dto, opciones) },
       select: { id: true },
     });
     this.eventos.emitir('productos:actualizados', { ids: [id], motivo: 'edicion' });
@@ -273,21 +256,13 @@ export class ProductosService {
 
   async editar(id: number, dto: ProductoDto) {
     await this.obtener(id);
-    const tienda=await perfil(this.prisma);
-    if(!tienda)throw new BadRequestException('Tienda no registrada');
-    if (Boolean(dto.repuesto) !== (tienda.rubro === 'REPUESTOS'))
-      throw new BadRequestException('La ficha no corresponde al rubro de la tienda');
+    const { rubro, opciones } = await rubroActivo(this.prisma);
+    await rubro.validarFicha(this.prisma, dto);
     await this.validarReferencias(dto);
     await this.validarCodigo(dto.codigo, id);
     await this.prisma.producto.update({
       where: { id },
-      data: {
-        ...aDatos(dto),
-        farmacia: dto.repuesto ? undefined : { upsert: { create: datosFarmacia(dto), update: datosFarmacia(dto) } },
-        repuesto: dto.repuesto
-          ? { upsert: { create: datosRepuesto(dto.repuesto,false,tienda.vehiculos), update: datosRepuesto(dto.repuesto,true,tienda.vehiculos) } }
-          : undefined,
-      },
+      data: { ...aDatos(dto), ...rubro.fichaEditada(dto, opciones) },
     });
     this.eventos.emitir('productos:actualizados', { ids: [id], motivo: 'edicion' });
     return this.obtener(id);
@@ -382,17 +357,14 @@ export class ProductosService {
     throw new ConflictException(existente.activo ? 'El código ya existe' : 'El código pertenece a un producto desactivado');
   }
 
+  /** Catálogos comunes. Los del rubro (ej. laboratorio) los valida rubro.validarFicha. */
   private async validarReferencias(dto: ProductoDto) {
-    const [tipo, presentacion, laboratorio] = await Promise.all([
+    const [tipo, presentacion] = await Promise.all([
       this.prisma.tipo.findFirst({ where: { id: dto.tipoId, activo: true } }),
       this.prisma.presentacion.findFirst({ where: { id: dto.presentacionId, activo: true } }),
-      !dto.laboratorioId || dto.repuesto
-        ? null
-        : this.prisma.laboratorio.findFirst({ where: { id: dto.laboratorioId, activo: true } }),
     ]);
     if (!tipo) throw new BadRequestException('El tipo seleccionado no existe');
     if (!presentacion) throw new BadRequestException('La presentación seleccionada no existe');
-    if (!dto.repuesto && !laboratorio) throw new BadRequestException('El laboratorio seleccionado no existe');
   }
 }
 

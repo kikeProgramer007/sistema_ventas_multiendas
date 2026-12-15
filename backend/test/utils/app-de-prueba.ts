@@ -41,7 +41,12 @@ export interface AppDePrueba {
 export const CLAVE_ADMIN = 'Admin12345';
 const CLAVE_USUARIOS = 'clave123';
 
-export async function crearAppDePrueba(): Promise<AppDePrueba> {
+export interface OpcionesAppDePrueba {
+  /** Rubro de la tienda de prueba (FARMACIA por defecto). Los productos se crean con la ficha de ese rubro. */
+  rubro?: 'FARMACIA' | 'REPUESTOS';
+}
+
+export async function crearAppDePrueba({ rubro = 'FARMACIA' }: OpcionesAppDePrueba = {}): Promise<AppDePrueba> {
   // 1) Base temporal con el esquema de las migraciones
   const carpeta = mkdtempSync(join(tmpdir(), 'farmacia-test-'));
   const archivo = join(carpeta, 'test.db');
@@ -82,7 +87,7 @@ export async function crearAppDePrueba(): Promise<AppDePrueba> {
     await prisma.permiso.upsert({ where: { clave: p.clave }, update: { nombre: p.nombre }, create: { clave: p.clave, nombre: p.nombre } });
   }
   await prisma.configuracion.create({ data: { nombre: 'Farmacia de Prueba', telefono: '', email: '', direccion: '' } });
-  await prisma.tienda.create({data:{id:1,rubro:'FARMACIA',configuracionId:1}});
+  await prisma.tienda.create({ data: { id: 1, rubro, configuracionId: 1 } });
   await prisma.cliente.create({ data: { nombre: 'Público general' } });
   await prisma.usuario.create({
     data: { nombre: 'Administrador', usuario: 'admin', correo: '', claveHash: await hashPassword(CLAVE_ADMIN), esAdmin: true },
@@ -141,7 +146,11 @@ export async function crearAppDePrueba(): Promise<AppDePrueba> {
           unidadesPorTira,
           precioTiraCentavos: precioTira ?? null,
           existencia,
-          tipoId:catalogo.tipoId,presentacionId:catalogo.presentacionId,farmacia:{create:{laboratorioId:catalogo.laboratorioId}},
+          tipoId: catalogo.tipoId,
+          presentacionId: catalogo.presentacionId,
+          ...(rubro === 'FARMACIA'
+            ? { farmacia: { create: { laboratorioId: catalogo.laboratorioId } } }
+            : { repuesto: { create: { parte: '', oem: '', procedencia: '' } } }),
         },
       });
       return { id: p.id, loteId: p.id };

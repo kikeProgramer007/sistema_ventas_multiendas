@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CODIGOS_RUBRO } from '../../rubros/index.js';
 const texto = z.string().trim().min(1).max(100);
 export const registro = z.object({
   nombre: texto,
@@ -7,7 +8,7 @@ export const registro = z.object({
     .trim()
     .regex(/^[a-zA-Z0-9_.-]{3,30}$/),
   clave: z.string().min(8).max(64),
-  rubro: z.enum(['FARMACIA', 'REPUESTOS']),
+  rubro: z.enum(CODIGOS_RUBRO),
   tienda: texto,
   direccion: texto,
   telefono: z

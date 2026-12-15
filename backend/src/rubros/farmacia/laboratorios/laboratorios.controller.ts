@@ -13,11 +13,12 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { RequierePermiso } from '../../../core/auth/auth.decorators.js';
+import { RequiereRubro } from '../../../sistema/modulos/modulo.guard.js';
 import { laboratorioSchema, type LaboratorioDto } from '../../../comercial/catalogos/catalogos.schemas.js';
 
 // /api/laboratorios
 // Listar: cualquier usuario con sesión (lo necesita el formulario de productos).
-// Crear, editar y desactivar: permiso "laboratorios".
+// Crear, editar y desactivar: permiso "laboratorios" y tienda de Farmacia.
 @ApiTags('laboratorios')
 @ApiBearerAuth()
 @Controller('laboratorios')
@@ -38,12 +39,14 @@ export class LaboratoriosController {
     }));
   }
 
+  @RequiereRubro('FARMACIA')
   @RequierePermiso('laboratorios')
   @Post()
   crear(@Body({ schema: laboratorioSchema }) data: LaboratorioDto) {
     return this.prisma.laboratorio.create({ data });
   }
 
+  @RequiereRubro('FARMACIA')
   @RequierePermiso('laboratorios')
   @Patch(':id')
   async editar(@Param('id', ParseIntPipe) id: number, @Body({ schema: laboratorioSchema }) data: LaboratorioDto) {
@@ -52,6 +55,7 @@ export class LaboratoriosController {
   }
 
   /** Desactiva el registro. No se permite si todavía hay productos activos que lo usan. */
+  @RequiereRubro('FARMACIA')
   @RequierePermiso('laboratorios')
   @Delete(':id')
   async desactivar(@Param('id', ParseIntPipe) id: number) {

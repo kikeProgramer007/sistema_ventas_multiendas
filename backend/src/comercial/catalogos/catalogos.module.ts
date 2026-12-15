@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TiposController } from './tipos.controller.js';
-import { PresentacionesController } from '../../rubros/farmacia/presentaciones/presentaciones.controller.js';
-import { LaboratoriosController } from '../../rubros/farmacia/laboratorios/laboratorios.controller.js';
+import { PresentacionesController } from './presentaciones.controller.js';
 
+// Catálogos comunes a todos los rubros. Los propios de un rubro (ej. laboratorios) están en src/rubros.
 @Module({
-  controllers: [TiposController, PresentacionesController, LaboratoriosController],
+  controllers: [TiposController, PresentacionesController],
 })
 export class CatalogosModule {}

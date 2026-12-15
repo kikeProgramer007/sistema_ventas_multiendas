@@ -30,10 +30,11 @@ import { ErroresFilter } from './shared/utilidades/errores.filter.js';
 
 import { TiendaModule } from './sistema/tiendas/tienda.module.js';
 import {CotizacionesModule} from './comercial/cotizaciones/cotizaciones.module.js';
-import {VehiculosModule} from './rubros/repuestos/vehiculos/vehiculos.module.js';
+import { MODULOS_RUBROS } from './rubros/modulos.js';
 @Module({
   imports: [
-    TiendaModule,VehiculosModule,
+    TiendaModule,
+    ...MODULOS_RUBROS,
     ExportacionModule,
     TableroModule,
     GastosModule,

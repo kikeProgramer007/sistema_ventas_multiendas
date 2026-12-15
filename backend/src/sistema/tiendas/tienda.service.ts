@@ -5,7 +5,7 @@ import type { UsuarioSesion } from '../../core/auth/auth.types.js';
 import { registrarCambio } from '../../core/auditoria/auditoria.js';
 import { PrismaService } from '../../core/database/prisma.service.js';
 import { hashPassword } from '../../shared/utilidades/password.js';
-import { SERVICIOS } from '../../rubros/farmacia/servicios-iniciales.js';
+import { obtenerRubro } from '../../rubros/index.js';
 import { perfil, perfiles } from '../rubros/perfil.js';
 
 @Injectable()
@@ -38,14 +38,7 @@ export class TiendaService {
       const admin = await tx.usuario.create({
         data: { usuario: d.usuario, nombre: d.nombre, correo: '', claveHash, esAdmin: true },
       });
-      if (d.rubro === 'FARMACIA')
-        await tx.servicio.createMany({ data: SERVICIOS.map((s) => ({ ...s, precioCentavos: 0 })) });
-      else {
-        await tx.presentacion.create({ data: { nombre: 'Pieza', nombreCorto: 'ud.' } });
-        await tx.tipo.createMany({
-          data: ['Filtros', 'Motor', 'Frenos', 'Suspensión', 'Otros'].map((nombre) => ({ nombre })),
-        });
-      }
+      await obtenerRubro(d.rubro).datosIniciales(tx);
       await registrarCambio(tx, admin.id, 'TIENDA_CREADA', { rubro: d.rubro });
       return { ok: true };
     });
@@ -54,7 +47,9 @@ export class TiendaService {
     await this.db.$transaction(async (tx) => {
       const { diasCotizacion, ...opciones } = d;
       const actual = await perfil(tx);
-      if (!actual || (opciones.vehiculos && actual.rubro !== 'REPUESTOS'))
+      if (!actual) throw new ConflictException('Tienda no registrada');
+      const { admite } = obtenerRubro(actual.rubro);
+      if (Object.entries(opciones).some(([codigo, habilitada]) => habilitada && !admite.includes(codigo as never)))
         throw new ConflictException('Opción incompatible con el rubro');
       if (diasCotizacion !== undefined) await tx.tienda.update({ where: { id: TIENDA_ACTUAL }, data: { diasCotizacion } });
       for (const [codigo, habilitada] of Object.entries(opciones)) {
