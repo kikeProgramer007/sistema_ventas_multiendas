@@ -10,6 +10,7 @@ import { notificar } from '@/shared/utils/notificar';
 import { useAuth } from '../auth/AuthContext';
 import { configuracionApi } from '../configuracion/api';
 import { BuscadorProductos } from '../ventas/BuscadorProductos';
+import { CatalogoProductos, type ProductoCatalogo } from './CatalogoProductos';
 import { ServiciosRapidos } from '../ventas/ServiciosRapidos';
 import { SelectorCliente } from '../ventas/SelectorCliente';
 import { aCentavos, aMonto } from '../ventas/dinero';
@@ -66,6 +67,8 @@ const ESTADOS: Record<string, string> = {
   ANULADA: 'label-danger',
   VENCIDA: 'label-grey',
 };
+const CLAVE_MODO = 'cotizaciones.modo';
+type Modo = 'buscador' | 'catalogo';
 const METODOS = [
   { id: 'efectivo', texto: 'Efectivo', icono: 'money' },
   { id: 'qr', texto: 'QR', icono: 'qrcode' },
@@ -127,6 +130,12 @@ export function CotizacionesPage() {
   const [ocupado, esperar] = useState(false);
   const [actual, ver] = useState<number>();
   const [metodo, pagar] = useState('efectivo');
+  const [modo, cambiarModo] = useState<Modo>(() => (localStorage.getItem(CLAVE_MODO) === 'catalogo' ? 'catalogo' : 'buscador'));
+  const elegirModo = (m: Modo) => {
+    localStorage.setItem(CLAVE_MODO, m);
+    cambiarModo(m);
+    reenfocar((n) => n + 1);
+  };
   const doc = lista.data?.find((c) => c.id === actual);
 
   const editar = (clave: string, cambio: Partial<Linea>) => poner((ls) => ls.map((l) => (l.clave === clave ? { ...l, ...cambio } : l)));
@@ -134,7 +143,7 @@ export function CotizacionesPage() {
     poner((ls) => (ls.some((x) => x.clave === l.clave) ? ls.map((x) => (x.clave === l.clave ? { ...x, cantidad: x.cantidad + 1 } : x)) : [...ls, l]));
     reenfocar((n) => n + 1);
   }
-  const agregarProducto = (p: ProductoVenta) =>
+  const agregarProducto = (p: Pick<ProductoVenta | ProductoCatalogo, 'id' | 'descripcion' | 'codigo' | 'precioCentavos' | 'existencia'>) =>
     agregar({
       clave: 'p' + p.id,
       productoId: p.id,
@@ -228,15 +237,39 @@ export function CotizacionesPage() {
             tituloCentro={edicion ? 'Editar ' + numero(edicion.id) : 'Nueva cotización'}
             sinRelleno
             acciones={
+              <>
+              <div className="btn-group modo-cotizacion" role="group" aria-label="Cómo agregar productos">
+                {(
+                  [
+                    { id: 'buscador', texto: 'Buscador', icono: 'search' },
+                    { id: 'catalogo', texto: 'Catálogo', icono: 'th-large' },
+                  ] as const
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`btn btn-xs ${modo === m.id ? 'btn-primary' : 'btn-white btn-default'}`}
+                    aria-pressed={modo === m.id}
+                    onClick={() => elegirModo(m.id)}
+                  >
+                    <i className={`ace-icon fa fa-${m.icono}`} aria-hidden="true" /> {m.texto}
+                  </button>
+                ))}
+              </div>
               <Tooltip texto={edicion ? 'Cancelar la edición' : 'Vaciar la tabla'}>
                 <button type="button" className="btn btn-xs btn-white btn-danger btn-vaciar" disabled={!lineas.length && !edicion} onClick={limpiar}>
                   <i className={`ace-icon fa fa-${edicion ? 'times' : 'trash-o'}`} aria-hidden="true" /> {edicion ? 'Cancelar' : 'Vaciar'}
                 </button>
               </Tooltip>
+              </>
             }
           >
             <div className="padding-buscador">
-              <BuscadorProductos origen="cotizaciones" conEmpaques={false} enfocar={enfocar} onAgregar={agregarProducto} />
+              {modo === 'catalogo' ? (
+                <CatalogoProductos onAgregar={agregarProducto} enCotizacion={new Map(lineas.filter((l) => l.productoId).map((l) => [l.productoId!, l.cantidad]))} />
+              ) : (
+                <BuscadorProductos origen="cotizaciones" conEmpaques={false} enfocar={enfocar} onAgregar={agregarProducto} />
+              )}
               {perfil.servicios && (
                 <ServiciosRapidos
                   onAgregar={(s) =>

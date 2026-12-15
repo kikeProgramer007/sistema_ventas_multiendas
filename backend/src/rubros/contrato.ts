@@ -31,6 +31,24 @@ export interface AmpliacionMostrador {
   equivalentes: { origen: number; ids: number[] }[];
 }
 
+/** Un filtro propio del rubro en el catálogo de productos (marca, vehículo, ubicación…). */
+export interface FiltroCatalogo {
+  clave: string;
+  titulo: string;
+  /** Ícono de Font Awesome (sin "fa-"). */
+  icono: string;
+  /** `padre` = valor del filtro `depende` al que pertenece la opción (ej. modelo → marca del vehículo). */
+  opciones: { valor: string; texto: string; padre?: string }[];
+  depende?: string;
+}
+
+/** Filtros del catálogo con imágenes (Cotizaciones) que agrega el rubro. */
+export interface CatalogoRubro {
+  filtros(db: Prisma.TransactionClient): Promise<FiltroCatalogo[]>;
+  /** Condiciones para los valores elegidos (clave → valor). Las claves que no son suyas se ignoran. */
+  condiciones(elegidos: Record<string, string>): Prisma.ProductoWhereInput[];
+}
+
 /** Columnas de la ficha en la plantilla de importación (la columna "detalle" y la del fabricante). */
 export interface ImportacionRubro {
   detalle: { titulo: string; nota: string };
@@ -88,6 +106,9 @@ export interface Rubro {
    * y productos relacionados que se muestran debajo de cada encontrado (equivalentes en Repuestos).
    */
   ampliarBusqueda?(db: Prisma.TransactionClient, encontrados: number[], q: string): Promise<AmpliacionMostrador>;
+
+  /** Opcional. Filtros propios del catálogo con imágenes de Cotizaciones. */
+  catalogo?: CatalogoRubro;
 
   /** Comprueba que el formulario trae la ficha del rubro y que sus catálogos existen. Lanza BadRequestException si no. */
   validarFicha(db: Prisma.TransactionClient, dto: ProductoDto): Promise<void>;

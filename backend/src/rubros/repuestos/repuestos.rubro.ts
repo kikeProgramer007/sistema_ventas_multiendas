@@ -4,6 +4,7 @@ import { repuestosManifest } from './repuestos.manifest.js';
 import { filtroRepuesto } from './productos/busqueda.js';
 import { datosRepuesto } from './productos/datos.js';
 import { ampliarBusquedaRepuestos } from './productos/mostrador.js';
+import { catalogoRepuestos } from './productos/catalogo.js';
 
 /** Repuestos: ficha con parte, OEM, marca, ubicación, códigos equivalentes y compatibilidad vehicular. */
 export const repuestos: Rubro = {
@@ -15,6 +16,7 @@ export const repuestos: Rubro = {
 
   filtrosBusqueda: (q) => [filtroRepuesto(q)],
   ampliarBusqueda: ampliarBusquedaRepuestos,
+  catalogo: catalogoRepuestos,
   textoRelevancia: (p) => [p.repuesto?.parte, p.repuesto?.oem].filter(Boolean).join(' '),
   resumen: (p) => ({
     detalle: p.repuesto ? [p.repuesto.parte, p.repuesto.oem, p.repuesto.ubicacion?.nombre].filter(Boolean).join(' · ') : '',

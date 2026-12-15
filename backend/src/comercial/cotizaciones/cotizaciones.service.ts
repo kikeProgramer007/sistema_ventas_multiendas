@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { perfil, exigirModulo } from '../../sistema/rubros/perfil.js';
 import { VentasService } from '../ventas/ventas.service.js';
 import type { BuscarQuery } from '../ventas/ventas.schemas.js';
-import type { NuevaCotizacion, CambioEstado, CobroCotizacion } from './cotizaciones.types.js';
+import type { NuevaCotizacion, CambioEstado, CobroCotizacion, CatalogoQuery } from './cotizaciones.types.js';
+import { filtrosCatalogo, paginaCatalogo } from './catalogo.js';
 @Injectable()
 export class CotizacionesService {
   constructor(
@@ -14,6 +15,12 @@ export class CotizacionesService {
   ) {}
   productos(q: BuscarQuery) {
     return this.ventas.buscarProductos(q);
+  }
+  filtrosCatalogo() {
+    return filtrosCatalogo(this.db);
+  }
+  catalogo(q: CatalogoQuery) {
+    return paginaCatalogo(this.db, q);
   }
   clientes(q: BuscarQuery) {
     return this.ventas.buscarClientes(q);

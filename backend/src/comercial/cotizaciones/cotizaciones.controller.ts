@@ -4,8 +4,8 @@ import { RequierePermiso, UsuarioActual } from '../../core/auth/auth.decorators.
 import type { UsuarioSesion } from '../../core/auth/auth.types.js';
 
 import { buscarSchema, type BuscarQuery } from '../ventas/ventas.schemas.js';
-import { nueva, cambio, cobro } from './cotizaciones.schemas.js';
-import type { NuevaCotizacion, CambioEstado, CobroCotizacion } from './cotizaciones.types.js';
+import { nueva, cambio, cobro, catalogo } from './cotizaciones.schemas.js';
+import type { NuevaCotizacion, CambioEstado, CobroCotizacion, CatalogoQuery } from './cotizaciones.types.js';
 import { CotizacionesService } from './cotizaciones.service.js';
 @RequiereModulo('cotizaciones')
 @RequierePermiso('cotizaciones')
@@ -14,6 +14,12 @@ export class CotizacionesController {
   constructor(private readonly servicio: CotizacionesService) {}
   @Get('productos') productos(@Query({ schema: buscarSchema }) q: BuscarQuery) {
     return this.servicio.productos(q);
+  }
+  @Get('catalogo/filtros') filtrosCatalogo() {
+    return this.servicio.filtrosCatalogo();
+  }
+  @Get('catalogo') catalogo(@Query({ schema: catalogo }) q: CatalogoQuery) {
+    return this.servicio.catalogo(q);
   }
   @Get('clientes') clientes(@Query({ schema: buscarSchema }) q: BuscarQuery) {
     return this.servicio.clientes(q);

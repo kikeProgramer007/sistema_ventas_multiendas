@@ -1,0 +1,319 @@
+import { useState, type CSSProperties } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { http } from '@/shared/api/http';
+import { useDebounce } from '@/shared/hooks/useDebounce';
+import { Paginacion } from '@/shared/components/Paginacion';
+import { SliderAce } from '@/shared/components/SliderAce';
+import { SpinnerAce } from '@/shared/components/SpinnerAce';
+import { Interruptor } from '@/shared/components/Interruptor';
+import { iconoProducto } from '@/features/tienda/perfil';
+import { aMonto } from '../ventas/dinero';
+
+/** Producto tal como lo devuelve /cotizaciones/catalogo. */
+export interface ProductoCatalogo {
+  id: number;
+  codigo: string;
+  descripcion: string;
+  /** Parte · OEM · ubicación (Repuestos) o nombre genérico (Farmacia). */
+  detalle: string;
+  /** Marca (Repuestos) o laboratorio (Farmacia). */
+  fabricante: string;
+  categoria: string;
+  presentacion: string;
+  precioCentavos: number;
+  existencia: number;
+  imagen: string | null;
+}
+interface PaginaCatalogo {
+  datos: ProductoCatalogo[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+  paginas: number;
+}
+interface FiltroRubro {
+  clave: string;
+  titulo: string;
+  icono: string;
+  opciones: { valor: string; texto: string; padre?: string }[];
+  depende?: string;
+}
+interface FiltrosCatalogo {
+  categorias: { id: number; nombre: string }[];
+  filtros: FiltroRubro[];
+}
+
+const ORDENES = [
+  { valor: 'nombre', texto: 'Nombre (A-Z)' },
+  { valor: 'stock', texto: 'Más stock primero' },
+  { valor: 'precio', texto: 'Precio: menor a mayor' },
+  { valor: 'precioDesc', texto: 'Precio: mayor a menor' },
+];
+const POR_PAGINA = [12, 24, 48, 96];
+
+// Columnas y tamaño de imagen quedan guardados en este equipo (cada vendedor los ajusta a su pantalla).
+const CLAVE_VISTA = 'cotizaciones.catalogo';
+type Vista = { columnas: number; imagen: number; porPagina: number };
+const VISTA_INICIAL: Vista = { columnas: 4, imagen: 120, porPagina: 24 };
+function leerVista(): Vista {
+  try {
+    return { ...VISTA_INICIAL, ...(JSON.parse(localStorage.getItem(CLAVE_VISTA) ?? '{}') as Partial<Vista>) };
+  } catch {
+    return VISTA_INICIAL;
+  }
+}
+
+interface Props {
+  onAgregar: (p: ProductoCatalogo) => void;
+  /** Cantidad de cada producto que ya está en la cotización (por id). */
+  enCotizacion: Map<number, number>;
+}
+
+// Catálogo con imágenes para cotizar mirando las piezas: búsqueda, categorías, filtros del rubro
+// (marca, vehículo, motor, ubicación en Repuestos), solo con stock, orden y paginación.
+export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
+  const [vista, cambiarVista] = useState(leerVista);
+  const [texto, escribir] = useState('');
+  const [categoria, elegirCategoria] = useState<number>();
+  const [conStock, soloConStock] = useState(false);
+  const [orden, ordenar] = useState('nombre');
+  const [elegidos, elegir] = useState<Record<string, string>>({});
+  const [pagina, irA] = useState(1);
+  const q = useDebounce(texto.trim(), 300);
+
+  const ajustarVista = (cambio: Partial<Vista>) =>
+    cambiarVista((v) => {
+      const nueva = { ...v, ...cambio };
+      localStorage.setItem(CLAVE_VISTA, JSON.stringify(nueva));
+      return nueva;
+    });
+
+  const filtros = useQuery({
+    queryKey: ['cotizaciones', 'catalogo', 'filtros'],
+    queryFn: () => http<FiltrosCatalogo>('/cotizaciones/catalogo/filtros'),
+    staleTime: 60_000,
+  });
+  const parametros = new URLSearchParams({
+    q,
+    orden,
+    conStock: conStock ? '1' : '0',
+    pagina: String(pagina),
+    porPagina: String(vista.porPagina),
+    ...(categoria ? { categoria: String(categoria) } : {}),
+    ...Object.fromEntries(Object.entries(elegidos).filter(([, v]) => v)),
+  });
+  const lista = useQuery({
+    queryKey: ['cotizaciones', 'catalogo', parametros.toString()],
+    queryFn: ({ signal }) => http<PaginaCatalogo>('/cotizaciones/catalogo?' + parametros.toString(), { signal }),
+    placeholderData: keepPreviousData,
+  });
+
+  /** Cualquier cambio de filtro vuelve a la página 1. */
+  const filtrar = <T,>(fijar: (v: T) => void) => (v: T) => {
+    fijar(v);
+    irA(1);
+  };
+  function elegirFiltro(f: FiltroRubro, valor: string) {
+    elegir((e) => {
+      const nuevo = { ...e, [f.clave]: valor };
+      // Al cambiar la marca del vehículo se borra el modelo que dependía de ella.
+      for (const hijo of filtros.data?.filtros ?? []) if (hijo.depende === f.clave) nuevo[hijo.clave] = '';
+      return nuevo;
+    });
+    irA(1);
+  }
+  const hayFiltros = !!(texto || categoria || conStock || Object.values(elegidos).some(Boolean));
+  function limpiarFiltros() {
+    escribir('');
+    elegirCategoria(undefined);
+    soloConStock(false);
+    elegir({});
+    irA(1);
+  }
+
+  const datos = lista.data;
+  const desde = datos && datos.total ? (datos.pagina - 1) * datos.porPagina + 1 : 0;
+  const hasta = datos ? desde + datos.datos.length - (datos.datos.length ? 1 : 0) : 0;
+
+  return (
+    <div className="catalogo-cot">
+      <div className="catalogo-barra">
+        <div className="input-group catalogo-busqueda">
+          <span className="input-group-addon catalogo-lupa">
+            <i className="ace-icon fa fa-search" aria-hidden="true" />
+          </span>
+          <input
+            className="form-control"
+            value={texto}
+            aria-label="Buscar en el catálogo"
+            placeholder="Buscar por nombre, código, número de parte, OEM o vehículo…"
+            onChange={(e) => filtrar(escribir)(e.target.value)}
+          />
+          {texto && (
+            <span className="input-group-btn">
+              <button type="button" className="btn btn-white btn-default" aria-label="Borrar búsqueda" onClick={() => filtrar(escribir)('')}>
+                <i className="ace-icon fa fa-times" aria-hidden="true" />
+              </button>
+            </span>
+          )}
+        </div>
+        <select className="form-control catalogo-orden" aria-label="Ordenar" value={orden} onChange={(e) => filtrar(ordenar)(e.target.value)}>
+          {ORDENES.map((o) => (
+            <option key={o.valor} value={o.valor}>
+              {o.texto}
+            </option>
+          ))}
+        </select>
+        <Interruptor id="catalogo-con-stock" etiqueta="Solo con stock" checked={conStock} onChange={(e) => filtrar(soloConStock)(e.target.checked)} />
+      </div>
+
+      {!!filtros.data?.categorias.length && (
+        <div className="catalogo-categorias" role="group" aria-label="Categoría">
+          {[{ id: undefined, nombre: 'Todos' }, ...filtros.data.categorias].map((c) => (
+            <button
+              key={c.id ?? 0}
+              type="button"
+              className={`btn btn-xs btn-round ${categoria === c.id ? 'btn-primary' : 'btn-white btn-default'}`}
+              aria-pressed={categoria === c.id}
+              onClick={() => filtrar(elegirCategoria)(c.id)}
+            >
+              {c.nombre}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!!filtros.data?.filtros.length && (
+        <div className="catalogo-filtros">
+          {filtros.data.filtros.map((f) => {
+            const padre = f.depende ? elegidos[f.depende] : '';
+            const opciones = f.depende && padre ? f.opciones.filter((o) => o.padre === padre) : f.opciones;
+            return (
+              <label key={f.clave} className="catalogo-filtro">
+                <span>
+                  <i className={`ace-icon fa fa-${f.icono}`} aria-hidden="true" /> {f.titulo}
+                </span>
+                <select
+                  className={`form-control input-sm${elegidos[f.clave] ? ' catalogo-filtro-activo' : ''}`}
+                  aria-label={f.titulo}
+                  value={elegidos[f.clave] ?? ''}
+                  disabled={!opciones.length}
+                  onChange={(e) => elegirFiltro(f, e.target.value)}
+                >
+                  <option value="">{opciones.length ? 'Todos' : 'Sin datos'}</option>
+                  {opciones.map((o) => (
+                    <option key={o.valor} value={o.valor}>
+                      {o.texto}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="catalogo-ajustes">
+        <label className="catalogo-ajuste" htmlFor="catalogo-columnas">
+          <span>
+            <i className="ace-icon fa fa-th" aria-hidden="true" /> Columnas
+          </span>
+          <SpinnerAce id="catalogo-columnas" valor={vista.columnas} min={1} max={8} etiqueta="Columnas del catálogo" onCambiar={(columnas) => ajustarVista({ columnas })} />
+        </label>
+        <div className="catalogo-ajuste catalogo-ajuste-imagen">
+          <span>
+            <i className="ace-icon fa fa-picture-o" aria-hidden="true" /> Imagen
+          </span>
+          <SliderAce valor={vista.imagen} min={60} max={260} paso={10} unidad=" px" etiqueta="Tamaño de la imagen" onCambiar={(imagen) => ajustarVista({ imagen })} />
+          <small className="catalogo-ajuste-valor">{vista.imagen} px</small>
+        </div>
+        {hayFiltros && (
+          <button type="button" className="btn btn-xs btn-white btn-warning catalogo-limpiar" onClick={limpiarFiltros}>
+            <i className="ace-icon fa fa-eraser" aria-hidden="true" /> Quitar filtros
+          </button>
+        )}
+      </div>
+
+      {lista.error && <div className="alert alert-danger alerta-compacta">No se pudo cargar el catálogo</div>}
+      {datos?.datos.length === 0 ? (
+        <div className="carrito-vacio">
+          <i className="ace-icon fa fa-search" aria-hidden="true" />
+          <p>No hay productos con estos filtros.</p>
+          {hayFiltros && <small>Prueba quitando algún filtro.</small>}
+        </div>
+      ) : (
+        <div
+          className={`catalogo-grilla${lista.isFetching ? ' catalogo-cargando' : ''}`}
+          style={{ '--catalogo-columnas': vista.columnas, '--catalogo-imagen': `${vista.imagen}px` } as CSSProperties}
+          aria-busy={lista.isFetching}
+        >
+          {datos?.datos.map((p) => {
+            const agregados = enCotizacion.get(p.id) ?? 0;
+            return (
+              <article key={p.id} className={`tarjeta-catalogo${p.existencia > 0 ? '' : ' sin-stock'}`}>
+                <span className={`label label-sm tarjeta-stock ${p.existencia > 0 ? 'label-success' : 'label-danger'}`}>
+                  {p.existencia > 0 ? `DISPONIBLE ${p.existencia}` : 'AGOTADO'}
+                </span>
+                <div className="tarjeta-imagen">
+                  {p.imagen ? (
+                    <img src={p.imagen} alt={p.descripcion} loading="lazy" />
+                  ) : (
+                    <span className="tarjeta-sin-imagen" aria-label="Sin imagen">
+                      <i className={`ace-icon fa fa-${iconoProducto()}`} aria-hidden="true" />
+                      <small>Sin imagen</small>
+                    </span>
+                  )}
+                </div>
+                <div className="tarjeta-cuerpo">
+                  <h5 className="tarjeta-nombre" title={p.descripcion}>
+                    {p.descripcion}
+                  </h5>
+                  <small className="tarjeta-codigo">
+                    {p.codigo}
+                    {p.fabricante && <> · {p.fabricante}</>}
+                  </small>
+                  {p.detalle && (
+                    <small className="tarjeta-detalle" title={p.detalle}>
+                      {p.detalle}
+                    </small>
+                  )}
+                  <strong className="tarjeta-precio">Bs {aMonto(p.precioCentavos)}</strong>
+                </div>
+                <button type="button" className="btn btn-success btn-sm btn-block tarjeta-agregar" onClick={() => onAgregar(p)}>
+                  <i className="ace-icon fa fa-plus" aria-hidden="true" /> {agregados ? `Agregar otro (${agregados})` : 'Agregar'}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {!!datos?.total && (
+        <div className="catalogo-pie">
+          <label className="catalogo-por-pagina">
+            Mostrar{' '}
+            <select
+              className="form-control input-sm"
+              value={vista.porPagina}
+              onChange={(e) => {
+                ajustarVista({ porPagina: Number(e.target.value) });
+                irA(1);
+              }}
+            >
+              {POR_PAGINA.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>{' '}
+            registros
+          </label>
+          <small className="text-muted">
+            Mostrando registros del {desde} al {hasta} de un total de {datos.total}
+          </small>
+          <Paginacion pagina={datos.pagina} paginas={datos.paginas} onCambiar={irA} />
+        </div>
+      )}
+    </div>
+  );
+}

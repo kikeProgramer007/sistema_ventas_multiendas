@@ -48,3 +48,104 @@
 @media screen {
   .pharmacy-app .cotiza .detalle-cot .widget-main.padding-8 { padding: 10px 14px; }
 }
+
+/* ---- Cambio Buscador / Catálogo ---- */
+.cotiza .modo-cotizacion { margin-right: 6px; }
+.cotiza .modo-cotizacion .btn { margin: 0; }
+
+/* ---- Catálogo con imágenes ---- */
+.catalogo-cot { display: flex; flex-direction: column; gap: 10px; }
+.catalogo-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.catalogo-busqueda { flex: 1 1 260px; }
+.catalogo-busqueda .catalogo-lupa { background: var(--c-primario); border-color: var(--c-primario); color: #fff; }
+.catalogo-orden { width: auto; flex: 0 0 190px; }
+.catalogo-categorias { display: flex; flex-wrap: wrap; gap: 4px; }
+.catalogo-categorias .btn { margin: 0; }
+.catalogo-filtros { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.catalogo-filtro { display: flex; flex-direction: column; gap: 2px; margin: 0; font-weight: normal; }
+.catalogo-filtro > span { font-size: 11px; text-transform: uppercase; color: var(--c-texto-3, #8a8a8a); font-weight: 600; }
+.catalogo-filtro .catalogo-filtro-activo { border-color: var(--c-primario); box-shadow: inset 0 0 0 1px var(--c-primario); }
+.catalogo-ajustes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 8px 10px; border: 1px dashed var(--c-borde); border-radius: 4px; }
+.catalogo-ajuste { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: normal; }
+.catalogo-ajuste > span { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.catalogo-ajuste-imagen { flex: 1 1 220px; }
+.catalogo-ajuste-imagen .slider-ace { flex: 1; min-width: 120px; margin: 0 8px; }
+.catalogo-ajuste-valor { min-width: 44px; color: var(--c-texto-3, #8a8a8a); }
+.catalogo-limpiar { margin-left: auto; }
+
+.catalogo-grilla {
+  display: grid;
+  grid-template-columns: repeat(var(--catalogo-columnas, 4), minmax(0, 1fr));
+  gap: 10px;
+  transition: opacity 0.15s;
+}
+.catalogo-grilla.catalogo-cargando { opacity: 0.6; }
+@media (max-width: 767px) { .catalogo-grilla { grid-template-columns: repeat(min(var(--catalogo-columnas, 4), 2), minmax(0, 1fr)); } }
+.tarjeta-catalogo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--c-borde);
+  border-radius: 4px;
+  background: var(--c-superficie, #fff);
+  padding: 8px;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.tarjeta-catalogo:hover { border-color: var(--c-primario); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.tarjeta-catalogo.sin-stock .tarjeta-imagen { opacity: 0.55; }
+.tarjeta-stock { position: absolute; top: 6px; left: 6px; z-index: 1; font-weight: 600; }
+.tarjeta-imagen { height: var(--catalogo-imagen, 120px); display: flex; align-items: center; justify-content: center; margin: 14px 0 6px; overflow: hidden; }
+.tarjeta-imagen img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tarjeta-sin-imagen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(127, 127, 127, 0.06) 8px 16px);
+  color: var(--c-texto-3, #aaa);
+}
+.tarjeta-sin-imagen .fa { font-size: calc(var(--catalogo-imagen, 120px) * 0.35); opacity: 0.5; }
+.tarjeta-cuerpo { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tarjeta-nombre { margin: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tarjeta-codigo, .tarjeta-detalle { color: var(--c-texto-3, #8a8a8a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta-precio { margin: 4px 0 6px; color: #d15b47; font-size: 15px; }
+.tarjeta-agregar { margin-top: auto; }
+
+.catalogo-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.catalogo-pie .pagination { margin: 0; }
+.catalogo-por-pagina { margin: 0; font-weight: normal; display: flex; align-items: center; gap: 4px; }
+.catalogo-por-pagina select { width: auto; display: inline-block; }
+
+/* ---- Slider de jQuery UI (base que Ace da por supuesta) con el color del tema ---- */
+.slider-ace.ui-slider { position: relative; height: 7px; border: 0; border-radius: 4px; cursor: pointer; touch-action: none; }
+.slider-ace .ui-slider-range { position: absolute; top: 0; left: 0; height: 100%; border-radius: 4px; background-color: var(--c-primario); }
+.slider-ace .ui-slider-handle {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  margin: -8.5px 0 0 -8.5px;
+  border-radius: 100%;
+  border: 2px solid var(--c-primario) !important;
+  background: #fff;
+  cursor: grab;
+}
+.slider-ace .ui-slider-handle::before, .slider-ace .ui-slider-handle::after { display: none; }
+.slider-ace .ui-slider-handle:focus-visible { box-shadow: 0 0 0 3px rgba(74, 158, 224, 0.35) !important; }
+.slider-ace-globo { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; display: block; white-space: nowrap; pointer-events: none; }
+
+/* ---- Spinner de Ace ---- */
+.spinner-ace { width: 88px; }
+.spinner-ace .spinbox-input { height: 34px; padding: 4px; }
+.spinner-ace .spinbox-buttons .btn { height: 17px !important; line-height: 8px !important; }
+
+html.modo-oscuro .tarjeta-catalogo { background: var(--o-superficie-2); border-color: var(--o-borde); }
+html.modo-oscuro .tarjeta-precio { color: #f08a78; }
+html.modo-oscuro .slider-ace.ui-slider { background: var(--o-borde); }
+html.modo-oscuro .slider-ace .ui-slider-handle { background: var(--o-superficie); }
+html.modo-oscuro .catalogo-busqueda .input-group-addon.catalogo-lupa { background: var(--o-primario); border-color: var(--o-primario); color: #fff; }
