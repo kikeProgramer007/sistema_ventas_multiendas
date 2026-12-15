@@ -15,6 +15,7 @@ import { ServiciosRapidos } from '../ventas/ServiciosRapidos';
 import { SelectorCliente } from '../ventas/SelectorCliente';
 import { aCentavos, aMonto } from '../ventas/dinero';
 import type { ClienteVenta, ProductoVenta } from '../ventas/types';
+import { reproducirSonido } from '@/shared/utils/sonidos';
 import './cotizaciones.css';
 
 /** Línea en edición. Precio (servicios) y descuento como texto, igual que en la caja. */
@@ -141,6 +142,7 @@ export function CotizacionesPage() {
 
   const editar = (clave: string, cambio: Partial<Linea>) => poner((ls) => ls.map((l) => (l.clave === clave ? { ...l, ...cambio } : l)));
   function agregar(l: Linea) {
+    reproducirSonido('venta'); // el mismo pitido que en Nueva venta y Compras
     poner((ls) => (ls.some((x) => x.clave === l.clave) ? ls.map((x) => (x.clave === l.clave ? { ...x, cantidad: x.cantidad + 1 } : x)) : [...ls, l]));
     reenfocar((n) => n + 1);
   }
