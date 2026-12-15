@@ -335,7 +335,21 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                 >
                   {estado === 'agotado' ? 'AGOTADO' : `DISPONIBLE ${p.existencia}`}
                 </span>
-                <div className="tarjeta-imagen">
+                {/* Clic (o Enter) en la foto: abre Ver información. El ⋮ y la etiqueta de stock van encima, aparte. */}
+                <div
+                  className="tarjeta-imagen"
+                  role="button"
+                  tabIndex={0}
+                  title="Ver información"
+                  aria-label={`Ver información de ${p.descripcion}`}
+                  onClick={() => verFicha(p)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      verFicha(p);
+                    }
+                  }}
+                >
                   {p.imagen ? (
                     <img src={p.imagen} alt={p.descripcion} loading="lazy" />
                   ) : (

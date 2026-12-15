@@ -302,3 +302,11 @@ html.modo-oscuro .cot-totales .cot-descuento dd { color: #f08a78; }
 }
 /* Observaciones y totales, un poco más abajo de la tabla de ítems. */
 .cot-papel .cot-resumen-papel { margin-top: 18px; }
+
+/* La foto de la tarjeta abre Ver información. */
+.tarjeta-catalogo .tarjeta-imagen { cursor: pointer; }
+.tarjeta-catalogo .tarjeta-imagen img { transition: transform 0.2s ease; }
+.tarjeta-catalogo .tarjeta-imagen:hover img { transform: scale(1.05); }
+.tarjeta-catalogo .tarjeta-imagen:hover .tarjeta-sin-imagen { color: var(--c-primario, #2679b5); }
+.tarjeta-catalogo .tarjeta-imagen:focus-visible { outline: 2px solid var(--c-primario, #2679b5); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .tarjeta-catalogo .tarjeta-imagen img { transition: none; } }
