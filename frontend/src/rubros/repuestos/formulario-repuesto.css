@@ -59,8 +59,10 @@ html.modo-oscuro .formulario-repuesto-fila > div { border-color: var(--o-borde, 
 html.modo-oscuro .formulario-repuesto-nota { color: var(--o-texto-suave, #8b97a3); }
 
 .formulario-repuesto-pareja { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-/* Menos margen arriba que un modal común: la ficha completa entra en 657 px de alto. */
-.modal-raiz .modal-dialog.modal-formulario-repuesto { margin-top: 8px; margin-bottom: 8px; }
+/* Centrado en la pantalla. Con márgenes automáticos en un contenedor flex, si la ficha es más alta
+   que la ventana queda pegada arriba (8 px) y el modal se desplaza: no se corta la parte de arriba. */
+.modal-raiz .modal:has(> .modal-formulario-repuesto) { display: flex !important; overflow-y: auto; }
+.modal-raiz .modal-dialog.modal-formulario-repuesto { margin: auto; padding: 8px 0; }
 .modal-raiz.tema-compacto .modal-formulario-repuesto .modal-body { padding: 12px 14px; }
 /* Ace pone input[readonly] claro con !important. */
 html.modo-oscuro .formulario-repuesto input.form-control[readonly] { background: var(--o-superficie-2, #262d36) !important; color: var(--o-texto, #d8dee4); border-color: var(--o-borde, #333d48); }
