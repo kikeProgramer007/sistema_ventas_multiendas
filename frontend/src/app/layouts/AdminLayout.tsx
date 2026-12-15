@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { seccionPorRuta } from '@/config/navegacion';
 import { Navbar } from './Navbar';
@@ -15,6 +15,8 @@ import { AvisoVersion } from '@/features/actualizaciones/AvisoVersion';
 import { AvisoPerfil } from '@/features/tienda/AvisoPerfil';
 
 const CLAVE_MENU_MINIMIZADO = 'farmacia.menuMinimizado';
+/** Pantallas que al entrar contraen el menú lateral para dar más ancho (sin cambiar la preferencia guardada). */
+const RUTAS_MENU_CONTRAIDO = ['/ventas/nueva'];
 
 function leerMinimizado(): boolean {
   try {
@@ -28,7 +30,12 @@ function leerMinimizado(): boolean {
 export function AdminLayout() {
   const { pathname, search } = useLocation();
   const seccion = seccionPorRuta(pathname);
-  const [minimizado, setMinimizado] = useState(leerMinimizado);
+  const [minimizadoGuardado, setMinimizado] = useState(leerMinimizado);
+  // En Nueva venta el menú entra contraído; si el usuario lo abre ahí, vale solo mientras siga en esa pantalla.
+  const contraerAqui = RUTAS_MENU_CONTRAIDO.includes(pathname);
+  const [abiertoAqui, setAbiertoAqui] = useState(false);
+  useEffect(() => setAbiertoAqui(false), [pathname]);
+  const minimizado = contraerAqui ? !abiertoAqui : minimizadoGuardado;
   const [menuMovil, setMenuMovil] = useState(false);
   const [anio] = useState(() => new Date().getFullYear());
   const { ajustes, cambiar, cambiarSkin, restablecer } = useAjustesAce();
@@ -37,6 +44,10 @@ export function AdminLayout() {
   const bloqueado = licencia?.estado === 'vencida';
 
   const alternarMinimizado = () => {
+    if (contraerAqui) {
+      setAbiertoAqui((v) => !v);
+      return;
+    }
     setMinimizado((v) => {
       try {
         localStorage.setItem(CLAVE_MENU_MINIMIZADO, v ? '0' : '1');

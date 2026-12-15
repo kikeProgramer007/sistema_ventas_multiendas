@@ -1058,6 +1058,11 @@ button.btn-enlace { padding: 0; border: 0; background: none; }
 .pharmacy-app .barra-turno-dato .ace-icon { color: var(--c-primario); margin-right: 4px; font-size: 14px; }
 .pharmacy-app .barra-turno-dato strong { color: var(--c-texto); }
 .pharmacy-app .barra-turno-acciones { padding-left: 10px; }
+/* Barra de caja delgada: una sola línea baja para dejar más alto a la venta. */
+.pharmacy-app .barra-turno { padding: 3px 10px; margin-bottom: 6px; font-size: 12px; line-height: 1.4; min-height: 0; }
+.pharmacy-app .barra-turno-dato { padding: 0 10px; }
+.pharmacy-app .barra-turno-dato .ace-icon { font-size: 13px; }
+.pharmacy-app .barra-turno-acciones .btn { padding: 1px 8px; font-size: 11px; line-height: 1.5; height: auto; }
 
 /* Servicios rápidos: tarjetas compactas con ícono, nombre y precio */
 .pharmacy-app .servicios-rapidos { display: block; margin-top: 10px; }

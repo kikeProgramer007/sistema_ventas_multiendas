@@ -62,10 +62,10 @@ export function ItemsSeleccionados({ filas, onCantidad, onDescuento, onQuitar, a
             <thead>
               <tr>
                 <th>Producto</th>
-                <th className="text-center">Cant.</th>
-                <th className="text-right">Desc.</th>
-                <th className="text-right">Total</th>
-                <th>
+                <th className="text-center sel-col-cant">Cant.</th>
+                <th className="text-right sel-col-desc">Desc.</th>
+                <th className="text-right sel-col-total">Total</th>
+                <th className="sel-col-quitar">
                   <span className="sr-only">Quitar</span>
                 </th>
               </tr>
@@ -74,6 +74,7 @@ export function ItemsSeleccionados({ filas, onCantidad, onDescuento, onQuitar, a
               {filas.map((f) => (
                 <tr key={f.clave} className={f.error ? 'sel-item-error' : undefined}>
                   <td className="sel-item-producto">
+                    <div className="sel-item-producto-in">
                     {f.imagen ? (
                       <button
                         type="button"
@@ -94,6 +95,7 @@ export function ItemsSeleccionados({ filas, onCantidad, onDescuento, onQuitar, a
                       {f.extra}
                       {f.error && <small className="text-danger">{f.error}</small>}
                     </span>
+                    </div>
                   </td>
                   <td className="text-center">
                     <ControlCantidad

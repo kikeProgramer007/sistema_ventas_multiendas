@@ -1,6 +1,9 @@
-/* Nueva venta: el panel derecho lleva además el cobro. La lista de ítems es más baja y el cobro más
-   compacto para que "Cobrar" se vea sin bajar; si la pantalla es baja, el panel baja por dentro. */
-.nueva-venta { --sel-items-alto: clamp(130px, calc(100dvh - 660px), 560px); --sel-panel-top: 8px; }
+/* Nueva venta: el panel derecho lleva además el cobro. La lista de ítems tiene un alto fijo cómodo
+   (unas 4-5 filas en laptop 1366x768 y tablet; crece en monitores altos) y el cobro es compacto;
+   si la pantalla es baja, el panel baja por dentro para llegar a "Cobrar" (o F9). */
+.nueva-venta { --sel-items-alto: clamp(240px, calc(100dvh - 420px), 560px); --sel-panel-top: 8px; }
+.nueva-venta .sel-items { min-height: min(240px, var(--sel-items-alto)); }
+@media (max-width: 575px) { .nueva-venta .sel-items { min-height: 0; } }
 @media (min-width: 992px) {
   .nueva-venta .sel-panel { max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
 }
@@ -13,3 +16,10 @@
 .nueva-venta .panel-cobro-compacto .billetes { margin-top: 4px; }
 .nueva-venta .panel-cobro-compacto .cobro-cambio { padding-top: 6px; padding-bottom: 6px; }
 .nueva-venta .panel-cobro-compacto .btn-cobrar { margin-bottom: 0; }
+
+/* Panel de venta más ancho en laptop y tablet horizontal para que las filas no se aprieten;
+   el catálogo toma el resto y ajusta sus columnas solo. */
+@media (min-width: 992px) and (max-width: 2199px) {
+  .nueva-venta > .col-md-7 { flex: 1 1 0; width: auto; min-width: 0; }
+  .nueva-venta > .col-md-5 { flex: 0 0 auto; width: clamp(500px, 47%, 680px); }
+}
