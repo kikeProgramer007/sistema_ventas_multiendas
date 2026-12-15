@@ -59,9 +59,9 @@ export function ProductoFichaModal({ producto: p, pestanaInicial = 'datos', onCe
           <div className="ficha-datos">
             {p.imagen && <img className="ficha-foto" src={p.imagen} alt={p.descripcion} />}
             <dl className="ficha-lista">
-              <Dato titulo="Código"><span className="codigo-barras">{p.codigo}</span></Dato>
+              <Dato titulo={p.repuesto ? 'Código de tienda' : 'Código'}><span className="codigo-barras">{p.codigo}</span></Dato>
               {p.nombreGenerico && <Dato titulo="Nombre genérico">{p.nombreGenerico}</Dato>}
-              {p.repuesto?<>{Object.entries({Marca:p.repuesto.marca,Parte:p.repuesto.parte,OEM:p.repuesto.oem,Ubicación:p.repuesto.ubicacion,Procedencia:p.repuesto.procedencia,Equivalencias:p.repuesto.referencias,Compatibilidad:p.repuesto.aplicaciones}).map(([k,v])=>v&&<Dato key={k} titulo={k}>{v}</Dato>)}</>:<Dato titulo="Laboratorio">{p.laboratorio?.nombre}</Dato>}
+              {p.repuesto?<>{Object.entries({'Código de producto':p.repuesto.parte,Marca:p.repuesto.marca,'Código OEM':p.repuesto.oem,'Código de referencia':p.repuesto.referencias,'Medidas internas':p.repuesto.medidas,'Descripción del artículo':p.repuesto.articulo,Ubicación:p.repuesto.ubicacion,Procedencia:p.repuesto.procedencia,Compatibilidad:p.repuesto.aplicaciones}).map(([k,v])=>v&&<Dato key={k} titulo={k}>{v}</Dato>)}</>:<Dato titulo="Laboratorio">{p.laboratorio?.nombre}</Dato>}
               <Dato titulo="Tipo">{p.tipo.nombre}</Dato>
               <Dato titulo="Presentación">{p.presentacion.nombre}</Dato>
               <Dato titulo="Precio de venta">Bs {p.precio} <span className="text-muted">por unidad</span></Dato>

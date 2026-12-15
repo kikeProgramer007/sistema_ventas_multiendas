@@ -11,7 +11,7 @@ const cantidad = (mensaje = 'Ingresa la cantidad') =>
   z.coerce.number({ error: mensaje }).int('La cantidad debe ser un número entero');
 
 const productoBase = z.object({
-  repuesto:z.object({marca:z.string().trim().max(500),parte:z.string().trim().max(500),oem:z.string().trim().max(500),ubicacion:z.string().trim().max(500),procedencia:z.string().trim().max(500),referencias:z.string().trim().max(500),aplicaciones:z.string().trim().max(500)}).optional(),
+  repuesto:z.object({marca:z.string().trim().max(500),parte:z.string().trim().max(500),oem:z.string().trim().max(500),ubicacion:z.string().trim().max(500),procedencia:z.string().trim().max(500),medidas:z.string().trim().max(200).default(''),articulo:z.string().trim().max(2000).default(''),referencias:z.string().trim().max(1000),aplicaciones:z.string().trim().max(500)}).optional(),
   codigo: z.string({ error: 'Ingresa el código' }).trim().min(1, 'Ingresa el código').max(50),
   descripcion: z
     .string({ error: 'Ingresa el nombre del producto' })

@@ -20,7 +20,9 @@ export const productoFormSchema = z
         oem: z.string().trim().max(500),
         ubicacion: z.string().trim().max(500),
         procedencia: z.string().trim().max(500),
-        referencias: z.string().trim().max(500),
+        medidas: z.string().trim().max(200, 'Máximo 200 caracteres'),
+        articulo: z.string().trim().max(2000, 'Máximo 2000 caracteres'),
+        referencias: z.string().trim().max(1000, 'Máximo 1000 caracteres'),
         aplicaciones: z.string().trim().max(500),
       })
       .optional(),

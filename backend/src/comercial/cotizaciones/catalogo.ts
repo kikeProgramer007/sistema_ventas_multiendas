@@ -94,6 +94,8 @@ function tarjeta(rubro: Rubro, p: ProductoCatalogo) {
     existencia: p.existencia,
     stockMinimo: p.stockMinimo,
     imagen: urlImagen(p.id, p.imagenVersion),
+    /** Etiquetas de códigos del rubro (OEM, REF…) para la tarjeta y la ficha. */
+    codigos: rubro.codigosTarjeta?.(p) ?? [],
   };
 }
 

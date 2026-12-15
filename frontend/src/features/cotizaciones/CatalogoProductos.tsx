@@ -6,6 +6,7 @@ import { Paginacion } from '@/shared/components/Paginacion';
 import { ControlCantidad } from '@/shared/components/ControlCantidad';
 import { Tooltip } from '@/shared/components/Tooltip';
 import { FichaCatalogoModal } from './FichaCatalogoModal';
+import { ChipsCodigos, type CodigoTarjeta } from './ChipsCodigos';
 import { Interruptor } from '@/shared/components/Interruptor';
 import { iconoProducto } from '@/features/tienda/perfil';
 import { aMonto } from '../ventas/dinero';
@@ -26,6 +27,8 @@ export interface ProductoCatalogo {
   /** Por debajo o igual a este stock la tarjeta avisa en amarillo. */
   stockMinimo: number;
   imagen: string | null;
+  /** Códigos del rubro (PROD, OEM, REF) para las etiquetas de la tarjeta. Vacío en Farmacia. */
+  codigos?: CodigoTarjeta[];
 }
 interface PaginaCatalogo {
   datos: ProductoCatalogo[];
@@ -345,14 +348,20 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                   <h5 className="tarjeta-nombre" title={p.descripcion}>
                     {p.descripcion}
                   </h5>
-                  <small className="tarjeta-codigo">
-                    {p.codigo}
-                    {p.fabricante && <> · {p.fabricante}</>}
-                  </small>
-                  {p.detalle && (
-                    <small className="tarjeta-detalle" title={p.detalle}>
-                      {p.detalle}
-                    </small>
+                  {p.codigos?.length ? (
+                    <ChipsCodigos codigo={p.codigo} codigos={p.codigos} fabricante={p.fabricante} maxReferencias={1} />
+                  ) : (
+                    <>
+                      <small className="tarjeta-codigo">
+                        {p.codigo}
+                        {p.fabricante && <> · {p.fabricante}</>}
+                      </small>
+                      {p.detalle && (
+                        <small className="tarjeta-detalle" title={p.detalle}>
+                          {p.detalle}
+                        </small>
+                      )}
+                    </>
                   )}
                   <strong className="tarjeta-precio">Bs {aMonto(p.precioCentavos)}</strong>
                 </div>

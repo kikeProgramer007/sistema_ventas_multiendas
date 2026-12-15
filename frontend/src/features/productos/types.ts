@@ -6,7 +6,7 @@ export interface Producto {
   codigo: string;
   descripcion: string;
   /** Nombre genérico / principio activo ('' si no se indicó). */
-  repuesto?:{marca:string;parte:string;oem:string;ubicacion:string;procedencia:string;referencias:string;aplicaciones:string};
+  repuesto?:{marca:string;parte:string;oem:string;ubicacion:string;procedencia:string;medidas:string;articulo:string;referencias:string;aplicaciones:string};
   nombreGenerico: string;
   imagen: string | null;
   /** Precio de venta de una unidad. */
@@ -73,7 +73,7 @@ export interface ParametrosProductos extends ParametrosListado {
 export interface ProductoPayload {
   codigo: string;
   descripcion: string;
-  repuesto?:{marca:string;parte:string;oem:string;ubicacion:string;procedencia:string;referencias:string;aplicaciones:string};
+  repuesto?:{marca:string;parte:string;oem:string;ubicacion:string;procedencia:string;medidas:string;articulo:string;referencias:string;aplicaciones:string};
   nombreGenerico: string;
   precio: string;
   precioCompra: string;

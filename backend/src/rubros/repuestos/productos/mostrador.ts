@@ -52,6 +52,9 @@ export async function ampliarBusquedaRepuestos(
       repuesto: {
         parte: f.parte,
         oem: f.oem,
+        referencias: f.referencias.map((r) => r.codigo),
+        medidas: f.medidas,
+        articulo: f.articulo,
         marca: f.marca?.nombre ?? '',
         ubicacion: f.ubicacion?.nombre ?? '',
         compatibles: f.aplicaciones.map((a) => ({

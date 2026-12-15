@@ -5,6 +5,7 @@ import { iconoProducto } from '@/features/tienda/perfil';
 import { aMonto } from '../ventas/dinero';
 import type { ResumenRepuesto } from '../ventas/types';
 import { ESTADO_STOCK, estadoStock, type ProductoCatalogo } from './CatalogoProductos';
+import { ChipsCodigos } from './ChipsCodigos';
 
 interface Ficha extends ProductoCatalogo {
   etiquetas: { detalle: string; fabricante: string };
@@ -20,7 +21,7 @@ interface Props {
 }
 
 // "Ver información" del catálogo: imagen grande y los datos que pregunta el cliente
-// (marca, número de parte, OEM, estante, vehículos compatibles, stock y precio).
+// (códigos de tienda, producto, OEM y referencia, marca, medidas, estante, vehículos compatibles, stock y precio).
 export function FichaCatalogoModal({ producto, agregados, onAgregar, onCerrar }: Props) {
   const ficha = useQuery({
     queryKey: ['cotizaciones', 'catalogo', 'ficha', producto.id],
@@ -30,16 +31,18 @@ export function FichaCatalogoModal({ producto, agregados, onAgregar, onCerrar }:
   const r = ficha.data?.repuesto;
   const etiquetas = ficha.data?.etiquetas;
   const filas: [string, string | undefined][] = [
-    ['Código', p.codigo],
+    [r ? 'Código de tienda' : 'Código', p.codigo],
     ['Categoría', p.categoria],
     ['Presentación', p.presentacion],
     ...(r
       ? ([
+          ['Código de producto', r.parte],
           ['Marca', r.marca],
-          ['N.º de parte', r.parte],
-          ['OEM', r.oem],
+          ['Código OEM', r.oem],
+          ['Código de referencia', r.referencias?.join(', ')],
+          ['Medidas internas', r.medidas],
           ['Ubicación', r.ubicacion],
-        ] as [string, string][])
+        ] as [string, string | undefined][])
       : ([
           [etiquetas?.fabricante ?? 'Fabricante', p.fabricante],
           [etiquetas?.detalle ?? 'Detalle', p.detalle],
@@ -92,6 +95,8 @@ export function FichaCatalogoModal({ producto, agregados, onAgregar, onCerrar }:
               {p.existencia > 0 ? `DISPONIBLE ${p.existencia}` : 'AGOTADO'}
             </span>
           </div>
+          {(p.codigos?.length ?? 0) > 0 && <ChipsCodigos codigo={p.codigo} codigos={p.codigos ?? []} fabricante={p.fabricante} />}
+          {r?.articulo && <p className="ficha-catalogo-articulo">{r.articulo}</p>}
           <div className="profile-user-info profile-user-info-striped">
             {filas
               .filter(([, v]) => v)

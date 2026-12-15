@@ -161,6 +161,8 @@ interface FilaInterna extends FilaRevisada {
     unidadesPorTira: number;
     precioTira: number | null;
     stock: { cantidad: number; costo: number } | null;
+    /** Columnas propias del rubro (OEM, referencias…), por clave. */
+    extras: Record<string, string>;
   };
 }
 
@@ -202,7 +204,7 @@ export class ImportacionProductosService {
   /** Plantilla .xlsx con listas desplegables. Con `conProductos`, viene llena con los productos actuales (para actualizarlos). */
   async plantilla(conProductos: boolean): Promise<Buffer> {
     const imp = (await rubroActivo(this.prisma)).rubro.importacion;
-    const columnas = columnasDelRubro(imp);
+    const columnas = [...columnasDelRubro(imp), ...columnasExtra(imp)];
     const [tipos, presentaciones, laboratorios, farmacia] = await Promise.all([
       this.prisma.tipo.findMany({ where: { activo: true }, orderBy: { nombre: 'asc' }, select: { nombre: true } }),
       this.prisma.presentacion.findMany({ where: { activo: true }, orderBy: { nombre: 'asc' }, select: { nombre: true } }),
@@ -254,6 +256,7 @@ export class ImportacionProductosService {
       for (const p of productos) {
         const ficha = imp.fichaActual(p);
         hoja.addRow({
+          ...Object.fromEntries(Object.entries(ficha.extras ?? {}).map(([k, v]) => [extra(k), v || null])),
           codigo: p.codigo,
           descripcion: p.descripcion,
           nombreGenerico: ficha.detalle || null,
@@ -282,7 +285,7 @@ export class ImportacionProductosService {
       valores.forEach((v, i) => (listas.getCell(i + 2, col).value = v.nombre));
       return valores.length;
     };
-    const rangos: Partial<Record<Clave, string>> = {};
+    const rangos: Partial<Record<string, string>> = {};
     const nT = llenar(1, 'Tipos', tipos),
       nP = llenar(2, 'Presentaciones', presentaciones),
       nL = llenar(3, imp.fabricante.lista, laboratorios);
@@ -428,7 +431,7 @@ export class ImportacionProductosService {
           }
           // El stock de la carga inicial entra por inventario.ts: un lote sin vencimiento, con su costo.
           if (d.stock) await cargarStockInicial(tx, id, d.stock.cantidad, d.stock.costo);
-          await rubro.guardarFichaImportada(tx, id, { detalle: d.nombreGenerico, fabricante: d.laboratorio }, (nombre) =>
+          await rubro.guardarFichaImportada(tx, id, { detalle: d.nombreGenerico, fabricante: d.laboratorio, extras: d.extras }, (nombre) =>
             idDe('laboratorio', nombre),
           );
           tocados.push(id);
@@ -494,15 +497,27 @@ export class ImportacionProductosService {
     const imp = (await rubroActivo(this.prisma)).rubro.importacion;
     const nombreCampo = Object.fromEntries(columnasDelRubro(imp).map((c) => [c.clave, c.titulo])) as Record<Clave, string>;
     const columna = new Map<Clave, number>();
+    const extras = imp.extras ?? [];
+    const columnaExtra = new Map<string, number>();
+    const es = (titulo: string, ...nombres: (string | undefined)[]) => nombres.some((t) => t && normalizar(t) === titulo);
     hoja.getRow(1).eachCell((celda, n) => {
       const titulo = normalizar(textoDe(celda.value).replace('*', ''));
-      // Los títulos del rubro ("Marca", "Número de parte"…) tienen prioridad sobre los genéricos.
-      if (titulo === normalizar(imp.fabricante.titulo)) {
+      // Los títulos del rubro ("Marca", "Código de producto", "Código OEM"…) tienen prioridad sobre los genéricos.
+      if (es(titulo, imp.fabricante.titulo)) {
         columna.set('laboratorio', n);
         return;
       }
-      if (titulo === normalizar(imp.detalle.titulo)) {
+      if (es(titulo, imp.detalle.titulo, ...(imp.detalle.alias ?? []))) {
         columna.set('nombreGenerico', n);
+        return;
+      }
+      if (imp.codigo && es(titulo, imp.codigo.titulo)) {
+        columna.set('codigo', n);
+        return;
+      }
+      const ex = extras.find((e) => es(titulo, e.titulo, ...(e.alias ?? [])));
+      if (ex) {
+        if (!columnaExtra.has(ex.clave)) columnaExtra.set(ex.clave, n);
         return;
       }
       const col = COLUMNAS.find((c) =>
@@ -511,7 +526,9 @@ export class ImportacionProductosService {
       if (col && !columna.has(col.clave)) columna.set(col.clave, n);
     });
     if (!columna.has('codigo')) {
-      throw new BadRequestException('No se encontró la columna "Código" en la primera fila. Usa la plantilla del sistema.');
+      throw new BadRequestException(
+        `No se encontró la columna "${imp.codigo?.titulo ?? 'Código'}" en la primera fila. Usa la plantilla del sistema.`,
+      );
     }
 
     const [inicializables, productos, tipos, presentaciones, laboratorios] = await Promise.all([
@@ -547,7 +564,9 @@ export class ImportacionProductosService {
       const fila = hoja.getRow(n);
       const valor = (c: Clave) => (columna.has(c) ? fila.getCell(columna.get(c)!).value : null);
       const texto = (c: Clave) => textoDe(valor(c)).replace(/\s+/g, ' ').trim();
-      if (COLUMNAS.every((c) => !texto(c.clave))) continue; // fila vacía
+      const textoExtra = (clave: string) =>
+        columnaExtra.has(clave) ? textoDe(fila.getCell(columnaExtra.get(clave)!).value).replace(/\s+/g, ' ').trim() : '';
+      if (COLUMNAS.every((c) => !texto(c.clave)) && extras.every((e) => !textoExtra(e.clave))) continue; // fila vacía
       if (filas.length >= MAXIMO_FILAS_IMPORTAR) {
         throw new BadRequestException(
           `El archivo tiene más de ${MAXIMO_FILAS_IMPORTAR} productos. Divídelo en varios archivos.`,
@@ -570,7 +589,7 @@ export class ImportacionProductosService {
       // Catálogos nuevos de esta fila: si la fila es válida, las siguientes los usan sin volver a avisar.
       const pendientes: [Catalogo, string][] = [];
 
-      if (!codigo) error('Falta el código');
+      if (!codigo) error(`Falta el ${(imp.codigo?.titulo ?? 'código').toLowerCase()}`);
       else if (codigo.length > 50) error('El código tiene más de 50 caracteres');
       else if (vistos.has(codigo)) error(`Código repetido: ya está en la fila ${vistos.get(codigo)}`);
       else vistos.set(codigo, n);
@@ -585,7 +604,8 @@ export class ImportacionProductosService {
         for (const c of OBLIGATORIAS_CREAR)
           if ((c !== 'laboratorio' || imp.fabricante.obligatorio) && !texto(c)) error(`Falta ${nombreCampo[c]}`);
       if (texto('descripcion').length > 200) error('La descripción tiene más de 200 caracteres');
-      if (texto('nombreGenerico').length > 150) error('El nombre genérico tiene más de 150 caracteres');
+      if (texto('nombreGenerico').length > 150) error(`${imp.detalle.titulo} tiene más de 150 caracteres`);
+      for (const e of extras) if (textoExtra(e.clave).length > e.maximo) error(`${e.titulo} tiene más de ${e.maximo} caracteres`);
 
       const monto = (c: Clave, positivo = true): number | null | undefined => {
         const t = texto(c)
@@ -683,6 +703,8 @@ export class ImportacionProductosService {
         unidadesPorTira: unidadesFinal > 1 ? unidadesFinal : 0,
         precioTira: unidadesFinal > 1 ? (precioTiraFinal ?? null) : null,
         stock: r.stock ? { cantidad: r.stock.cantidad, costo: precioCompra ?? actual?.precioCompraCentavos ?? 0 } : null,
+        // Vacío al actualizar = se mantiene el que tenía.
+        extras: Object.fromEntries(extras.map((e) => [e.clave, textoExtra(e.clave) || fichaActual?.extras?.[e.clave] || ''])),
       };
       r.datos = d;
       if (!existe) {
@@ -699,6 +721,7 @@ export class ImportacionProductosService {
       cambio('Tipo', actual.tipo.nombre, d.tipo);
       cambio('Presentación', actual.presentacion.nombre, d.presentacion);
       cambio(imp.fabricante.titulo, fichaActual!.fabricante, d.laboratorio);
+      for (const e of extras) cambio(e.titulo, fichaActual!.extras?.[e.clave] ?? '', d.extras[e.clave]);
       cambio('Stock mínimo', actual.stockMinimo, d.stockMinimo);
       cambio('Empaque', actual.empaque, d.empaque);
       cambio('Unidades por empaque', actual.unidadesPorTira, d.unidadesPorTira);
@@ -722,9 +745,25 @@ export class ImportacionProductosService {
   }
 }
 
+/** Clave de ExcelJS de una columna propia del rubro (no choca con las comunes). */
+const extra = (clave: string) => `extra:${clave}`;
+
+/** Columnas propias del rubro (OEM, referencias…), con el mismo formato que las comunes. */
+function columnasExtra(imp: ImportacionRubro) {
+  return (imp.extras ?? []).map((e) => ({
+    clave: extra(e.clave) as Clave,
+    titulo: e.titulo,
+    ancho: e.ancho,
+    nota: e.nota,
+    texto: true,
+    obligatoria: false,
+  }));
+}
+
 /** Columnas de la plantilla con los títulos y notas del rubro para la ficha. */
 function columnasDelRubro(imp: ImportacionRubro) {
   return COLUMNAS.map((c) => {
+    if (c.clave === 'codigo' && imp.codigo) return { ...c, titulo: imp.codigo.titulo, nota: imp.codigo.nota };
     if (c.clave === 'laboratorio')
       return { ...c, titulo: imp.fabricante.titulo, nota: imp.fabricante.nota, obligatoria: imp.fabricante.obligatorio };
     if (c.clave === 'nombreGenerico') return { ...c, titulo: imp.detalle.titulo, nota: imp.detalle.nota };

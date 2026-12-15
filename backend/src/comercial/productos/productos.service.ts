@@ -134,6 +134,10 @@ export class ProductosService {
     filtro(filtros, etiquetas.fabricante, unidos(laboratorios));
     filtro(filtros, 'Búsqueda', query.q ? `"${query.q}"` : null);
     const lista = productos.slice(0, MAXIMO_FILAS).map((p) => formatear(p, ref));
+    // Columnas propias del rubro (OEM, referencias, medidas…), las mismas del Excel de importación.
+    // En el PDF solo van las cortas: los textos largos (referencias, descripción) no caben en la hoja.
+    const extras = (rubro.importacion.extras ?? []).filter((e) => query.formato === 'excel' || e.ancho < 28);
+    const valorExtra = (p: (typeof lista)[number], clave: string) => String((p.repuesto as Record<string, unknown> | undefined)?.[clave] ?? '');
     const estado = (p: (typeof lista)[number]) =>
       p.existencia <= 0 ? 'Agotado' : p.existencia <= p.stockMinimo ? 'Stock bajo' : 'OK';
     return {
@@ -142,12 +146,13 @@ export class ProductosService {
       horizontal: true,
       filtros,
       columnas: [
-        { titulo: 'Código', ancho: 15 },
+        { titulo: rubro.importacion.codigo?.titulo ?? 'Código', ancho: 15 },
         { titulo: 'Producto', ancho: 30 },
         { titulo: etiquetas.detalle, ancho: 18 },
         { titulo: 'Tipo', ancho: 16 },
         { titulo: 'Presentación', ancho: 13 },
         { titulo: etiquetas.fabricante, ancho: 16 },
+        ...extras.map((e) => ({ titulo: e.titulo, ancho: Math.min(e.ancho, 30) })),
         { titulo: 'Compra (Bs)', ancho: 11, tipo: 'dinero' },
         { titulo: 'Venta (Bs)', ancho: 11, tipo: 'dinero' },
         { titulo: 'Stock (unid.)', ancho: 11, tipo: 'entero' },
@@ -162,6 +167,7 @@ export class ProductosService {
         p.tipo.nombre,
         p.presentacion.nombreCorto || p.presentacion.nombre,
         p.laboratorio?.nombre ?? p.repuesto?.marca ?? '',
+        ...extras.map((e) => valorExtra(p, e.clave)),
         p.precioCompraCentavos / 100,
         p.precioCentavos / 100,
         p.existencia,
@@ -171,7 +177,7 @@ export class ProductosService {
           ? `${p.vence.fecha.slice(8, 10)}/${p.vence.fecha.slice(5, 7)}/${p.vence.fecha.slice(0, 4)}${p.vence.estado === 'vencido' ? ' (vencido)' : ''}`
           : '',
       ]),
-      resaltar: (f) => (f[10] === 'Agotado' ? 'rojo' : undefined),
+      resaltar: (f) => (f[10 + extras.length] === 'Agotado' ? 'rojo' : undefined),
       recortado: productos.length > MAXIMO_FILAS,
     };
   }
@@ -258,7 +264,7 @@ export class ProductosService {
   async editar(id: number, dto: ProductoDto) {
     await this.obtener(id);
     const { rubro, opciones } = await rubroActivo(this.prisma);
-    await rubro.validarFicha(this.prisma, dto);
+    await rubro.validarFicha(this.prisma, dto, id);
     await this.validarReferencias(dto);
     await this.validarCodigo(dto.codigo, id);
     await this.prisma.producto.update({
@@ -352,6 +358,20 @@ export class ProductosService {
     throw new Error('La vista previa no devolvió resultado');
   }
 
+  /**
+   * Siguiente código correlativo para un producto nuevo: el mayor código numérico corto (hasta 6 cifras,
+   * para no tomar códigos de barras) + 1, con ceros a la izquierda hasta 4 cifras (0001, 0002…).
+   */
+  async siguienteCodigo() {
+    const filas = await this.prisma.$queryRaw<{ n: bigint | number | null }[]>`
+      SELECT MAX(CAST(codigo AS INTEGER)) AS n FROM producto
+      WHERE length(codigo) BETWEEN 1 AND 6 AND codigo NOT GLOB '*[^0-9]*'`;
+    let n = Number(filas[0]?.n ?? 0) + 1;
+    // Por si el siguiente ya está tomado con otro formato (ej. "12" y "0012").
+    while (await this.prisma.producto.findUnique({ where: { codigo: String(n).padStart(4, '0') }, select: { id: true } })) n++;
+    return { codigo: String(n).padStart(4, '0') };
+  }
+
   private async validarCodigo(codigo: string, idActual?: number) {
     const existente = await this.prisma.producto.findUnique({ where: { codigo } });
     if (!existente || existente.id === idActual) return;
@@ -409,6 +429,8 @@ function formatear(p: ProductoConRelaciones, ref: ReferenciaVencimiento) {
           parte: p.repuesto.parte,
           oem: p.repuesto.oem,
           procedencia: p.repuesto.procedencia,
+          medidas: p.repuesto.medidas,
+          articulo: p.repuesto.articulo,
           referencias: p.repuesto.referencias.map((x) => x.codigo).join(', '),
           aplicaciones: p.repuesto.aplicaciones.map((x) => x.vehiculo).join(', '),
         }

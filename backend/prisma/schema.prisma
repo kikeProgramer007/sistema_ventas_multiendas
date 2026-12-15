@@ -732,6 +732,10 @@ model ProductoRepuesto {
   ubicacionId  Int?                  @map("ubicacion_id")
   ubicacion    Ubicacion?            @relation(fields: [ubicacionId], references: [id], onDelete: Restrict)
   procedencia  String
+  // Medidas internas de la pieza (ej. "DIAMETRO 127 MM."). Vacío = no se indicó.
+  medidas      String                @default("")
+  // Descripción larga del artículo; el nombre corto es producto.descripcion.
+  articulo     String                @default("")
   referencias  ReferenciaRepuesto[]
   aplicaciones AplicacionVehicular[]
 

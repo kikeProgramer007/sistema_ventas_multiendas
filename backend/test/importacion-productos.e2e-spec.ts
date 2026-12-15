@@ -154,23 +154,29 @@ describe('Importar productos desde Excel en una tienda de repuestos', () => {
       res.on('end', () => cb(null, Buffer.concat(partes)));
     }).expect(200)).body as Buffer;
 
-  it('la plantilla usa Marca y Número de parte, y la importación los guarda en la ficha del repuesto', async () => {
+  it('la plantilla usa los títulos de Repuestos y la importación guarda toda la ficha del repuesto', async () => {
     const libro = new ExcelJS.Workbook();
     await libro.xlsx.load((await descargar('/api/productos/importar/plantilla')) as unknown as ArrayBuffer);
     const hoja = libro.getWorksheet('Productos')!;
     const titulos: string[] = [];
     hoja.getRow(1).eachCell((c, n) => (titulos[n] = c.text.replace(' *', '')));
     expect(titulos).toContain('Marca');
-    expect(titulos).toContain('Número de parte');
+    for (const titulo of ['Código de tienda', 'Código de producto', 'Código OEM', 'Código de referencia', 'Medidas internas', 'Descripción del artículo'])
+      expect(titulos).toContain(titulo);
+    expect(titulos).not.toContain('Número de parte');
     expect(titulos).not.toContain('Laboratorio');
     expect(hoja.getRow(2).getCell(2).text).toContain('Filtro de aceite');
 
     hoja.spliceRows(2, 1);
     const fila = hoja.getRow(2);
     const poner = (titulo: string, v: string | number) => (fila.getCell(titulos.indexOf(titulo)).value = v);
-    poner('Código', 'FIL-90');
+    poner('Código de tienda', '0090');
     poner('Descripción', 'Filtro de aire');
-    poner('Número de parte', 'FA-1234');
+    poner('Código de producto', 'FA-1234');
+    poner('Código OEM', '21707134');
+    poner('Código de referencia', 'A76060, DSC-6978 ,550247');
+    poner('Medidas internas', 'DIAMETRO 127 MM.');
+    poner('Descripción del artículo', 'Filtro de aire primario para camión');
     poner('Tipo', 'Filtros');
     poner('Presentación', 'Pieza');
     poner('Marca', 'Bosch');
@@ -182,8 +188,48 @@ describe('Importar productos desde Excel en una tienda de repuestos', () => {
     expect(r.resumen).toMatchObject({ crear: 1, error: 0 });
     expect(r.catalogosNuevos.laboratorios).toEqual([]);
     await subir('/api/productos/importar').expect(200);
-    const p = await t.prisma.producto.findFirstOrThrow({ where: { codigo: 'FIL-90' }, include: { repuesto: { include: { marca: true } }, farmacia: true } });
-    expect(p.repuesto).toMatchObject({ parte: 'FA-1234', marca: { nombre: 'Bosch' } });
+    const p = await t.prisma.producto.findFirstOrThrow({
+      where: { codigo: '0090' },
+      include: { repuesto: { include: { marca: true, referencias: { orderBy: { codigo: 'asc' } } } }, farmacia: true },
+    });
+    expect(p.repuesto).toMatchObject({
+      parte: 'FA-1234',
+      oem: '21707134',
+      medidas: 'DIAMETRO 127 MM.',
+      articulo: 'Filtro de aire primario para camión',
+      marca: { nombre: 'Bosch' },
+    });
+    // Cada código de referencia por separado; el guion queda dentro del código.
+    expect(p.repuesto!.referencias.map((r) => r.codigo)).toEqual(['550247', 'A76060', 'DSC-6978']);
     expect(p.farmacia).toBeNull();
+
+    // El Excel "con productos" trae los mismos datos para editarlos.
+    const lleno = new ExcelJS.Workbook();
+    await lleno.xlsx.load((await descargar('/api/productos/importar/plantilla?productos=1')) as unknown as ArrayBuffer);
+    const h = lleno.getWorksheet('Productos')!;
+    const tit: string[] = [];
+    h.getRow(1).eachCell((c, n) => (tit[n] = c.text.replace(' *', '')));
+    const filaLlena = h.getRow(2);
+    expect(filaLlena.getCell(tit.indexOf('Código de referencia')).text).toBe('A76060, DSC-6978, 550247'.split(', ').sort().join(', '));
+    expect(filaLlena.getCell(tit.indexOf('Medidas internas')).text).toBe('DIAMETRO 127 MM.');
+  });
+
+  it('al actualizar, las columnas extra vacías se mantienen y los cambios se informan', async () => {
+    const libro = new ExcelJS.Workbook();
+    await libro.xlsx.load((await descargar('/api/productos/importar/plantilla?productos=1')) as unknown as ArrayBuffer);
+    const hoja = libro.getWorksheet('Productos')!;
+    const tit: string[] = [];
+    hoja.getRow(1).eachCell((c, n) => (tit[n] = c.text.replace(' *', '')));
+    const fila = hoja.getRow(2);
+    fila.getCell(tit.indexOf('Código de referencia')).value = null;
+    fila.getCell(tit.indexOf('Medidas internas')).value = 'DIAMETRO 130 MM.';
+    const xlsx = Buffer.from(await libro.xlsx.writeBuffer());
+    const subir = (ruta: string) => t.http().post(ruta).set({ ...auth(), 'Content-Type': 'application/octet-stream' }).send(xlsx);
+    const r = (await subir('/api/productos/importar/revisar').expect(200)).body;
+    expect(r.filas[0]).toMatchObject({ accion: 'actualizar', cambios: ['Medidas internas'] });
+    await subir('/api/productos/importar').expect(200);
+    const rep = await t.prisma.productoRepuesto.findFirstOrThrow({ where: { producto: { codigo: '0090' } }, include: { referencias: true } });
+    expect(rep.medidas).toBe('DIAMETRO 130 MM.');
+    expect(rep.referencias).toHaveLength(3);
   });
 });

@@ -2,7 +2,7 @@ import { CamposFarmacia } from '@/rubros/farmacia/CamposFarmacia';
 import { CamposRepuesto } from '@/rubros/repuestos/CamposRepuesto';
 import { perfil } from '@/features/tienda/perfil';
 import { esRepuestos } from '@/features/tienda/perfil';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Campo } from '@/shared/components/Campo';
@@ -54,9 +54,28 @@ export function ProductoModal({ producto, onCerrar }: Props) {
     register,
     handleSubmit,
     setError,
+    setValue,
+    getValues,
     control,
     formState: { errors },
   } = metodos;
+  const repuestos = esRepuestos();
+
+  // Repuestos: el código de tienda de un producto nuevo se sugiere correlativo (0001, 0002…). Se puede
+  // cambiar; el servidor rechaza uno que ya usa otro artículo.
+  useEffect(() => {
+    if (editando || !repuestos) return;
+    let vigente = true;
+    productosApi
+      .siguienteCodigo()
+      .then(({ codigo }) => {
+        if (vigente && !getValues('codigo')) setValue('codigo', codigo);
+      })
+      .catch(() => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, [editando, repuestos, getValues, setValue]);
   const venderPorTira = useWatch({ control, name: 'venderPorTira' });
   const nombre = nombreEmpaque(useWatch({ control, name: 'empaque' })).toLowerCase();
   const precioVenta = useWatch({ control, name: 'precio' });
@@ -123,18 +142,23 @@ export function ProductoModal({ producto, onCerrar }: Props) {
             <SelectorImagen actual={producto?.imagen ?? null} cambio={imagen} onCambiar={setImagen} />
           </div>
           <div className="col-sm-9">
-            <Campo id="codigo" etiqueta="Código de barras" error={errors.codigo?.message}>
+            <Campo
+              id="codigo"
+              etiqueta={repuestos ? 'Código de tienda' : 'Código de barras'}
+              ayuda={repuestos && !editando ? 'Se genera solo. Puedes cambiarlo si otro artículo no lo usa.' : undefined}
+              error={errors.codigo?.message}
+            >
               <span className="input-icon input-icon-right block">
                 <input
                   id="codigo"
                   className="form-control"
-                  placeholder="Escanea o escribe el código"
+                  placeholder={repuestos ? 'Ej. 0003' : 'Escanea o escribe el código'}
                   {...register('codigo')}
                 />
-                <i className="ace-icon fa fa-barcode" aria-hidden="true" />
+                <i className={`ace-icon fa fa-${repuestos ? 'tag' : 'barcode'}`} aria-hidden="true" />
               </span>
             </Campo>
-            <Campo id="descripcion" etiqueta="Nombre comercial" error={errors.descripcion?.message}>
+            <Campo id="descripcion" etiqueta={repuestos ? 'Nombre del artículo' : 'Nombre comercial'} error={errors.descripcion?.message}>
               <input
                 id="descripcion"
                 className="form-control"

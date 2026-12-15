@@ -26,6 +26,10 @@ export interface ResumenRepuesto {
   oem: string;
   marca: string;
   ubicacion: string;
+  /** Códigos de referencia, cada uno por separado. */
+  referencias?: string[];
+  medidas?: string;
+  articulo?: string;
   /** Vehículos compatibles; `coincide` = coincide con lo que se escribió en el buscador. */
   compatibles: { vehiculo: string; coincide: boolean }[];
 }
