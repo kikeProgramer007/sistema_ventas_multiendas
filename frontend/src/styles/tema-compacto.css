@@ -101,6 +101,16 @@ html.modo-oscuro .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > 
 .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .submenu > li > a > .menu-icon { display: inline-block; left: 12px; }
 .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > .arrow,
 .pharmacy-app.tema-compacto .sidebar.menu-min .nav-list > li > a > .arrow { display: none !important; }
+/* Contraído y fijo en una pantalla baja: los íconos se achican para caber, así el botón » para
+   desplegar el menú siempre queda visible abajo (el menú contraído no puede tener barra de desplazamiento,
+   porque cortaría los nombres y submenús que salen flotando a la derecha). */
+@media (min-width: 992px) {
+  .pharmacy-app.tema-compacto .sidebar.sidebar-fixed.menu-min { display: flex; flex-direction: column; }
+  .pharmacy-app.tema-compacto .sidebar.sidebar-fixed.menu-min > .nav-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .pharmacy-app.tema-compacto .sidebar.sidebar-fixed.menu-min > .nav-list > li:not(.nav-grupo) { flex: 0 1 42px; min-height: 22px; }
+  .pharmacy-app.tema-compacto .sidebar.sidebar-fixed.menu-min > .nav-list > li > a { height: 100%; min-height: 0; }
+  .pharmacy-app.tema-compacto .sidebar.sidebar-fixed.menu-min > .sidebar-toggle { flex: none; position: relative; z-index: 1; }
+}
 
 /* ───────── Encabezado de página ───────── */
 .pharmacy-app.tema-compacto .page-content { padding: 16px 20px 20px; background: transparent; }
