@@ -68,7 +68,8 @@ const ORDENES = [
 const POR_PAGINA = [12, 24, 48, 96];
 
 // Columnas y tamaño de imagen quedan guardados en este equipo (cada vendedor los ajusta a su pantalla).
-const CLAVE_VISTA = 'cotizaciones.catalogo';
+// v2: con el cambio a 4 columnas por defecto, todos los equipos vuelven a empezar en 4 (después se recuerda lo que elijan).
+const CLAVE_VISTA = 'cotizaciones.catalogo.v2';
 type Vista = { columnas: number; porPagina: number };
 const VISTA_INICIAL: Vista = { columnas: 4, porPagina: 24 };
 const MIN_COLUMNAS = 3;
