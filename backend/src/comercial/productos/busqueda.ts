@@ -10,7 +10,29 @@ import type { ProductoConFicha, Rubro } from '../../rubros/index.js';
  * se ejecutan en las tiendas de ese rubro.
  */
 export function filtroTextoProducto(q: string, rubro: Rubro): Prisma.ProductoWhereInput {
-  return { OR: [{ codigo: { contains: q } }, { descripcion: { contains: q } }, ...rubro.filtrosBusqueda(q)] };
+  const condicion = (t: string): Prisma.ProductoWhereInput => ({
+    OR: [{ codigo: { contains: t } }, { descripcion: { contains: t } }, ...rubro.filtrosBusqueda(t)],
+  });
+  // Palabra por palabra: "Volvo D13" encuentra el producto que tiene "Volvo" y "D13", aunque estén
+  // en campos distintos o en otro orden. Un solo término se busca igual que antes.
+  const terminos = terminosBusqueda(q);
+  return terminos.length <= 1 ? condicion(terminos[0] ?? q.trim()) : { AND: terminos.map(condicion) };
+}
+
+// Más palabras no mejoran la búsqueda y alargan la consulta.
+const MAXIMO_TERMINOS = 6;
+
+/** Palabras distintas de lo escrito, sin repetir (sin importar mayúsculas). */
+export function terminosBusqueda(q: string): string[] {
+  const vistos = new Set<string>();
+  const terminos: string[] = [];
+  for (const t of q.trim().split(/\s+/)) {
+    const clave = t.toLowerCase();
+    if (!t || vistos.has(clave)) continue;
+    vistos.add(clave);
+    terminos.push(t);
+  }
+  return terminos.slice(0, MAXIMO_TERMINOS);
 }
 
 /** Productos activos que coinciden con el texto. */
@@ -34,7 +56,8 @@ const palabras = (t: string) => t.split(/[\s\-/(),.]+/);
  * Qué tan bien coincide un producto con lo escrito (menor = mejor):
  * 0 código exacto · 1 el nombre empieza con el texto · 2 alguna palabra del nombre empieza con el texto
  * 3 el texto del rubro (genérico, parte, OEM) empieza con el texto · 4 el texto está dentro del nombre
- * o del texto del rubro · 5 resto (ej. solo coincide por vehículo o código equivalente).
+ * o del texto del rubro · 5 todas las palabras están en el nombre o el texto del rubro · 6 resto
+ * (ej. solo coincide por vehículo o código equivalente).
  */
 export function relevanciaProducto(p: { codigo: string; descripcion: string }, secundario: string, q: string): number {
   const texto = normalizar(q);
@@ -45,7 +68,10 @@ export function relevanciaProducto(p: { codigo: string; descripcion: string }, s
   if (palabras(nombre).some((palabra) => palabra.startsWith(texto))) return 2;
   if (otro.startsWith(texto) || palabras(otro).some((palabra) => palabra.startsWith(texto))) return 3;
   if (nombre.includes(texto) || otro.includes(texto)) return 4;
-  return 5;
+  // Varias palabras: mejor si todas están en el nombre o en el texto del rubro.
+  const terminos = terminosBusqueda(texto);
+  if (terminos.length > 1 && terminos.every((t) => nombre.includes(t) || otro.includes(t))) return 5;
+  return 6;
 }
 
 /** Compara dos productos por relevancia y, a igual relevancia, por nombre (sin importar mayúsculas). */

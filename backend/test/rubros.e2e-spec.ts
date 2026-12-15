@@ -97,6 +97,29 @@ describe.each(['FARMACIA', 'REPUESTOS'] as const)('Flujos comunes en %s', (rubro
     expect(listado.body.datos ?? listado.body.items ?? listado.body).toEqual(esperado);
   });
 
+  it('busca palabra por palabra, en cualquier orden y en campos distintos', async () => {
+    const p = await t.crearProducto({ existencia: 2 });
+    await t.prisma.producto.update({ where: { id: p.id }, data: { descripcion: `Filtro aceite D13 ${rubro}` } });
+    if (rubro === 'REPUESTOS') {
+      const marca = await t.prisma.marca.upsert({ where: { nombre: 'Volvoxa' }, create: { nombre: 'Volvoxa' }, update: {} });
+      await t.prisma.productoRepuesto.upsert({
+        where: { productoId: p.id },
+        create: { productoId: p.id, parte: '', oem: '', procedencia: '', marcaId: marca.id },
+        update: { marcaId: marca.id },
+      });
+    } else {
+      await t.prisma.productoFarmacia.update({ where: { productoId: p.id }, data: { nombreGenerico: 'Volvoxa' } });
+    }
+    const ids = async (q: string) =>
+      ((await t.http().get(`/api/ventas/productos?q=${encodeURIComponent(q)}`).set(auth()).expect(200)).body as { id: number }[]).map((x) => x.id);
+    // "Volvoxa" está en la ficha (marca o genérico) y "D13" en el nombre.
+    expect(await ids('Volvoxa D13')).toContain(p.id);
+    expect(await ids(`d13 ${rubro} filtro`)).toContain(p.id);
+    expect(await ids('Volvoxa D99')).not.toContain(p.id);
+    const listado = (await t.http().get(`/api/productos?q=${encodeURIComponent('aceite Volvoxa')}`).set(auth()).expect(200)).body;
+    expect((listado.datos as { id: number }[]).map((x) => x.id)).toContain(p.id);
+  });
+
   it('solo busca por OEM, equivalentes y vehículo en tiendas de Repuestos', async () => {
     // Una ficha de repuesto huérfana (por ejemplo, de una importación antigua) no debe aparecer
     // en la caja de una farmacia: el filtro vehicular solo corre en el rubro Repuestos.
