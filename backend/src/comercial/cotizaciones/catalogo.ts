@@ -92,6 +92,7 @@ function tarjeta(rubro: Rubro, p: ProductoCatalogo) {
     presentacion: p.presentacion.nombreCorto,
     precioCentavos: p.precioCentavos,
     existencia: p.existencia,
+    stockMinimo: p.stockMinimo,
     imagen: urlImagen(p.id, p.imagenVersion),
   };
 }

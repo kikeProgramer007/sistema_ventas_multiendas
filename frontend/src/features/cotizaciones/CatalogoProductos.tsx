@@ -23,6 +23,8 @@ export interface ProductoCatalogo {
   presentacion: string;
   precioCentavos: number;
   existencia: number;
+  /** Por debajo o igual a este stock la tarjeta avisa en amarillo. */
+  stockMinimo: number;
   imagen: string | null;
 }
 interface PaginaCatalogo {
@@ -43,6 +45,16 @@ interface FiltrosCatalogo {
   categorias: { id: number; nombre: string }[];
   filtros: FiltroRubro[];
 }
+
+/** Verde con stock suficiente, amarillo en el mínimo o por debajo, rojo agotado (igual que el listado de productos). */
+export type EstadoStock = 'ok' | 'bajo' | 'agotado';
+export const estadoStock = (p: { existencia: number; stockMinimo: number }): EstadoStock =>
+  p.existencia <= 0 ? 'agotado' : p.existencia <= p.stockMinimo ? 'bajo' : 'ok';
+export const ESTADO_STOCK: Record<EstadoStock, { clase: string }> = {
+  ok: { clase: 'label-success' },
+  bajo: { clase: 'label-warning' },
+  agotado: { clase: 'label-danger' },
+};
 
 const ORDENES = [
   { valor: 'nombre', texto: 'Nombre (A-Z)' },
@@ -264,8 +276,9 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
         >
           {datos?.datos.map((p) => {
             const agregados = enCotizacion.get(p.id) ?? 0;
+            const estado = estadoStock(p);
             return (
-              <article key={p.id} className={`tarjeta-catalogo${p.existencia > 0 ? '' : ' sin-stock'}`}>
+              <article key={p.id} className={`tarjeta-catalogo tarjeta-${estado}`}>
                 <div className={`dropdown tarjeta-opciones${menu === p.id ? ' open' : ''}`}>
                   <Tooltip texto="Opciones" posicion="left">
                     <button
@@ -294,12 +307,14 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                           <i className="ace-icon fa fa-info-circle blue" aria-hidden="true" /> Ver información
                         </a>
                       </li>
-                      <li role="none">
+                      <li role="none" className={estado === 'agotado' ? 'disabled' : undefined}>
                         <a
                           href="#"
                           role="menuitem"
+                          aria-disabled={estado === 'agotado'}
                           onClick={(e) => {
                             e.preventDefault();
+                            if (estado === 'agotado') return;
                             abrirMenu(undefined);
                             onAgregar(p);
                           }}
@@ -310,8 +325,11 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                     </ul>
                   )}
                 </div>
-                <span className={`label label-sm tarjeta-stock ${p.existencia > 0 ? 'label-success' : 'label-danger'}`}>
-                  {p.existencia > 0 ? `DISPONIBLE ${p.existencia}` : 'AGOTADO'}
+                <span
+                  className={`label label-sm tarjeta-stock ${ESTADO_STOCK[estado].clase}`}
+                  title={estado === 'bajo' ? `Stock bajo: el mínimo es ${p.stockMinimo}` : undefined}
+                >
+                  {estado === 'agotado' ? 'AGOTADO' : `DISPONIBLE ${p.existencia}`}
                 </span>
                 <div className="tarjeta-imagen">
                   {p.imagen ? (
@@ -340,12 +358,14 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                 </div>
                 <button
                   type="button"
-                  className="btn btn-success btn-sm btn-block tarjeta-agregar"
+                  disabled={estado === 'agotado'}
+                  className={`btn btn-sm btn-block tarjeta-agregar ${estado === 'agotado' ? 'btn-grey' : 'btn-success'}`}
                   title={agregados ? `Ya hay ${agregados} en la cotización` : undefined}
                   aria-label={`Agregar ${p.descripcion}${agregados ? ` (ya hay ${agregados})` : ''}`}
                   onClick={() => onAgregar(p)}
                 >
-                  <i className="ace-icon fa fa-plus" aria-hidden="true" /> <span className="tarjeta-agregar-texto">Agregar</span>
+                  <i className={`ace-icon fa fa-${estado === 'agotado' ? 'ban' : 'plus'}`} aria-hidden="true" />{' '}
+                  <span className="tarjeta-agregar-texto">{estado === 'agotado' ? 'Agotado' : 'Agregar'}</span>
                   {agregados > 0 && <span className="badge tarjeta-agregados">{agregados}</span>}
                 </button>
               </article>

@@ -86,7 +86,9 @@
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 .tarjeta-catalogo:hover { border-color: var(--c-primario); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
-.tarjeta-catalogo.sin-stock .tarjeta-imagen { opacity: 0.55; }
+.tarjeta-catalogo.tarjeta-agotado .tarjeta-imagen { opacity: 0.45; filter: grayscale(0.6); }
+.tarjeta-catalogo.tarjeta-agotado { border-color: rgba(209, 91, 71, 0.45); }
+.tarjeta-catalogo.tarjeta-bajo { border-color: rgba(255, 183, 82, 0.6); }
 .tarjeta-stock { position: absolute; top: 6px; left: 6px; right: 6px; width: fit-content; max-width: calc(100% - 12px); z-index: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 /* La imagen es cuadrada y sigue el ancho de la tarjeta: más columnas = imagen más chica. */
 .tarjeta-imagen { aspect-ratio: 1 / 1; width: 100%; display: flex; align-items: center; justify-content: center; margin: 18px 0 6px; overflow: hidden; container-type: inline-size; }
@@ -178,3 +180,77 @@ html.modo-oscuro .ficha-catalogo .profile-info-value { background: var(--o-super
 .pharmacy-app .catalogo-columnas .control-cantidad .form-control, .pharmacy-app .catalogo-columnas .control-cantidad .btn { height: 28px; }
 .catalogo-filtro > span, .catalogo-columnas > label { display: block; line-height: 16px; }
 .pharmacy-app .catalogo-filtros > .catalogo-filtro { margin: 0; }
+
+/* ===== Panel derecho: la cotización en armado (ítems, totales, cliente y acciones) ===== */
+@media (min-width: 992px) {
+  /* Las columnas se estiran al alto de la fila para que el panel quede fijo al bajar por el catálogo. */
+  .cot-layout { display: flex; align-items: stretch; }
+  .cot-layout::before, .cot-layout::after { display: none; }
+  .cot-panel { position: sticky; top: 52px; z-index: 2; }
+}
+.cot-ayuda-buscador { margin: 10px 2px 0; color: var(--c-texto-3, #8a8a8a); font-size: 12px; }
+.widget-cotizacion .widget-main { padding: 0 !important; }
+.cot-seccion { padding: 10px 12px; }
+.cot-cliente { border-bottom: 1px solid var(--c-borde); }
+.cot-cliente .cobro-etiqueta, .cot-condiciones .cobro-etiqueta { display: block; margin-bottom: 4px; }
+.cot-items-titulo {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+  background: var(--c-fondo-2, #f5f7f9); border-bottom: 1px solid var(--c-borde); color: var(--c-texto-2, #555);
+}
+.cot-items-vacio { padding: 24px 12px; text-align: center; color: var(--c-texto-3, #999); }
+.cot-items-vacio .fa { font-size: 32px; opacity: 0.45; }
+.cot-items-vacio p { margin: 6px 0 2px; font-weight: 600; }
+.cot-items { max-height: max(170px, calc(100vh - 610px)); overflow-y: auto; border-bottom: 1px solid var(--c-borde); }
+.tabla-cot-items { margin: 0; font-size: 12px; }
+.tabla-cot-items > thead > tr > th {
+  position: sticky; top: 0; z-index: 1; padding: 5px 6px; font-size: 11px; text-transform: uppercase;
+  background: var(--c-superficie, #fff); border-bottom: 1px solid var(--c-borde) !important; white-space: nowrap;
+}
+.tabla-cot-items > tbody > tr > td { padding: 6px; vertical-align: middle; border-top: 1px solid var(--c-borde); }
+.tabla-cot-items > tbody > tr:first-child > td { border-top: 0; }
+.tabla-cot-items > tbody > tr.cot-item-error { background: rgba(209, 91, 71, 0.06); }
+.cot-item-producto { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.tabla-cot-items td.cot-item-producto { display: flex; }
+.cot-item-foto {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 4px; border: 1px solid var(--c-borde);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--c-superficie, #fff); color: var(--c-texto-3, #aaa);
+}
+.cot-item-foto img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cot-item-texto { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.cot-item-texto strong { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cot-item-texto small { color: var(--c-texto-3, #8a8a8a); white-space: nowrap; }
+.cot-item-texto .label { align-self: flex-start; margin-top: 2px; }
+.cot-item-precio { display: inline-block; width: 74px !important; height: 22px !important; padding: 0 4px !important; font-size: 12px; }
+.cot-item-precio.has-error { border-color: #d15b47; }
+.tabla-cot-items .control-cantidad { width: 92px; margin: 0 auto; }
+.pharmacy-app .tabla-cot-items .control-cantidad .form-control, .pharmacy-app .tabla-cot-items .control-cantidad .btn { height: 26px; }
+.pharmacy-app .tabla-cot-items .control-cantidad .btn { padding: 0 6px; }
+.cot-item-descuento { width: 62px !important; height: 26px !important; padding: 0 4px !important; font-size: 12px; margin-left: auto; }
+.cot-item-total { font-weight: 700; white-space: nowrap; }
+
+.cot-totales { margin: 0; padding: 8px 12px 10px; border-bottom: 1px solid var(--c-borde); }
+.cot-totales > div { display: flex; justify-content: space-between; padding: 2px 0; font-size: 13px; }
+.cot-totales dt { font-weight: normal; color: var(--c-texto-2, #666); }
+.cot-totales dd { margin: 0; font-weight: 600; }
+.cot-totales .cot-descuento dd { color: #d15b47; }
+.cot-totales .cot-total {
+  margin-top: 6px; padding: 9px 12px; border-radius: 4px; align-items: center;
+  background: var(--c-primario); color: #fff;
+}
+.cot-totales .cot-total dt { color: #fff; font-weight: 700; text-transform: uppercase; font-size: 13px; }
+.cot-totales .cot-total dd { font-size: 22px; font-weight: 700; }
+
+.cot-condiciones { display: grid; grid-template-columns: 110px 1fr; gap: 8px; border-bottom: 1px solid var(--c-borde); }
+.cot-condiciones textarea { resize: vertical; min-height: 30px; }
+.cot-acciones-panel .aviso-stock-cotizacion { margin: 0 0 8px; }
+.cot-botones { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.pharmacy-app .cot-botones .btn { margin: 0; height: 42px; font-size: 14px; font-weight: 600; border-radius: 4px !important; }
+
+html.modo-oscuro .cot-items-titulo { background: var(--o-superficie-2); color: var(--o-texto-2); border-color: var(--o-borde); }
+html.modo-oscuro .tabla-cot-items > thead > tr > th { background: var(--o-superficie); }
+html.modo-oscuro .cot-item-foto { background: var(--o-superficie-2); border-color: var(--o-borde); }
+html.modo-oscuro .cot-totales .cot-total { background: var(--o-primario); }
+html.modo-oscuro .cot-totales .cot-descuento dd { color: #f08a78; }
+/* Deja libre la esquina donde flota el botón de ajustes de apariencia cuando el panel queda fijo. */
+@media (min-width: 992px) { .widget-cotizacion .widget-toolbar { margin-right: 30px; } }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { http } from '@/shared/api/http';
-import { perfil } from '@/features/tienda/perfil';
+import { iconoProducto, perfil } from '@/features/tienda/perfil';
 import { Widget } from '@/shared/components/Widget';
 import { Tooltip } from '@/shared/components/Tooltip';
 import { ControlCantidad } from '@/shared/components/ControlCantidad';
@@ -30,6 +30,7 @@ type Linea = {
   descuento: string;
   /** Stock del producto (null/undefined = servicio o desconocido). */
   existencia?: number | null;
+  imagen?: string | null;
 };
 type LineaGuardada = {
   productoId?: number | null;
@@ -143,7 +144,7 @@ export function CotizacionesPage() {
     poner((ls) => (ls.some((x) => x.clave === l.clave) ? ls.map((x) => (x.clave === l.clave ? { ...x, cantidad: x.cantidad + 1 } : x)) : [...ls, l]));
     reenfocar((n) => n + 1);
   }
-  const agregarProducto = (p: Pick<ProductoVenta | ProductoCatalogo, 'id' | 'descripcion' | 'codigo' | 'precioCentavos' | 'existencia'>) =>
+  const agregarProducto = (p: Pick<ProductoVenta | ProductoCatalogo, 'id' | 'descripcion' | 'codigo' | 'precioCentavos' | 'existencia' | 'imagen'>) =>
     agregar({
       clave: 'p' + p.id,
       productoId: p.id,
@@ -154,6 +155,7 @@ export function CotizacionesPage() {
       precioTexto: '',
       descuento: '',
       existencia: p.existencia,
+      imagen: p.imagen,
     });
   function limpiar() {
     poner([]);
@@ -188,6 +190,7 @@ export function CotizacionesPage() {
   const hayErrores = calculos.some((c) => c.error);
   const total = calculos.reduce((n, c) => n + c.total, 0);
   const descuentos = calculos.reduce((n, c) => n + c.descuento, 0);
+  const unidades = lineas.reduce((n, l) => n + l.cantidad, 0);
   function guardar(borrador: boolean) {
     const items = lineas.map((l) => ({
       cantidad: l.cantidad,
@@ -229,15 +232,13 @@ export function CotizacionesPage() {
 
   return (
     <div className="cotiza">
-      <div className="row pantalla-venta">
-        <div className="col-xs-12 col-md-8">
+      <div className="row pantalla-venta cot-layout">
+        <div className="col-xs-12 col-md-7">
           <Widget
-            titulo={`Detalle${lineas.length ? ` (${lineas.length})` : ''}`}
-            icono="file-text-o"
-            tituloCentro={edicion ? 'Editar ' + numero(edicion.id) : 'Nueva cotización'}
+            titulo={modo === 'catalogo' ? 'Catálogo de productos' : 'Buscar productos'}
+            icono={modo === 'catalogo' ? 'th-large' : 'search'}
             sinRelleno
             acciones={
-              <>
               <div className="btn-group modo-cotizacion" role="group" aria-label="Cómo agregar productos">
                 {(
                   [
@@ -256,19 +257,19 @@ export function CotizacionesPage() {
                   </button>
                 ))}
               </div>
-              <Tooltip texto={edicion ? 'Cancelar la edición' : 'Vaciar la tabla'}>
-                <button type="button" className="btn btn-xs btn-white btn-danger btn-vaciar" disabled={!lineas.length && !edicion} onClick={limpiar}>
-                  <i className={`ace-icon fa fa-${edicion ? 'times' : 'trash-o'}`} aria-hidden="true" /> {edicion ? 'Cancelar' : 'Vaciar'}
-                </button>
-              </Tooltip>
-              </>
             }
           >
             <div className="padding-buscador">
               {modo === 'catalogo' ? (
                 <CatalogoProductos onAgregar={agregarProducto} enCotizacion={new Map(lineas.filter((l) => l.productoId).map((l) => [l.productoId!, l.cantidad]))} />
               ) : (
-                <BuscadorProductos origen="cotizaciones" conEmpaques={false} enfocar={enfocar} onAgregar={agregarProducto} />
+                <>
+                  <BuscadorProductos origen="cotizaciones" conEmpaques={false} enfocar={enfocar} onAgregar={agregarProducto} />
+                  <p className="cot-ayuda-buscador">
+                    <i className="ace-icon fa fa-lightbulb-o" aria-hidden="true" /> Escribe el código, el nombre, el número de parte o el vehículo y presiona Enter. Para mirar las
+                    piezas con foto, cambia a <strong>Catálogo</strong>.
+                  </p>
+                </>
               )}
               {perfil.servicios && (
                 <ServiciosRapidos
@@ -287,192 +288,215 @@ export function CotizacionesPage() {
                 />
               )}
             </div>
-            {lineas.length === 0 ? (
-              <div className="carrito-vacio">
-                <i className="ace-icon fa fa-file-text-o" aria-hidden="true" />
-                <p>La cotización está vacía.</p>
-                <small>Busca por código, nombre o referencia y agrega lo que pide el cliente.</small>
-              </div>
-            ) : (
-              <div className="table-responsive">
-                <table className="table table-condensed tabla-carrito">
-                  <thead>
-                    <tr>
-                      <th>Producto / servicio</th>
-                      <th className="text-right">Precio</th>
-                      <th className="text-center">Cantidad</th>
-                      <th className="text-right">Descuento</th>
-                      <th className="text-right">Importe</th>
-                      <th className="text-center">Acción</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lineas.map((l, i) => {
-                      const c = calculos[i];
-                      const errorPrecio = c.error === 'Ingresa el precio';
-                      return (
-                        <tr key={l.clave}>
-                          <td>
-                            <strong className="producto-nombre">{l.descripcion}</strong>
-                            <small className="producto-sub">
-                              {l.detalle} <AvisoStock l={l} />
-                            </small>
-                          </td>
-                          <td className={`text-right${errorPrecio ? ' has-error' : ''}`}>
-                            {l.servicioId ? (
-                              <InputMonto
-                                className="form-control input-sm text-right input-descuento"
-                                placeholder="0.00"
-                                aria-label={`Precio de ${l.descripcion}`}
-                                value={l.precioTexto}
-                                onChange={(e) => editar(l.clave, { precioTexto: e.target.value })}
-                              />
-                            ) : (
-                              aMonto(l.precioCentavos)
-                            )}
-                            {errorPrecio && <small className="help-block">{c.error}</small>}
-                          </td>
-                          <td className="text-center">
-                            <ControlCantidad
-                              valor={l.cantidad}
-                              etiqueta={`Cantidad de ${l.descripcion}`}
-                              onCambiar={(v) => v !== '' && editar(l.clave, { cantidad: v })}
-                            />
-                          </td>
-                          <td className={`text-right${c.error && !errorPrecio ? ' has-error' : ''}`}>
-                            <InputMonto
-                              className="form-control input-sm text-right input-descuento"
-                              placeholder="0.00"
-                              aria-label={`Descuento de ${l.descripcion}`}
-                              value={l.descuento}
-                              onChange={(e) => editar(l.clave, { descuento: e.target.value })}
-                            />
-                            {c.error && !errorPrecio && <small className="help-block">{c.error}</small>}
-                          </td>
-                          <td className="text-right importe-linea">{aMonto(c.total)}</td>
-                          <td className="text-center">
-                            <Tooltip texto={`Quitar ${l.descripcion}`} posicion="left" tono="error">
-                              <button
-                                type="button"
-                                className="btn-icono red"
-                                aria-label={`Quitar ${l.descripcion}`}
-                                onClick={() => poner((ls) => ls.filter((x) => x.clave !== l.clave))}
-                              >
-                                <i className="ace-icon fa fa-trash-o bigger-130" aria-hidden="true" />
-                              </button>
-                            </Tooltip>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                  <tfoot>
-                    <tr className="fila-total">
-                      <td colSpan={3} className="text-right">
-                        Totales
-                      </td>
-                      <td className="text-right">{descuentos > 0 ? `− ${aMonto(descuentos)}` : '—'}</td>
-                      <td className="text-right total-carrito">Bs {aMonto(total)}</td>
-                      <td />
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            )}
           </Widget>
         </div>
 
-        <div className="col-xs-12 col-md-4">
-          <Widget titulo="Cotización" icono="file-text" className="widget-cobro">
-            <div className="panel-cobro">
-              <div className="cobro-seccion">
+        <div className="col-xs-12 col-md-5">
+          <div className="cot-panel">
+            <Widget
+              titulo={edicion ? 'Editar ' + numero(edicion.id) : 'Nueva cotización'}
+              icono="file-text"
+              className="widget-cobro widget-cotizacion"
+              sinRelleno
+              acciones={
+                <Tooltip texto={edicion ? 'Cancelar la edición' : 'Quitar todos los ítems'} posicion="left">
+                  <button type="button" className="btn btn-xs btn-white btn-danger btn-vaciar" disabled={!lineas.length && !edicion} onClick={limpiar}>
+                    <i className={`ace-icon fa fa-${edicion ? 'times' : 'trash-o'}`} aria-hidden="true" /> {edicion ? 'Cancelar' : 'Vaciar'}
+                  </button>
+                </Tooltip>
+              }
+            >
+              <div className="cot-seccion cot-cliente">
                 <span className="cobro-etiqueta">
                   <i className="ace-icon fa fa-user" aria-hidden="true" /> Cliente
                 </span>
                 <SelectorCliente origen="cotizaciones" cliente={cliente} onCambiar={elegir} />
               </div>
-              <div className="cobro-fila">
-                <label htmlFor="validez-cotizacion">
-                  <i className="ace-icon fa fa-calendar" aria-hidden="true" /> Válida por (días)
-                </label>
-                <input
-                  id="validez-cotizacion"
-                  className="form-control text-right"
-                  type="number"
-                  min="1"
-                  max="365"
-                  value={dias}
-                  onChange={(e) => plazo(+e.target.value)}
-                />
-              </div>
-              <div className="cobro-seccion">
-                <label className="cobro-etiqueta" htmlFor="nota-cotizacion">
-                  <i className="ace-icon fa fa-pencil" aria-hidden="true" /> Observaciones
-                </label>
-                <textarea
-                  id="nota-cotizacion"
-                  className="form-control"
-                  rows={2}
-                  maxLength={500}
-                  placeholder="Condiciones, tiempo de entrega…"
-                  value={nota}
-                  onChange={(e) => anotar(e.target.value)}
-                />
-              </div>
 
-              <dl className="cobro-resumen">
-                <div>
-                  <dt>
-                    <i className="ace-icon fa fa-list-alt" aria-hidden="true" /> Líneas
-                  </dt>
-                  <dd>{lineas.length}</dd>
+              <div className="cot-items-titulo">
+                <span>
+                  <i className="ace-icon fa fa-list-ul" aria-hidden="true" /> Ítems seleccionados
+                </span>
+                <span className="badge badge-info">{lineas.length}</span>
+              </div>
+              {lineas.length === 0 ? (
+                <div className="cot-items-vacio">
+                  <i className="ace-icon fa fa-shopping-basket" aria-hidden="true" />
+                  <p>Aún no agregaste productos.</p>
+                  <small>Elígelos del {modo === 'catalogo' ? 'catálogo' : 'buscador'} de la izquierda.</small>
                 </div>
-                {descuentos > 0 && (
-                  <div className="descuento">
-                    <dt>
-                      <i className="ace-icon fa fa-tag" aria-hidden="true" /> Descuentos
-                    </dt>
-                    <dd>- Bs {aMonto(descuentos)}</dd>
-                  </div>
-                )}
-              </dl>
-              <div className="cobro-total">
-                <span>Total cotizado</span>
-                <strong>Bs {aMonto(total)}</strong>
-              </div>
-
-              <AlertaStock lineas={lineas} texto="No hay stock suficiente de:" />
-              {error && !doc && (
-                <div role="alert" className="alert alert-danger alerta-compacta">
-                  {error}
+              ) : (
+                <div className="cot-items">
+                  <table className="table table-condensed tabla-cot-items">
+                    <thead>
+                      <tr>
+                        <th>Producto</th>
+                        <th className="text-center">Cant.</th>
+                        <th className="text-right">Desc.</th>
+                        <th className="text-right">Total</th>
+                        <th>
+                          <span className="sr-only">Quitar</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lineas.map((l, i) => {
+                        const c = calculos[i];
+                        const errorPrecio = c.error === 'Ingresa el precio';
+                        return (
+                          <tr key={l.clave} className={c.error ? 'cot-item-error' : undefined}>
+                            <td className="cot-item-producto">
+                              <span className="cot-item-foto" aria-hidden="true">
+                                {l.imagen ? <img src={l.imagen} alt="" /> : <i className={`ace-icon fa fa-${l.servicioId ? 'wrench' : iconoProducto()}`} />}
+                              </span>
+                              <span className="cot-item-texto">
+                                <strong title={l.descripcion}>{l.descripcion}</strong>
+                                <small>
+                                  {l.detalle && <>{l.detalle} · </>}
+                                  {l.servicioId ? (
+                                    <InputMonto
+                                      className={`form-control input-sm text-right cot-item-precio${errorPrecio ? ' has-error' : ''}`}
+                                      placeholder="Precio"
+                                      aria-label={`Precio de ${l.descripcion}`}
+                                      value={l.precioTexto}
+                                      onChange={(e) => editar(l.clave, { precioTexto: e.target.value })}
+                                    />
+                                  ) : (
+                                    <>Bs {aMonto(l.precioCentavos)} c/u</>
+                                  )}
+                                </small>
+                                <AvisoStock l={l} />
+                                {c.error && <small className="text-danger">{c.error}</small>}
+                              </span>
+                            </td>
+                            <td className="text-center">
+                              <ControlCantidad
+                                valor={l.cantidad}
+                                etiqueta={`Cantidad de ${l.descripcion}`}
+                                onCambiar={(v) => v !== '' && editar(l.clave, { cantidad: v })}
+                              />
+                            </td>
+                            <td className="text-right">
+                              <InputMonto
+                                className="form-control input-sm text-right cot-item-descuento"
+                                placeholder="0.00"
+                                aria-label={`Descuento de ${l.descripcion}`}
+                                value={l.descuento}
+                                onChange={(e) => editar(l.clave, { descuento: e.target.value })}
+                              />
+                            </td>
+                            <td className="text-right cot-item-total">{aMonto(c.total)}</td>
+                            <td className="text-center">
+                              <Tooltip texto="Quitar" posicion="left" tono="error">
+                                <button
+                                  type="button"
+                                  className="btn-icono red"
+                                  aria-label={`Quitar ${l.descripcion}`}
+                                  onClick={() => poner((ls) => ls.filter((x) => x.clave !== l.clave))}
+                                >
+                                  <i className="ace-icon fa fa-trash-o" aria-hidden="true" />
+                                </button>
+                              </Tooltip>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
-              <button
-                type="button"
-                className="btn btn-success btn-block btn-cobrar"
-                disabled={ocupado || !lineas.length || hayErrores}
-                onClick={() => guardar(false)}
-              >
-                {ocupado ? (
-                  <>
-                    <i className="ace-icon fa fa-spinner fa-spin" aria-hidden="true" /> Guardando…
-                  </>
-                ) : (
-                  <>
-                    <i className="ace-icon fa fa-check" aria-hidden="true" /> Emitir cotización
-                  </>
+
+              <dl className="cot-totales">
+                <div>
+                  <dt>Total ítems</dt>
+                  <dd>
+                    {unidades} {unidades === 1 ? 'unidad' : 'unidades'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Subtotal</dt>
+                  <dd>Bs {aMonto(total + descuentos)}</dd>
+                </div>
+                <div className={descuentos > 0 ? 'cot-descuento' : undefined}>
+                  <dt>Descuentos</dt>
+                  <dd>{descuentos > 0 ? `− Bs ${aMonto(descuentos)}` : 'Bs 0.00'}</dd>
+                </div>
+                <div className="cot-total">
+                  <dt>Total cotizado</dt>
+                  <dd>Bs {aMonto(total)}</dd>
+                </div>
+              </dl>
+
+              <div className="cot-seccion cot-condiciones">
+                <div className="cot-validez">
+                  <label className="cobro-etiqueta" htmlFor="validez-cotizacion">
+                    <i className="ace-icon fa fa-calendar" aria-hidden="true" /> Validez
+                  </label>
+                  <div className="input-group input-group-sm">
+                    <input
+                      id="validez-cotizacion"
+                      className="form-control text-right"
+                      type="number"
+                      min="1"
+                      max="365"
+                      value={dias}
+                      onChange={(e) => plazo(+e.target.value)}
+                    />
+                    <span className="input-group-addon">días</span>
+                  </div>
+                </div>
+                <div className="cot-nota">
+                  <label className="cobro-etiqueta" htmlFor="nota-cotizacion">
+                    <i className="ace-icon fa fa-pencil" aria-hidden="true" /> Observaciones
+                  </label>
+                  <textarea
+                    id="nota-cotizacion"
+                    className="form-control input-sm"
+                    rows={1}
+                    maxLength={500}
+                    placeholder="Condiciones, tiempo de entrega…"
+                    value={nota}
+                    onChange={(e) => anotar(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="cot-seccion cot-acciones-panel">
+                <AlertaStock lineas={lineas} texto="No hay stock suficiente de:" />
+                {error && !doc && (
+                  <div role="alert" className="alert alert-danger alerta-compacta">
+                    {error}
+                  </div>
                 )}
-              </button>
-              <button
-                type="button"
-                className="btn btn-white btn-default btn-block btn-borrador"
-                disabled={ocupado || !lineas.length || hayErrores}
-                onClick={() => guardar(true)}
-              >
-                <i className="ace-icon fa fa-floppy-o" aria-hidden="true" /> Guardar borrador
-              </button>
-            </div>
-          </Widget>
+                <div className="cot-botones">
+                  <button
+                    type="button"
+                    className="btn btn-white btn-default btn-borrador"
+                    disabled={ocupado || !lineas.length || hayErrores}
+                    onClick={() => guardar(true)}
+                  >
+                    <i className="ace-icon fa fa-floppy-o" aria-hidden="true" /> Borrador
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-success btn-cobrar"
+                    disabled={ocupado || !lineas.length || hayErrores}
+                    onClick={() => guardar(false)}
+                  >
+                    {ocupado ? (
+                      <>
+                        <i className="ace-icon fa fa-spinner fa-spin" aria-hidden="true" /> Guardando…
+                      </>
+                    ) : (
+                      <>
+                        <i className="ace-icon fa fa-check" aria-hidden="true" /> Emitir cotización
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </Widget>
+          </div>
         </div>
       </div>
 

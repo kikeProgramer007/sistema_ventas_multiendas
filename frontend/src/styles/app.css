@@ -356,7 +356,7 @@ html[data-skin="skin-3"] .login-page {
   --l-titulo: #3a3a3a; --l-eyebrow: #6e6e6e; --l-fondo: #f5f5f5;
   --l-boton: #555555; --l-boton-hover: #404040; --l-foco: #777777;
 }
-.login-page .login-story { background: linear-gradient(150deg, var(--l-panel-1), var(--l-panel-2)), url('../assets/sidebar.jpg') center / cover; }
+.login-page .login-story { background: linear-gradient(150deg, var(--l-panel-1), var(--l-panel-2)), var(--login-fondo, url('../assets/login/farmacia.jpg')) center / cover; }
 .login-page .login-brand .fa { color: var(--l-acento); }
 .login-page .login-story p { color: var(--l-texto-panel); }
 .login-page, .login-page .login-form-area { background: var(--l-fondo); }

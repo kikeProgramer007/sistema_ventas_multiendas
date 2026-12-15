@@ -4,7 +4,7 @@ import { Modal } from '@/shared/components/Modal';
 import { iconoProducto } from '@/features/tienda/perfil';
 import { aMonto } from '../ventas/dinero';
 import type { ResumenRepuesto } from '../ventas/types';
-import type { ProductoCatalogo } from './CatalogoProductos';
+import { ESTADO_STOCK, estadoStock, type ProductoCatalogo } from './CatalogoProductos';
 
 interface Ficha extends ProductoCatalogo {
   etiquetas: { detalle: string; fabricante: string };
@@ -61,6 +61,7 @@ export function FichaCatalogoModal({ producto, agregados, onAgregar, onCerrar }:
           <button
             type="button"
             className="btn btn-sm btn-success"
+            disabled={p.existencia <= 0}
             onClick={() => {
               onAgregar(producto);
               onCerrar();
@@ -87,7 +88,7 @@ export function FichaCatalogoModal({ producto, agregados, onAgregar, onCerrar }:
         <div className="col-sm-7">
           <div className="ficha-catalogo-precio">
             <strong>Bs {aMonto(p.precioCentavos)}</strong>
-            <span className={`label ${p.existencia > 0 ? 'label-success' : 'label-danger'}`}>
+            <span className={`label ${ESTADO_STOCK[estadoStock(p)].clase}`}>
               {p.existencia > 0 ? `DISPONIBLE ${p.existencia}` : 'AGOTADO'}
             </span>
           </div>

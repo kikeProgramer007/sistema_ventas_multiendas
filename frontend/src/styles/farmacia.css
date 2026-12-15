@@ -141,7 +141,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Login reuses the original local pharmacy photography. */
 .login-page { background: #edf3f8; min-height: 100vh; }
 .login-layout { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
-.login-story { display: flex; flex-direction: column; justify-content: space-between; padding: 48px 10%; color: white; background: linear-gradient(150deg, #123653e8, #195f91b3), url('../assets/sidebar.jpg') center / cover; }
+.login-story { display: flex; flex-direction: column; justify-content: space-between; padding: 48px 10%; color: white; background: linear-gradient(150deg, #123653e8, #195f91b3), var(--login-fondo, url('../assets/login/farmacia.jpg')) center / cover; }
 .login-brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 600; }.login-brand .fa { color: #b0e9ec; font-size: 30px; }
 .login-story h1 { max-width: 420px; margin: 0 0 20px; font-size: 44px; font-weight: 600; line-height: 1.15; letter-spacing: -1px; color: #fff; }
 .login-story p { max-width: 350px; font-size: 16px; line-height: 1.8; color: #d4e8f7; }.login-story > small { color: #bad2e2; }

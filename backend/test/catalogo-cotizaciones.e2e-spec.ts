@@ -69,7 +69,8 @@ describe('Catálogo de Cotizaciones con filtros de repuestos', () => {
   it('pagina y devuelve los datos de la tarjeta', async () => {
     const p = await pagina('porPagina=4&orden=stock');
     expect(p.total).toBe(3);
-    expect(p.datos[0]).toMatchObject({ codigo: 'C-1', fabricante: 'Fleetguard', imagen: null });
+    expect(p.datos[0]).toMatchObject({ codigo: 'C-1', fabricante: 'Fleetguard', imagen: null, existencia: 4 });
+    expect(p.datos[0]).toHaveProperty('stockMinimo');
     expect((await pagina('porPagina=4&pagina=2')).datos).toEqual([]);
   });
 
