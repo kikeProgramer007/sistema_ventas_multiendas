@@ -2,6 +2,15 @@
 
 Cada instalación administra una tienda. Los identificadores de instalación, el archivo de licencia y la ruta de datos siguen siendo los de la instalación original. No se admite que distintas tiendas compartan una base.
 
+## Modalidades de venta
+
+La variable MODO define cómo se vende y opera la instalación. Las reglas de negocio son las mismas en las dos.
+
+- `MODO=local` (predeterminado): pago único. Bitsys instala el sistema en la PC del negocio y emite un serial por sistema. Hay red local, instalador de colaboradores y aviso de versiones.
+- `MODO=nube` (preparado, todavía sin publicar): suscripción con 30 días de prueba y plan mensual. Una instancia y una base por cliente en el servidor de Bitsys. Se desactivan el acceso en red, las descargas, el aviso de versiones, la activación por serial y el registro desde el navegador; el alta se hace con `npm run crear-tienda` (datos por la entrada estándar) desde el panel de cuentas.
+
+El certificado de activación v2 agrega `modalidad` (PERPETUA o SUSCRIPCION), `plan` y `vence`. Los certificados v1 ya vendidos siguen valiendo como pago único. Una suscripción vence al terminar el período pagado; puede atarse a la instalación en lugar del equipo. El sistema recuerda la fecha más reciente que vio, así atrasar el reloj no devuelve días.
+
 ## Primera instalación
 
 Desde backend, ejecutar después de instalar las dependencias y antes de abrir el frontend.
@@ -17,7 +26,7 @@ El frontend debe estar compilado con npm run build desde frontend o ejecutarse m
 
 ## Actualizaciones
 
-Antes de actualizar, cerrar el servicio y conservar un respaldo verificable de la base y la configuración. El instalador aplica las migraciones pendientes. En desarrollo, usar preparar-base con la versión compilada actual. Si hay usuarios, se registra la instalación anterior como Farmacia y se conservan las credenciales. Nunca usar cargar-demo para inicializar datos de un cliente.
+Antes de actualizar, cerrar el servicio y conservar un respaldo verificable de la base y la configuración. El instalador aplica las migraciones pendientes. Cada migración nueva se aplica dentro de una transacción: si falla, la base queda como estaba y la migración sigue pendiente. Una migración que reconstruye tablas lleva `PRAGMA foreign_keys=OFF` y su propio `BEGIN IMMEDIATE … COMMIT`; el ejecutor lo detecta por el contenido. Las migraciones de un rubro solo crean o modifican sus propias tablas y no mueven datos según el rubro. En desarrollo, usar preparar-base con la versión compilada actual. Si hay usuarios, se registra la instalación anterior como Farmacia y se conservan las credenciales. Nunca usar cargar-demo para inicializar datos de un cliente.
 
 ## Configuración
 
@@ -31,6 +40,9 @@ Producto conserva código, precios, stock, tipo y presentación. La presentació
 - backend/src/sistema agrupa la instalación, tiendas, opciones, configuración y servicios de la instalación.
 - backend/src/comercial contiene las operaciones comunes. Cotizaciones tiene controlador, esquemas, tipos, servicio y módulo propios. Ventas confirma el cobro y la conversión en una misma transacción.
 - backend/src/rubros contiene los manifiestos y las reglas específicas. Los valores predeterminados se declaran en los manifiestos y las personalizaciones se guardan en OpcionTienda. OpcionSistema separa módulos y funcionalidades mediante la columna clase.
+- Cada rubro cumple el contrato `Rubro` (backend/src/rubros/contrato.ts): búsqueda, ficha del producto, importación y datos iniciales. El código común pide el rubro activo con `rubroActivo()` y nunca importa rubros/farmacia ni rubros/repuestos; solo rubros/index.ts (contrato) y rubros/modulos.ts (controladores) conocen la lista. La prueba rubros/arquitectura.spec.ts falla si alguien rompe esta regla.
+- La búsqueda de productos tiene una sola implementación (backend/src/comercial/productos/busqueda.ts) para caja, compras, cotizaciones y listado. Las condiciones de un rubro solo se ejecutan en tiendas de ese rubro.
+- test/rubros.e2e-spec.ts corre venta, anulación y búsqueda en los dos rubros. Al tocar ventas, inventario o búsqueda, debe pasar en ambos.
 - frontend/src/app organiza rutas, proveedores y diseño general. Las pantallas comunes residen en features. Los campos y filtros por rubro están en rubros.
 - El alta de tienda y los cambios de opciones generan registros de auditoría. La sesión comprueba la membresía en UsuarioTienda.
 

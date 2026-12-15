@@ -4,6 +4,7 @@ import type { RegistroTienda, OpcionesTienda } from './tienda.schemas.js';
 import type { UsuarioSesion } from '../../core/auth/auth.types.js';
 import { registrarCambio } from '../../core/auditoria/auditoria.js';
 import { PrismaService } from '../../core/database/prisma.service.js';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 import { hashPassword } from '../../shared/utilidades/password.js';
 import { obtenerRubro } from '../../rubros/index.js';
 import { perfil, perfiles } from '../rubros/perfil.js';
@@ -15,33 +16,8 @@ export class TiendaService {
     const activo = await perfil(this.db);
     return { perfil: activo, predeterminados: activo ? { ...perfiles[activo.rubro], diasCotizacion: 7 } : null };
   }
-  async registrar(d: RegistroTienda) {
-    if (await this.db.usuario.count()) throw new ConflictException('La instalación ya está registrada');
-    const claveHash = await hashPassword(d.clave);
-    return this.db.$transaction(async (tx) => {
-      if ((await tx.tienda.count()) || (await tx.usuario.count())) throw new ConflictException('Instalación registrada');
-      const config = await tx.configuracion.findFirstOrThrow();
-      await tx.tienda.create({
-        data: {
-          id: TIENDA_ACTUAL,
-          rubro: d.rubro,
-          nit: d.nit,
-          configuracionId: config.id,
-          opciones: { create: Object.entries(perfiles[d.rubro]).map(([codigo, habilitada]) => ({ codigo, habilitada })) },
-        },
-      });
-      await tx.configuracion.update({
-        where: { id: config.id },
-        data: { nombre: d.tienda, direccion: d.direccion, telefono: d.telefono },
-      });
-      if (!(await tx.cliente.count())) await tx.cliente.create({ data: { nombre: 'Público general' } });
-      const admin = await tx.usuario.create({
-        data: { usuario: d.usuario, nombre: d.nombre, correo: '', claveHash, esAdmin: true },
-      });
-      await obtenerRubro(d.rubro).datosIniciales(tx);
-      await registrarCambio(tx, admin.id, 'TIENDA_CREADA', { rubro: d.rubro });
-      return { ok: true };
-    });
+  registrar(d: RegistroTienda) {
+    return registrarTienda(this.db, d);
   }
   async guardar(d: OpcionesTienda, usuario: UsuarioSesion) {
     await this.db.$transaction(async (tx) => {
@@ -64,4 +40,37 @@ export class TiendaService {
     });
     return this.estado();
   }
+}
+
+/**
+ * Alta de la tienda y su administrador. La usan el registro desde la PC (versión instalada) y el
+ * script crear-tienda (alta desde el panel de cuentas, versión en la nube).
+ */
+export async function registrarTienda(db: PrismaClient, d: RegistroTienda) {
+  if (await db.usuario.count()) throw new ConflictException('La instalación ya está registrada');
+  const claveHash = await hashPassword(d.clave);
+  return db.$transaction(async (tx) => {
+    if ((await tx.tienda.count()) || (await tx.usuario.count())) throw new ConflictException('Instalación registrada');
+    const config = await tx.configuracion.findFirstOrThrow();
+    await tx.tienda.create({
+      data: {
+        id: TIENDA_ACTUAL,
+        rubro: d.rubro,
+        nit: d.nit,
+        configuracionId: config.id,
+        opciones: { create: Object.entries(perfiles[d.rubro]).map(([codigo, habilitada]) => ({ codigo, habilitada })) },
+      },
+    });
+    await tx.configuracion.update({
+      where: { id: config.id },
+      data: { nombre: d.tienda, direccion: d.direccion, telefono: d.telefono },
+    });
+    if (!(await tx.cliente.count())) await tx.cliente.create({ data: { nombre: 'Público general' } });
+    const admin = await tx.usuario.create({
+      data: { usuario: d.usuario, nombre: d.nombre, correo: '', claveHash, esAdmin: true },
+    });
+    await obtenerRubro(d.rubro).datosIniciales(tx);
+    await registrarCambio(tx, admin.id, 'TIENDA_CREADA', { rubro: d.rubro });
+    return { ok: true };
+  });
 }

@@ -7,8 +7,10 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { crearPipeValidacion } from './shared/validaciones/validacion.js';
 import { carpetaDescargas } from './sistema/acceso/descargas.js';
+import { esNube, modalidad } from './sistema/modalidad/modalidad.js';
 
 async function bootstrap() {
+  modalidad(); // valida MODO al arrancar: un valor equivocado detiene el servicio con un mensaje claro
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Detrás de Nginx (VPS) la IP real llega en X-Forwarded-For. Sin esto,
   // todos los usuarios parecerían venir de 127.0.0.1 y el límite de intentos
@@ -38,8 +40,8 @@ async function bootstrap() {
     });
   }
 
-  // Instalador de colaboradores: se descarga desde el enlace de "Compartir acceso".
-  app.useStaticAssets(carpetaDescargas(), {
+  // Instalador de colaboradores: se descarga desde el enlace de "Compartir acceso" (solo versión instalada).
+  if (!esNube()) app.useStaticAssets(carpetaDescargas(), {
     prefix: '/descargas',
     index: false,
     maxAge: 0,

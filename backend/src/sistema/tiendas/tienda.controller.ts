@@ -3,6 +3,7 @@ import type { Request } from 'express';
 import { Publico, RequierePermiso, UsuarioActual } from '../../core/auth/auth.decorators.js';
 import type { UsuarioSesion } from '../../core/auth/auth.types.js';
 import { TiendaService } from './tienda.service.js';
+import { SoloLocal, modalidad } from '../modalidad/modalidad.js';
 import { registro, opciones, type RegistroTienda, type OpcionesTienda } from './tienda.schemas.js';
 @Controller('tienda')
 export class TiendaController {
@@ -10,8 +11,10 @@ export class TiendaController {
   @Publico()
   @Get()
   async estado() {
-    return this.servicio.estado();
+    return { ...(await this.servicio.estado()), modalidad: modalidad() };
   }
+  // En la nube la tienda la crea el panel de cuentas (script de alta), no el navegador.
+  @SoloLocal()
   @Publico()
   @Post()
   async registrar(@Req() req: Request, @Body({ schema: registro }) d: RegistroTienda) {

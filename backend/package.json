@@ -21,6 +21,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "preparar-base": "node dist/sistema/instalacion/preparar-base.js",
     "cargar-demo": "node dist/sistema/instalacion/cargar-demo.js",
+    "crear-tienda": "node dist/sistema/instalacion/crear-tienda.js",
     "cargar-demo:dev": "tsx src/sistema/instalacion/cargar-demo.ts"
   },
   "dependencies": {
