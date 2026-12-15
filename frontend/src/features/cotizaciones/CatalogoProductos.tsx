@@ -239,7 +239,6 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
             </label>
             <ControlCantidad
               id="catalogo-columnas"
-              variante="spinner"
               ancho="bloque"
               valor={vista.columnas}
               min={MIN_COLUMNAS}

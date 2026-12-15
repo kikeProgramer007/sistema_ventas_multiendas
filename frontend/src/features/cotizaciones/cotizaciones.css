@@ -61,8 +61,8 @@
 .catalogo-orden { width: auto; flex: 0 0 190px; }
 .catalogo-categorias { display: flex; flex-wrap: wrap; gap: 4px; }
 .catalogo-categorias .btn { margin: 0; }
-.catalogo-filtros { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.catalogo-filtro { display: flex; flex-direction: column; gap: 2px; margin: 0; font-weight: normal; }
+.catalogo-filtros { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-items: end; }
+.catalogo-filtro { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; margin: 0; font-weight: normal; }
 .catalogo-filtro > span { font-size: 11px; text-transform: uppercase; color: var(--c-texto-3, #8a8a8a); font-weight: 600; }
 .catalogo-filtro .catalogo-filtro-activo { border-color: var(--c-primario); box-shadow: inset 0 0 0 1px var(--c-primario); }
 .catalogo-limpiar { margin: 0; }
@@ -170,9 +170,11 @@ html.modo-oscuro .tarjeta-opciones-boton:hover, html.modo-oscuro .tarjeta-opcion
 @media (max-width: 767px) { .ficha-catalogo-imagen { margin-bottom: 12px; } }
 html.modo-oscuro .ficha-catalogo-imagen { background: var(--o-superficie-2); border-color: var(--o-borde); }
 html.modo-oscuro .ficha-catalogo-precio strong { color: #f08a78; }
-.catalogo-columnas .control-cantidad .form-control, .catalogo-columnas .control-cantidad .btn { height: 30px; padding-top: 2px; padding-bottom: 2px; font-size: 14px; line-height: 1; }
 .cotiza .tarjeta-catalogo { overflow: visible; }
 .tarjeta-catalogo:has(.tarjeta-opciones.open) { z-index: 5; }
 html.modo-oscuro .ficha-catalogo .profile-user-info-striped { border-color: var(--o-borde); }
 html.modo-oscuro .ficha-catalogo .profile-info-name { background: var(--o-superficie-2); color: var(--o-texto-2); border-color: var(--o-borde); }
 html.modo-oscuro .ficha-catalogo .profile-info-value { background: var(--o-superficie); color: var(--o-texto); border-color: var(--o-borde); }
+.pharmacy-app .catalogo-columnas .control-cantidad .form-control, .pharmacy-app .catalogo-columnas .control-cantidad .btn { height: 28px; }
+.catalogo-filtro > span, .catalogo-columnas > label { display: block; line-height: 16px; }
+.pharmacy-app .catalogo-filtros > .catalogo-filtro { margin: 0; }
