@@ -15,7 +15,8 @@ export interface ParametrosVentas extends ParametrosListado {
 export const ventasApi = {
   buscarProductos: (q: string, signal?: AbortSignal, origen: 'ventas' | 'cotizaciones' = 'ventas') =>
     http<ProductoVenta[]>(`/${origen}/productos`, { query: { q }, signal }),
-  buscarClientes: (q: string, signal?: AbortSignal) => http<ClienteVenta[]>('/ventas/clientes', { query: { q }, signal }),
+  buscarClientes: (q: string, signal?: AbortSignal, origen: 'ventas' | 'cotizaciones' = 'ventas') =>
+    http<ClienteVenta[]>(`/${origen}/clientes`, { query: { q }, signal }),
   crearCliente: (datos: { nombre: string; telefono: string }) => http<ClienteVenta>('/ventas/clientes', { method: 'POST', body: datos }),
   registrar: (datos: VentaPayload) => http<VentaRegistrada>('/ventas', { method: 'POST', body: datos }),
   listar: (params: ParametrosVentas, signal?: AbortSignal) =>

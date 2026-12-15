@@ -4,22 +4,24 @@ import { useDebounce } from '@/shared/hooks/useDebounce';
 import { SelectBuscador } from '@/shared/components/SelectBuscador';
 import { AltaRapidaModal } from '@/shared/components/AltaRapidaModal';
 import { ventasApi } from './api';
-import { useBuscarClientesVenta } from './hooks';
+import { useBuscarClientesVenta, type OrigenBusqueda } from './hooks';
 import type { ClienteVenta } from './types';
 
 interface Props {
   cliente: ClienteVenta;
   onCambiar: (cliente: ClienteVenta) => void;
+  /** Caja (por defecto) o cotizaciones: mismo selector, cada uno con su permiso. */
+  origen?: OrigenBusqueda;
 }
 
 // Cliente de la venta: select con buscador (nombre o teléfono, búsqueda en el servidor)
 // y botón para registrar uno nuevo sin salir de la caja. Por defecto "Público general".
-export function SelectorCliente({ cliente, onCambiar }: Props) {
+export function SelectorCliente({ cliente, onCambiar, origen = 'ventas' }: Props) {
   const { puede } = useAuth();
   const [texto, setTexto] = useState('');
   const [nuevo, setNuevo] = useState<string | null>(null);
   const q = useDebounce(texto.trim(), 250);
-  const { data: clientes = [], isFetching } = useBuscarClientesVenta(q, true);
+  const { data: clientes = [], isFetching } = useBuscarClientesVenta(q, true, origen);
 
   return (
     <>
