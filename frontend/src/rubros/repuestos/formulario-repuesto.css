@@ -1,0 +1,66 @@
+/* Ficha de un repuesto (Nuevo / Editar producto): tres columnas en paneles y, abajo, precios y stock.
+   Pensada para entrar sin scroll en una laptop de 1366×768. */
+.formulario-repuesto { display: flex; flex-direction: column; gap: 8px; }
+.formulario-repuesto-columnas {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) 1fr 1.15fr;
+  gap: 8px;
+  align-items: stretch;
+}
+.formulario-repuesto-panel {
+  min-width: 0;
+  padding: 8px 12px 2px;
+  border: 1px solid #dce4ea;
+  border-radius: 4px;
+  background: #fff;
+}
+.formulario-repuesto-titulo {
+  margin: 0 0 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #e4ebf0;
+  color: var(--c-primario, #2679b5);
+  font-size: 13px;
+  font-weight: 600;
+}
+.formulario-repuesto-titulo .ace-icon { margin-right: 3px; }
+.formulario-repuesto .form-group { margin-bottom: 5px; }
+.formulario-repuesto .form-group > label { margin-bottom: 2px; }
+.formulario-repuesto .help-block { margin: 2px 0 0; font-size: 11px; }
+.formulario-repuesto textarea.form-control { min-height: 58px; resize: vertical; }
+
+/* Columna izquierda: foto arriba y datos rápidos. */
+.formulario-repuesto-foto { display: flex; justify-content: center; margin-bottom: 4px; }
+.formulario-repuesto-foto .selector-imagen { margin-bottom: 4px; }
+.formulario-repuesto-foto .selector-imagen-vista { width: 104px; height: 104px; }
+
+/* Precios y stock: cuatro campos en una fila, separados por líneas. */
+.formulario-repuesto-fila { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.formulario-repuesto-fila > div { padding: 0 14px; border-left: 1px solid #e4ebf0; }
+.formulario-repuesto-fila > div:first-child { padding-left: 0; border-left: 0; }
+.formulario-repuesto-fila > div:last-child { padding-right: 0; }
+
+/* Nota del stock en el pie del modal, a la izquierda de los botones. */
+.formulario-repuesto-nota { float: left; max-width: 60%; margin-top: 6px; text-align: left; color: #8a99a6; }
+
+@media (max-width: 991px) {
+  .formulario-repuesto-columnas { grid-template-columns: 1fr 1fr; }
+  .formulario-repuesto-rapidos { grid-column: 1 / -1; }
+  .formulario-repuesto-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px; }
+  .formulario-repuesto-fila > div:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 767px) {
+  .formulario-repuesto-columnas { grid-template-columns: 1fr; }
+  .formulario-repuesto-nota { display: none; }
+}
+
+html.modo-oscuro .formulario-repuesto-panel { background: var(--o-superficie, #1d232b); border-color: var(--o-borde, #333d48); }
+html.modo-oscuro .formulario-repuesto-titulo { border-color: var(--o-borde, #333d48); color: #8cc4ea; }
+html.modo-oscuro .formulario-repuesto-fila > div { border-color: var(--o-borde, #333d48); }
+html.modo-oscuro .formulario-repuesto-nota { color: var(--o-texto-suave, #8b97a3); }
+
+.formulario-repuesto-pareja { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+/* Menos margen arriba que un modal común: la ficha completa entra en 657 px de alto. */
+.modal-raiz .modal-dialog.modal-formulario-repuesto { margin-top: 8px; margin-bottom: 8px; }
+.modal-raiz.tema-compacto .modal-formulario-repuesto .modal-body { padding: 12px 14px; }
+/* Ace pone input[readonly] claro con !important. */
+html.modo-oscuro .formulario-repuesto input.form-control[readonly] { background: var(--o-superficie-2, #262d36) !important; color: var(--o-texto, #d8dee4); border-color: var(--o-borde, #333d48); }

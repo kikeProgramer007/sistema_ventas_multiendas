@@ -27,17 +27,32 @@ export function Compatibilidades() {
     [actual],
   );
   const opciones = useMemo<OpcionChip[]>(
-    () => (lista.data ?? []).map((v) => ({ valor: v.etiqueta, texto: nombreVersion(v), busqueda: v.etiqueta })),
+    () =>
+      (lista.data ?? []).map((v) => ({
+        valor: v.etiqueta,
+        texto: nombreVersion(v),
+        busqueda: v.etiqueta,
+      })),
     [lista.data],
   );
-  const poner = (valores: string[]) => setValue('repuesto.aplicaciones', valores.join(', '), { shouldDirty: true });
+  const poner = (valores: string[]) =>
+    setValue('repuesto.aplicaciones', valores.join(', '), {
+      shouldDirty: true,
+    });
   const largo = actual.length;
 
   const [w1 = '', w2 = '', ...resto] = (nueva ?? '').split(/\s+/).filter(Boolean);
   return (
-    <div className="col-sm-6">
+    <>
       <input type="hidden" {...register('repuesto.aplicaciones')} />
-      <Campo id="repuesto-aplicaciones" etiqueta="Vehículos compatibles">
+      <Campo
+        id="repuesto-aplicaciones"
+        etiqueta={
+          <>
+            <i className="ace-icon fa fa-car" aria-hidden="true" /> Vehículos compatibles
+          </>
+        }
+      >
         <SelectorChips
           id="repuesto-aplicaciones"
           opciones={opciones}
@@ -59,7 +74,11 @@ export function Compatibilidades() {
       {nueva !== undefined && (
         <VehiculoModal
           version={null}
-          inicial={{ marca: capital(w1), modelo: w2.toUpperCase(), motor: resto.join(' ').toUpperCase() }}
+          inicial={{
+            marca: capital(w1),
+            modelo: w2.toUpperCase(),
+            motor: resto.join(' ').toUpperCase(),
+          }}
           onCerrar={() => setNueva(undefined)}
           onGuardado={async ({ etiqueta }) => {
             await lista.refetch();
@@ -67,6 +86,6 @@ export function Compatibilidades() {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
