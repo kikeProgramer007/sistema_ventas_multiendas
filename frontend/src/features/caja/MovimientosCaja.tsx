@@ -47,8 +47,8 @@ export function TurnoMovimiento({ caja }: { caja: TurnoCaja }) {
   );
 }
 
-export function SinTurno({ turno }: { turno: ReturnType<typeof useTurnoActual> }) {
-  const [abrir, setAbrir] = useState(false);
+export function SinTurno({ turno, solicitarApertura = false }: { turno: ReturnType<typeof useTurnoActual>; solicitarApertura?: boolean }) {
+  const [abrir, setAbrir] = useState(solicitarApertura);
   const { puede } = useAuth();
   if (!puede('nueva_venta')) return <div className="alert alert-info">Pide al administrador el permiso de Nueva venta para abrir tu caja.</div>;
   if (turno.isError) return <AlertaError error={turno.error} onReintentar={() => void turno.refetch()} />;

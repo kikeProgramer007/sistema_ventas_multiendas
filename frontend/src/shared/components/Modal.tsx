@@ -43,6 +43,8 @@ export function Modal({ abierto, titulo, icono, onCerrar, children, pie, tamano 
     primerCampo?.focus();
 
     const alTecla = (e: KeyboardEvent) => {
+      const abiertos = document.querySelectorAll('.modal-raiz .modal.in');
+      if (!abiertos[abiertos.length - 1]?.contains(dialogoRef.current) || document.querySelector('.swal2-container')) return;
       // defaultPrevented: un control interno (ej: un select abierto) ya usó el Escape.
       if (e.key === 'Escape' && !e.defaultPrevented && !ocupadoRef.current) cerrarRef.current();
       if (e.key === 'Tab') atraparFoco(e, dialogoRef.current);

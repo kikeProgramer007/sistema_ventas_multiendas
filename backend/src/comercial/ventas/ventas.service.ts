@@ -1,4 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { fichaCatalogo, filtrosCatalogo, paginaCatalogo } from '../cotizaciones/catalogo.js';
+import type { CatalogoQuery } from '../cotizaciones/cotizaciones.types.js';
 import { exigirModulo, rubroActivo } from '../../sistema/rubros/perfil.js';
 import { incluirFicha } from '../../rubros/index.js';
 import { PrismaService } from '../../core/database/prisma.service.js';
@@ -51,6 +53,17 @@ export class VentasService {
   ) {}
 
   /** Buscador de la caja: productos por código o nombre, con precio de unidad y de empaque. */
+  // Catálogo con imágenes de la caja: el mismo de Cotizaciones, con el permiso de vender.
+  filtrosCatalogo() {
+    return filtrosCatalogo(this.prisma);
+  }
+  fichaCatalogo(id: number) {
+    return fichaCatalogo(this.prisma, id);
+  }
+  catalogo(q: CatalogoQuery) {
+    return paginaCatalogo(this.prisma, q);
+  }
+
   async buscarProductos({ q }: BuscarQuery) {
     if (!q) return [];
     const { rubro } = await rubroActivo(this.prisma);

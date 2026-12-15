@@ -1,11 +1,16 @@
+import { useListado } from '@/shared/hooks/useListado';
+import { exportar, consulta } from '@/shared/utils/exportar';
+import { BarraFiltros, CampoFiltro } from '@/shared/components/BarraFiltros';
+import { TablaPaginada } from '@/shared/components/TablaPaginada';
+import { BotonesFila, BotonIcono } from '@/shared/components/BotonesFila';
+import type { Paginado } from '@/shared/api/types';
+import { Modal } from '@/shared/components/Modal';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { http } from '@/shared/api/http';
 import { iconoProducto, perfil } from '@/features/tienda/perfil';
 import { Widget } from '@/shared/components/Widget';
 import { Tooltip } from '@/shared/components/Tooltip';
-import { ControlCantidad } from '@/shared/components/ControlCantidad';
-import { InputMonto } from '@/shared/components/InputMonto';
 import { notificar } from '@/shared/utils/notificar';
 import { useAuth } from '../auth/AuthContext';
 import { configuracionApi } from '../configuracion/api';
@@ -16,6 +21,10 @@ import { SelectorCliente } from '../ventas/SelectorCliente';
 import { aCentavos, aMonto } from '../ventas/dinero';
 import type { ClienteVenta, ProductoVenta } from '../ventas/types';
 import { reproducirSonido } from '@/shared/utils/sonidos';
+import { BotonesModo, useModoProductos } from '../ventas/seleccion/ModoProductos';
+import { ItemsSeleccionados, PrecioEnFila } from '../ventas/seleccion/ItemsSeleccionados';
+import { TotalesSeleccion } from '../ventas/seleccion/TotalesSeleccion';
+import { BarraSeleccionMovil } from '../ventas/seleccion/BarraSeleccionMovil';
 import './cotizaciones.css';
 
 /** Línea en edición. Precio (servicios) y descuento como texto, igual que en la caja. */
@@ -34,6 +43,7 @@ type Linea = {
   imagen?: string | null;
 };
 type LineaGuardada = {
+  codigo?: string | null;
   productoId?: number | null;
   servicioId?: number | null;
   descripcion: string;
@@ -43,6 +53,7 @@ type LineaGuardada = {
   existencia?: number | null;
 };
 type Documento = {
+  usuario?: { nombre: string };
   revision: number;
   id: number;
   nombreCliente: string;
@@ -69,8 +80,6 @@ const ESTADOS: Record<string, string> = {
   ANULADA: 'label-danger',
   VENCIDA: 'label-grey',
 };
-const CLAVE_MODO = 'cotizaciones.modo';
-type Modo = 'buscador' | 'catalogo';
 const METODOS = [
   { id: 'efectivo', texto: 'Efectivo', icono: 'money' },
   { id: 'qr', texto: 'QR', icono: 'qrcode' },
@@ -115,12 +124,15 @@ function AlertaStock({ lineas, texto }: { lineas: ConStock[]; texto: string }) {
 // panel con cliente, validez, observaciones y total a la derecha. Debajo, historial y detalle.
 export function CotizacionesPage() {
   const { puede } = useAuth();
-  const [antes, pagina] = useState<number>();
-  const [filtro, filtrarHistorial] = useState('');
+  const [editor, abrirEditor] = useState(false);
+  const listado = useListado(10, {campo:'id',dir:'desc'});
+  const [estado, setEstado] = useState('');
+  const [estadoAplicado, aplicarEstado] = useState('');
+  const parametros = {...listado.parametros, estado:estadoAplicado};
   const [edicion, editarBorrador] = useState<{ id: number; revision: number }>();
   const lista = useQuery({
-    queryKey: ['cotizaciones', antes, filtro],
-    queryFn: () => http<Documento[]>('/cotizaciones?q=' + encodeURIComponent(filtro) + (antes ? '&antes=' + antes : '')),
+    queryKey: ['cotizaciones', parametros],
+    queryFn: () => http<Paginado<Documento>>('/cotizaciones/historial'+consulta(parametros)),
   });
   const tienda = useQuery({ queryKey: ['marca-cotizacion'], queryFn: configuracionApi.obtener }).data;
   const [enfocar, reenfocar] = useState(0);
@@ -132,13 +144,13 @@ export function CotizacionesPage() {
   const [ocupado, esperar] = useState(false);
   const [actual, ver] = useState<number>();
   const [metodo, pagar] = useState('efectivo');
-  const [modo, cambiarModo] = useState<Modo>(() => (localStorage.getItem(CLAVE_MODO) === 'catalogo' ? 'catalogo' : 'buscador'));
-  const elegirModo = (m: Modo) => {
-    localStorage.setItem(CLAVE_MODO, m);
-    cambiarModo(m);
-    reenfocar((n) => n + 1);
-  };
-  const doc = lista.data?.find((c) => c.id === actual);
+  const [modo, elegirModo] = useModoProductos('cotizaciones.modo', () => reenfocar((n) => n + 1));
+  const detalle = useQuery({
+    queryKey: ['cotizacion-detalle', actual],
+    queryFn: () => http<Documento>('/cotizaciones/historial/'+actual),
+    enabled: actual !== undefined,
+  });
+  const doc = detalle.data;
 
   const editar = (clave: string, cambio: Partial<Linea>) => poner((ls) => ls.map((l) => (l.clave === clave ? { ...l, ...cambio } : l)));
   function agregar(l: Linea) {
@@ -177,11 +189,13 @@ export function CotizacionesPage() {
       const r = await http<{ id: number }>('/cotizaciones' + ruta, { method: 'POST', body });
       if (!ruta) {
         limpiar();
-        filtrarHistorial('');
-        pagina(undefined);
+        listado.setBusqueda('');
+        listado.reiniciarPagina();
+        abrirEditor(false);
         ver(r.id);
       }
       await lista.refetch();
+      if (ruta && actual) await detalle.refetch();
     } catch (e) {
       avisar((e as Error).message);
     } finally {
@@ -224,7 +238,7 @@ export function CotizacionesPage() {
     anotar(c.observaciones);
     ver(undefined);
     avisar('');
-    window.scrollTo(0, 0);
+    abrirEditor(true);
   }
   const cambiar = (estado: string) => void enviar('/' + actual + '/estado', { estado });
   async function cobrar(d: Documento) {
@@ -234,31 +248,19 @@ export function CotizacionesPage() {
 
   return (
     <div className="cotiza">
-      <div className="row pantalla-venta cot-layout">
+      <Modal abierto={editor} titulo={edicion ? 'Editar borrador' : 'Nueva cotización'} icono="file-text-o" tamano="full" classNameDialogo="cot-drawer" ocupado={ocupado} onCerrar={async () => {
+        if ((lineas.length || nota || cliente.id !== PUBLICO.id || dias !== perfil.diasCotizacion) && !(await notificar.confirmar('¿Cerrar la cotización?', 'Se perderán los cambios sin guardar.', 'Descartar'))) return;
+        limpiar();
+        abrirEditor(false);
+      }}>
+      <div className="cotiza"><div className="row pantalla-venta sel-layout">
         <div className="col-xs-12 col-md-7">
           <Widget
             titulo={modo === 'catalogo' ? 'Catálogo de productos' : 'Buscar productos'}
             icono={modo === 'catalogo' ? 'th-large' : 'search'}
             sinRelleno
             acciones={
-              <div className="btn-group modo-cotizacion" role="group" aria-label="Cómo agregar productos">
-                {(
-                  [
-                    { id: 'buscador', texto: 'Buscador', icono: 'search' },
-                    { id: 'catalogo', texto: 'Catálogo', icono: 'th-large' },
-                  ] as const
-                ).map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`btn btn-xs ${modo === m.id ? 'btn-primary' : 'btn-white btn-default'}`}
-                    aria-pressed={modo === m.id}
-                    onClick={() => elegirModo(m.id)}
-                  >
-                    <i className={`ace-icon fa fa-${m.icono}`} aria-hidden="true" /> {m.texto}
-                  </button>
-                ))}
-              </div>
+              <BotonesModo modo={modo} onElegir={elegirModo} />
             }
           >
             <div className="padding-buscador">
@@ -267,7 +269,7 @@ export function CotizacionesPage() {
               ) : (
                 <>
                   <BuscadorProductos origen="cotizaciones" conEmpaques={false} enfocar={enfocar} onAgregar={agregarProducto} />
-                  <p className="cot-ayuda-buscador">
+                  <p className="sel-ayuda-buscador">
                     <i className="ace-icon fa fa-lightbulb-o" aria-hidden="true" /> Escribe el código, el nombre, el número de parte o el vehículo y presiona Enter. Para mirar las
                     piezas con foto, cambia a <strong>Catálogo</strong>.
                   </p>
@@ -291,145 +293,67 @@ export function CotizacionesPage() {
               )}
             </div>
           </Widget>
+          <BarraSeleccionMovil items={lineas.length} total={total} texto="Ver cotización" />
         </div>
 
         <div className="col-xs-12 col-md-5">
-          <div className="cot-panel">
+          <div className="sel-panel">
             <Widget
               titulo={edicion ? 'Editar ' + numero(edicion.id) : 'Nueva cotización'}
               icono="file-text"
-              className="widget-cobro widget-cotizacion"
+              className="widget-cobro widget-cotizacion sel-widget"
               sinRelleno
-              acciones={
-                <Tooltip texto={edicion ? 'Cancelar la edición' : 'Quitar todos los ítems'} posicion="left">
-                  <button type="button" className="btn btn-xs btn-white btn-danger btn-vaciar" disabled={!lineas.length && !edicion} onClick={limpiar}>
-                    <i className={`ace-icon fa fa-${edicion ? 'times' : 'trash-o'}`} aria-hidden="true" /> {edicion ? 'Cancelar' : 'Vaciar'}
-                  </button>
-                </Tooltip>
-              }
+
             >
-              <div className="cot-seccion cot-cliente">
+              <div className="sel-seccion sel-cliente">
                 <span className="cobro-etiqueta">
                   <i className="ace-icon fa fa-user" aria-hidden="true" /> Cliente
                 </span>
                 <SelectorCliente origen="cotizaciones" cliente={cliente} onCambiar={elegir} />
               </div>
 
-              <div className="cot-items-titulo">
-                <span>
-                  <i className="ace-icon fa fa-list-ul" aria-hidden="true" /> Ítems seleccionados
-                </span>
-                <span className="badge badge-info">{lineas.length}</span>
-              </div>
-              {lineas.length === 0 ? (
-                <div className="cot-items-vacio">
-                  <i className="ace-icon fa fa-shopping-basket" aria-hidden="true" />
-                  <p>Aún no agregaste productos.</p>
-                  <small>Elígelos del {modo === 'catalogo' ? 'catálogo' : 'buscador'} de la izquierda.</small>
-                </div>
-              ) : (
-                <div className="cot-items">
-                  <table className="table table-condensed tabla-cot-items">
-                    <thead>
-                      <tr>
-                        <th>Producto</th>
-                        <th className="text-center">Cant.</th>
-                        <th className="text-right">Desc.</th>
-                        <th className="text-right">Total</th>
-                        <th>
-                          <span className="sr-only">Quitar</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {lineas.map((l, i) => {
-                        const c = calculos[i];
-                        const errorPrecio = c.error === 'Ingresa el precio';
-                        return (
-                          <tr key={l.clave} className={c.error ? 'cot-item-error' : undefined}>
-                            <td className="cot-item-producto">
-                              <span className="cot-item-foto" aria-hidden="true">
-                                {l.imagen ? <img src={l.imagen} alt="" /> : <i className={`ace-icon fa fa-${l.servicioId ? 'wrench' : iconoProducto()}`} />}
-                              </span>
-                              <span className="cot-item-texto">
-                                <strong title={l.descripcion}>{l.descripcion}</strong>
-                                <small>
-                                  {l.detalle && <>{l.detalle} · </>}
-                                  {l.servicioId ? (
-                                    <InputMonto
-                                      className={`form-control input-sm text-right cot-item-precio${errorPrecio ? ' has-error' : ''}`}
-                                      placeholder="Precio"
-                                      aria-label={`Precio de ${l.descripcion}`}
-                                      value={l.precioTexto}
-                                      onChange={(e) => editar(l.clave, { precioTexto: e.target.value })}
-                                    />
-                                  ) : (
-                                    <>Bs {aMonto(l.precioCentavos)} c/u</>
-                                  )}
-                                </small>
-                                <AvisoStock l={l} />
-                                {c.error && <small className="text-danger">{c.error}</small>}
-                              </span>
-                            </td>
-                            <td className="text-center">
-                              <ControlCantidad
-                                valor={l.cantidad}
-                                etiqueta={`Cantidad de ${l.descripcion}`}
-                                onCambiar={(v) => v !== '' && editar(l.clave, { cantidad: v })}
-                              />
-                            </td>
-                            <td className="text-right">
-                              <InputMonto
-                                className="form-control input-sm text-right cot-item-descuento"
-                                placeholder="0.00"
-                                aria-label={`Descuento de ${l.descripcion}`}
-                                value={l.descuento}
-                                onChange={(e) => editar(l.clave, { descuento: e.target.value })}
-                              />
-                            </td>
-                            <td className="text-right cot-item-total">{aMonto(c.total)}</td>
-                            <td className="text-center">
-                              <Tooltip texto="Quitar" posicion="left" tono="error">
-                                <button
-                                  type="button"
-                                  className="btn-icono red"
-                                  aria-label={`Quitar ${l.descripcion}`}
-                                  onClick={() => poner((ls) => ls.filter((x) => x.clave !== l.clave))}
-                                >
-                                  <i className="ace-icon fa fa-trash-o" aria-hidden="true" />
-                                </button>
-                              </Tooltip>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <ItemsSeleccionados
+                filas={lineas.map((l, i) => ({
+                  clave: l.clave,
+                  nombre: l.descripcion,
+                  imagen: l.imagen,
+                  icono: l.servicioId ? 'wrench' : iconoProducto(),
+                  detalle: (
+                    <>
+                      {l.detalle && <>{l.detalle} · </>}
+                      {l.servicioId ? (
+                        <PrecioEnFila
+                          nombre={l.descripcion}
+                          valor={l.precioTexto}
+                          error={calculos[i].error === 'Ingresa el precio'}
+                          onCambiar={(v) => editar(l.clave, { precioTexto: v })}
+                        />
+                      ) : (
+                        <>Bs {aMonto(l.precioCentavos)} c/u</>
+                      )}
+                    </>
+                  ),
+                  extra: <AvisoStock l={l} />,
+                  cantidad: l.cantidad,
+                  descuento: l.descuento,
+                  total: calculos[i].total,
+                  error: calculos[i].error,
+                }))}
+                onCantidad={(clave, cantidad) => editar(clave, { cantidad })}
+                onDescuento={(clave, descuento) => editar(clave, { descuento })}
+                onQuitar={(clave) => poner((ls) => ls.filter((x) => x.clave !== clave))}
+                ayudaVacio={<>Elígelos del {modo === 'catalogo' ? 'catálogo' : 'buscador'} de la izquierda.</>}
+                acciones={
+                  <Tooltip texto={edicion ? 'Cancelar la edición' : 'Quitar todos los ítems'} posicion="left">
+                    <button type="button" className="btn btn-xs btn-white btn-danger btn-vaciar" disabled={!lineas.length && !edicion} onClick={limpiar}>
+                      <i className={`ace-icon fa fa-${edicion ? 'times' : 'trash-o'}`} aria-hidden="true" /> {edicion ? 'Cancelar' : 'Vaciar'}
+                    </button>
+                  </Tooltip>
+                }
+              />
+              <TotalesSeleccion unidades={unidades} subtotal={total + descuentos} descuentos={descuentos} total={total} etiquetaTotal="Total cotizado" />
 
-              <dl className="cot-totales">
-                <div>
-                  <dt>Total ítems</dt>
-                  <dd>
-                    {unidades} {unidades === 1 ? 'unidad' : 'unidades'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Subtotal</dt>
-                  <dd>Bs {aMonto(total + descuentos)}</dd>
-                </div>
-                <div className={descuentos > 0 ? 'cot-descuento' : undefined}>
-                  <dt>Descuentos</dt>
-                  <dd>{descuentos > 0 ? `− Bs ${aMonto(descuentos)}` : 'Bs 0.00'}</dd>
-                </div>
-                <div className="cot-total">
-                  <dt>Total cotizado</dt>
-                  <dd>Bs {aMonto(total)}</dd>
-                </div>
-              </dl>
-
-              <div className="cot-seccion cot-condiciones">
+              <div className="sel-seccion cot-condiciones">
                 <div className="cot-validez">
                   <label className="cobro-etiqueta" htmlFor="validez-cotizacion">
                     <i className="ace-icon fa fa-calendar" aria-hidden="true" /> Validez
@@ -463,7 +387,7 @@ export function CotizacionesPage() {
                 </div>
               </div>
 
-              <div className="cot-seccion cot-acciones-panel">
+              <div className="sel-seccion cot-acciones-panel">
                 <AlertaStock lineas={lineas} texto="No hay stock suficiente de:" />
                 {error && !doc && (
                   <div role="alert" className="alert alert-danger alerta-compacta">
@@ -502,100 +426,38 @@ export function CotizacionesPage() {
         </div>
       </div>
 
+      </div></Modal>
       <div className="row">
-        <div className={doc ? 'col-xs-12 col-lg-5 cot-historial' : 'col-xs-12 cot-historial'}>
-          <Widget titulo="Historial" icono="history" sinRelleno cargando={lista.isFetching && !lista.data}>
-            <div className="padding-buscador">
-              <span className="input-icon block">
-                <input
-                  className="form-control"
-                  value={filtro}
-                  aria-label="Buscar cotización"
-                  onChange={(e) => {
-                    filtrarHistorial(e.target.value);
-                    pagina(undefined);
-                  }}
-                  placeholder="Buscar número, cliente o producto"
-                />
-                <i className="ace-icon fa fa-search" aria-hidden="true" />
-              </span>
-            </div>
-            {lista.error && <div className="alert alert-danger alerta-compacta">No se pudo cargar el historial</div>}
-            {lista.data?.length === 0 ? (
-              <div className="carrito-vacio">
-                <i className="ace-icon fa fa-history" aria-hidden="true" />
-                <p>Sin cotizaciones</p>
-              </div>
-            ) : (
-              <div className="table-responsive">
-                <table className="table table-condensed table-hover tabla-historial-cot">
-                  <thead>
-                    <tr>
-                      <th>Número</th>
-                      <th>Cliente</th>
-                      <th className="hidden-xs">Fecha</th>
-                      <th className="text-center">Estado</th>
-                      <th className="text-right">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lista.data?.map((c) => (
-                      <tr
-                        key={c.id}
-                        className={actual === c.id ? 'active' : undefined}
-                        tabIndex={0}
-                        aria-selected={actual === c.id}
-                        onClick={() => {
-                          ver(c.id);
-                          avisar('');
-                        }}
-                        onKeyDown={(e) => e.key === 'Enter' && ver(c.id)}
-                      >
-                        <td className="nowrap">
-                          <strong>{numero(c.id)}</strong>
-                        </td>
-                        <td>{c.nombreCliente}</td>
-                        <td className="hidden-xs">{fecha(c.fecha)}</td>
-                        <td className="text-center">
-                          <span className={`label label-sm ${ESTADOS[c.estado] ?? 'label-default'}`}>{c.estado}</span>
-                        </td>
-                        <td className="text-right nowrap">Bs {aMonto(c.totalCentavos)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {(antes || lista.data?.length === 40) && (
-              <div className="padding-8 text-right">
-                {antes && (
-                  <button className="btn btn-xs btn-white btn-default" onClick={() => pagina(undefined)}>
-                    <i className="ace-icon fa fa-angle-double-left" aria-hidden="true" /> Volver al inicio
-                  </button>
-                )}{' '}
-                {lista.data?.length === 40 && (
-                  <button className="btn btn-xs btn-white btn-default" onClick={() => pagina(lista.data?.at(-1)?.id)}>
-                    Anteriores <i className="ace-icon fa fa-angle-right" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            )}
+        <div className="col-xs-12 cot-historial">
+          <Widget titulo="Historial" acciones={<button className="btn btn-xs btn-primary" onClick={() => { limpiar(); abrirEditor(true); }}><i className="ace-icon fa fa-plus" /> Nueva cotización</button>} icono="history" sinRelleno cargando={lista.isFetching && !lista.data}>
+            <BarraFiltros busqueda={listado.busqueda} onBuscar={listado.setBusqueda} onConsultar={() => { aplicarEstado(estado); listado.reiniciarPagina(); }}
+              hayCambios={estado !== estadoAplicado} archivo="cotizaciones" tituloExportacion="Historial de cotizaciones"
+              exportar={formato => exportar('/cotizaciones/exportar', formato, parametros)}>
+              <CampoFiltro etiqueta="Estado" id="cot-estado"><select id="cot-estado" className="form-control input-sm" value={estado} onChange={e=>setEstado(e.target.value)}>
+                <option value="">Todos</option>{Object.keys(ESTADOS).map(e=><option key={e}>{e}</option>)}
+              </select></CampoFiltro>
+            </BarraFiltros>
+            <TablaPaginada resultado={lista.data} error={lista.error} cargando={lista.isFetching} claveFila={c=>c.id}
+              busqueda={listado.busqueda} onBuscar={listado.setBusqueda} ocultarBuscador porPagina={parametros.porPagina}
+              onCambiarPorPagina={listado.setPorPagina} onCambiarPagina={listado.setPagina} orden={listado.orden} onOrdenar={listado.ordenar}
+              columnas={[
+                {titulo:'Número',orden:'id',celda:c=><button className="btn-enlace" onClick={()=>{avisar('');ver(c.id);}}>{numero(c.id)}</button>},
+                {titulo:'Cliente',orden:'cliente',celda:c=>c.nombreCliente},
+                {titulo:'Fecha',orden:'fecha',celda:c=>fecha(c.fecha)},
+                {titulo:'Estado',celda:c=><span className={`label label-sm ${ESTADOS[c.estado] ?? 'label-default'}`}>{c.estado}</span>},
+                {titulo:'Total Bs',orden:'total',className:'text-right',celda:c=>aMonto(c.totalCentavos)},
+                {titulo:'Acciones',className:'col-acciones',celda:c=><BotonesFila nombre={numero(c.id)} onVer={()=>{avisar('');ver(c.id);}} onEditar={c.estado==='BORRADOR'?()=>duplicar(c,true):undefined}>
+                  <BotonIcono icono="copy" titulo="Duplicar" etiqueta={'Duplicar '+numero(c.id)} onClick={()=>duplicar(c)} />
+                </BotonesFila>}
+              ]} />
+            {actual && detalle.isError && <div role="alert" className="alert alert-danger">No se pudo cargar la cotización. <button onClick={()=>void detalle.refetch()}>Reintentar</button></div>}
           </Widget>
         </div>
 
         {doc && (
-          <div className="col-xs-12 col-lg-7">
-            <Widget
-              className="detalle-cot"
-              titulo={'Cotización ' + numero(doc.id)}
-              icono="file-text"
-              acciones={
-                <button type="button" className="btn btn-xs btn-white btn-default" aria-label="Cerrar detalle" onClick={() => ver(undefined)}>
-                  <i className="ace-icon fa fa-times" aria-hidden="true" />
-                </button>
-              }
-            >
-              <article>
+          <Modal abierto titulo={'Cotización ' + numero(doc.id)} icono="file-text" tamano="lg" ocupado={ocupado} onCerrar={() => ver(undefined)}>
+            <div className="cotiza detalle-cot"><div className="widget-main">
+              <article className="cot-papel">
                 <header className="cot-encabezado">
                   {tienda?.logo && <img src={tienda.logo} alt="" height={48} />}
                   <div className="cot-tienda">
@@ -605,13 +467,15 @@ export function CotizacionesPage() {
                     </small>
                   </div>
                   <div className="text-right">
-                    <h4>{numero(doc.id)}</h4>
+                    <strong>COTIZACIÓN</strong><h4>{numero(doc.id)}</h4>
                     <span className={`label ${ESTADOS[doc.estado] ?? 'label-default'}`}>{doc.estado}</span>
                   </div>
                 </header>
                 <dl className="dl-horizontal cot-datos">
                   <dt>Cliente</dt>
                   <dd>{doc.nombreCliente}</dd>
+                  <dt>Atendido por</dt><dd>{doc.usuario?.nombre ?? "—"}</dd>
+                  <dt>Moneda</dt><dd>Bolivianos (Bs)</dd>
                   <dt>Emisión</dt>
                   <dd>{fecha(doc.fecha)}</dd>
                   <dt>Válida hasta</dt>
@@ -620,7 +484,7 @@ export function CotizacionesPage() {
                 <table className="table table-condensed table-striped table-bordered">
                   <thead>
                     <tr>
-                      <th>Descripción</th>
+                      <th>Código</th><th>Descripción</th>
                       <th className="text-center">Cant.</th>
                       <th className="text-right">Precio</th>
                       <th className="text-right">Desc.</th>
@@ -630,7 +494,7 @@ export function CotizacionesPage() {
                   <tbody>
                     {doc.detalles.map((l, i) => (
                       <tr key={i}>
-                        <td>
+                        <td>{l.codigo ?? "—"}</td><td>
                           {l.descripcion}{' '}
                           {ABIERTAS.includes(doc.estado) && (
                             <span className="hidden-print">
@@ -642,20 +506,20 @@ export function CotizacionesPage() {
                         <td className="text-right">{aMonto(l.precioCentavos)}</td>
                         <td className="text-right">{aMonto(l.descuentoCentavos)}</td>
                         <td className="text-right">{aMonto(netoGuardado(l))}</td>
+                        
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot>
-                    <tr>
-                      <th colSpan={4} className="text-right">
-                        Total
-                      </th>
-                      <th className="text-right">Bs {aMonto(doc.totalCentavos)}</th>
-                    </tr>
-                  </tfoot>
                 </table>
-                {doc.observaciones && <p>{doc.observaciones}</p>}
-                <p className="text-muted small">Precios sujetos a disponibilidad. Este documento no reserva stock.</p>
+                <div className="cot-resumen-papel">
+                  <div><strong>Observaciones</strong><p>{doc.observaciones || '—'}</p></div>
+                  <table><tbody>
+                    <tr><th>Subtotal</th><td>{aMonto(doc.detalles.reduce((s, l) => s + l.precioCentavos * l.cantidad, 0))}</td></tr>
+                    <tr><th>Descuento</th><td>{aMonto(doc.detalles.reduce((s, l) => s + l.descuentoCentavos, 0))}</td></tr>
+                    <tr><th>Total Bs</th><td><strong>{aMonto(doc.totalCentavos)}</strong></td></tr>
+                  </tbody></table>
+                </div>
+                <p>Esta cotización tiene una validez de {Math.round((Date.parse(doc.vence) - Date.parse(doc.fecha)) / 86400000)} {Math.round((Date.parse(doc.vence) - Date.parse(doc.fecha)) / 86400000) === 1 ? 'día' : 'días'}.</p>
               </article>
               <p className="small text-muted">
                 <i className="ace-icon fa fa-clock-o" aria-hidden="true" /> {doc.historial.map((h) => fecha(h.fecha) + ' ' + h.estado).join(' · ')}
@@ -739,8 +603,8 @@ export function CotizacionesPage() {
                   </button>
                 </div>
               )}
-            </Widget>
-          </div>
+            </div></div>
+          </Modal>
         )}
       </div>
     </div>

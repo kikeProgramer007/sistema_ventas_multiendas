@@ -17,7 +17,7 @@ const montoValido = (t: string) => aCentavos(t) !== null;
 // ---------------------------------------------------------------------------
 // Apertura: se pide el fondo de cambio con el que empieza la caja.
 // En "Nueva venta" no se puede cerrar (hace falta la caja para vender); desde el arqueo sí.
-export function AbrirCajaModal({ onCerrar }: { onCerrar?: () => void } = {}) {
+export function AbrirCajaModal({ onCerrar }: { onCerrar: () => void }) {
   const [monto, setMonto] = useState('');
   const [montoQr, setMontoQr] = useState('');
   const abrir = useAbrirCaja();
@@ -29,23 +29,23 @@ export function AbrirCajaModal({ onCerrar }: { onCerrar?: () => void } = {}) {
     try {
       await abrir.mutateAsync({ montoInicial: aMonto(aCentavos(monto) ?? 0), montoInicialQr: aMonto(aCentavos(montoQr) ?? 0) });
       notificar.exito('Caja abierta');
-      onCerrar?.();
+      onCerrar();
     } catch (e) {
       notificar.error(e);
     }
   };
   return (
-    <Modal abierto tamano="sm" icono="unlock" titulo="Abrir caja" onCerrar={onCerrar ?? (() => undefined)} ocupado={!onCerrar || abrir.isPending}
+    <Modal abierto tamano="sm" icono="unlock" titulo="Abrir caja" onCerrar={onCerrar} ocupado={abrir.isPending}
       pie={
         <>
-        {onCerrar && <button type="button" className="btn btn-sm btn-default" onClick={onCerrar}>Cancelar</button>}
+        <button type="button" className="btn btn-sm btn-default" disabled={abrir.isPending} onClick={onCerrar}>Cancelar</button>
         <button type="button" className="btn btn-sm btn-primary" disabled={!valido || !validoQr || abrir.isPending} onClick={() => void enviar()}>
           <i className={`ace-icon fa ${abrir.isPending ? 'fa-spinner fa-spin' : 'fa-unlock'}`} aria-hidden="true" /> Abrir caja
         </button>
         </>
       }>
       <form onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
-        <p className="text-muted">{onCerrar ? 'Abre tu caja con el dinero de cambio que tienes en el cajón.' : 'Para vender, primero abre tu caja con el dinero de cambio que tienes en el cajón.'}</p>
+        <p className="text-muted">Abre tu caja con el dinero de cambio que tienes en el cajón.</p>
         <div className={`form-group form-group-sm${valido ? '' : ' has-error'}`}>
           <label htmlFor="fondoCaja">Fondo inicial (efectivo en el cajón)</label>
           <div className="input-group">

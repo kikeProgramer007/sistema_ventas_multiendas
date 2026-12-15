@@ -6,12 +6,13 @@ import { Paginacion } from '@/shared/components/Paginacion';
 import { ControlCantidad } from '@/shared/components/ControlCantidad';
 import { Tooltip } from '@/shared/components/Tooltip';
 import { FichaCatalogoModal } from './FichaCatalogoModal';
+import './cotizaciones.css';
 import { ChipsCodigos, type CodigoTarjeta } from './ChipsCodigos';
 import { Interruptor } from '@/shared/components/Interruptor';
 import { iconoProducto } from '@/features/tienda/perfil';
 import { aMonto } from '../ventas/dinero';
 
-/** Producto tal como lo devuelve /cotizaciones/catalogo. */
+/** Producto tal como lo devuelve /cotizaciones/catalogo (o /ventas/catalogo). */
 export interface ProductoCatalogo {
   id: number;
   codigo: string;
@@ -83,15 +84,21 @@ function leerVista(): Vista {
   }
 }
 
+/** Pantalla que usa el catálogo: decide la API (y su permiso) y los textos de "Agregar a…". */
+export type OrigenCatalogo = 'cotizaciones' | 'ventas';
+export const DESTINO: Record<OrigenCatalogo, string> = { cotizaciones: 'la cotización', ventas: 'la venta' };
+
 interface Props {
   onAgregar: (p: ProductoCatalogo) => void;
-  /** Cantidad de cada producto que ya está en la cotización (por id). */
+  /** Cantidad de cada producto que ya está en la cotización o en la venta (por id). */
   enCotizacion: Map<number, number>;
+  origen?: OrigenCatalogo;
 }
 
 // Catálogo con imágenes para cotizar mirando las piezas: búsqueda, categorías, filtros del rubro
 // (marca, vehículo, motor, ubicación en Repuestos), solo con stock, orden y paginación.
-export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
+export function CatalogoProductos({ onAgregar, enCotizacion, origen = 'cotizaciones' }: Props) {
+  const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const [vista, cambiarVista] = useState(leerVista);
   const [texto, escribir] = useState('');
   const [categoria, elegirCategoria] = useState<number>();
@@ -124,8 +131,8 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
     });
 
   const filtros = useQuery({
-    queryKey: ['cotizaciones', 'catalogo', 'filtros'],
-    queryFn: () => http<FiltrosCatalogo>('/cotizaciones/catalogo/filtros'),
+    queryKey: [origen, 'catalogo', 'filtros'],
+    queryFn: () => http<FiltrosCatalogo>(`/${origen}/catalogo/filtros`),
     staleTime: 60_000,
   });
   const parametros = new URLSearchParams({
@@ -138,8 +145,8 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
     ...Object.fromEntries(Object.entries(elegidos).filter(([, v]) => v)),
   });
   const lista = useQuery({
-    queryKey: ['cotizaciones', 'catalogo', parametros.toString()],
-    queryFn: ({ signal }) => http<PaginaCatalogo>('/cotizaciones/catalogo?' + parametros.toString(), { signal }),
+    queryKey: [origen, 'catalogo', parametros.toString()],
+    queryFn: ({ signal }) => http<PaginaCatalogo>(`/${origen}/catalogo?` + parametros.toString(), { signal }),
     placeholderData: keepPreviousData,
   });
 
@@ -199,7 +206,9 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
             </option>
           ))}
         </select>
-        <Interruptor id="catalogo-con-stock" etiqueta="Solo con stock" checked={conStock} onChange={(e) => filtrar(soloConStock)(e.target.checked)} />
+        <button type="button" className="btn btn-xs btn-white btn-default" aria-expanded={mostrarFiltros} aria-controls="catalogo-filtros" onClick={() => setMostrarFiltros((visible) => !visible)}>
+          {mostrarFiltros ? 'Ocultar filtros' : 'Más filtros'} <i className={`ace-icon fa fa-chevron-${mostrarFiltros ? 'up' : 'down'}`} aria-hidden="true" />
+        </button>
         {hayFiltros && (
           <button type="button" className="btn btn-xs btn-white btn-warning catalogo-limpiar" onClick={limpiarFiltros}>
             <i className="ace-icon fa fa-eraser" aria-hidden="true" /> Quitar filtros
@@ -223,7 +232,7 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
         </div>
       )}
 
-      <div className="catalogo-filtros">
+      <div id="catalogo-filtros" className="catalogo-filtros" style={mostrarFiltros ? undefined : { display: 'none' }}>
           {filtros.data?.filtros.map((f) => {
             const padre = f.depende ? elegidos[f.depende] : '';
             const opciones = f.depende && padre ? f.opciones.filter((o) => o.padre === padre) : f.opciones;
@@ -249,6 +258,7 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
               </label>
             );
           })}
+        <Interruptor id="catalogo-con-stock" etiqueta="Solo con stock" checked={conStock} onChange={(e) => filtrar(soloConStock)(e.target.checked)} />
           <div className="catalogo-filtro catalogo-columnas">
             <label htmlFor="catalogo-columnas">
               <i className="ace-icon fa fa-th" aria-hidden="true" /> Columnas
@@ -323,7 +333,7 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                             onAgregar(p);
                           }}
                         >
-                          <i className="ace-icon fa fa-plus green" aria-hidden="true" /> Agregar a la cotización
+                          <i className="ace-icon fa fa-plus green" aria-hidden="true" /> Agregar a {DESTINO[origen]}
                         </a>
                       </li>
                     </ul>
@@ -360,9 +370,10 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                   )}
                 </div>
                 <div className="tarjeta-cuerpo">
-                  <h5 className="tarjeta-nombre" title={p.descripcion}>
-                    {p.descripcion}
-                  </h5>
+                  <div className="tarjeta-titulo-precio">
+                    <h5 className="tarjeta-nombre" title={p.descripcion}>{p.descripcion}</h5>
+                    <strong className="tarjeta-precio">Bs {aMonto(p.precioCentavos)}</strong>
+                  </div>
                   {p.codigos?.length ? (
                     <ChipsCodigos codigo={p.codigo} codigos={p.codigos} fabricante={p.fabricante} maxReferencias={1} />
                   ) : (
@@ -378,13 +389,12 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                       )}
                     </>
                   )}
-                  <strong className="tarjeta-precio">Bs {aMonto(p.precioCentavos)}</strong>
                 </div>
                 <button
                   type="button"
                   disabled={estado === 'agotado'}
                   className={`btn btn-sm btn-block tarjeta-agregar ${estado === 'agotado' ? 'btn-grey' : 'btn-success'}`}
-                  title={agregados ? `Ya hay ${agregados} en la cotización` : undefined}
+                  title={agregados ? `Ya hay ${agregados} en ${DESTINO[origen]}` : undefined}
                   aria-label={`Agregar ${p.descripcion}${agregados ? ` (ya hay ${agregados})` : ''}`}
                   onClick={() => onAgregar(p)}
                 >
@@ -398,7 +408,7 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
         </div>
       )}
 
-      {ficha && <FichaCatalogoModal producto={ficha} agregados={enCotizacion.get(ficha.id) ?? 0} onAgregar={onAgregar} onCerrar={() => verFicha(undefined)} />}
+      {ficha && <FichaCatalogoModal origen={origen} producto={ficha} agregados={enCotizacion.get(ficha.id) ?? 0} onAgregar={onAgregar} onCerrar={() => verFicha(undefined)} />}
 
       {!!datos?.total && (
         <div className="catalogo-pie">

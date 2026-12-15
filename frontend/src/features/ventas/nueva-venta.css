@@ -1,0 +1,15 @@
+/* Nueva venta: el panel derecho lleva además el cobro. La lista de ítems es más baja y el cobro más
+   compacto para que "Cobrar" se vea sin bajar; si la pantalla es baja, el panel baja por dentro. */
+.nueva-venta { --sel-items-alto: clamp(130px, calc(100dvh - 660px), 560px); --sel-panel-top: 8px; }
+@media (min-width: 992px) {
+  .nueva-venta .sel-panel { max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+}
+.nueva-venta .sel-totales { padding: 6px 12px 8px; }
+.nueva-venta .sel-totales > div { padding: 1px 0; }
+.nueva-venta .sel-totales .sel-total { margin-top: 4px; padding: 7px 12px; }
+.nueva-venta .sel-totales .sel-total dd { font-size: 20px; }
+.nueva-venta .panel-cobro-compacto > .cobro-seccion { margin-bottom: 8px; }
+.nueva-venta .panel-cobro-compacto .cobro-montos { margin-bottom: 8px; }
+.nueva-venta .panel-cobro-compacto .billetes { margin-top: 4px; }
+.nueva-venta .panel-cobro-compacto .cobro-cambio { padding-top: 6px; padding-bottom: 6px; }
+.nueva-venta .panel-cobro-compacto .btn-cobrar { margin-bottom: 0; }

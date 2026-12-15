@@ -4,7 +4,7 @@ import { Modal } from '@/shared/components/Modal';
 import { iconoProducto } from '@/features/tienda/perfil';
 import { aMonto } from '../ventas/dinero';
 import type { ResumenRepuesto } from '../ventas/types';
-import { ESTADO_STOCK, estadoStock, type ProductoCatalogo } from './CatalogoProductos';
+import { DESTINO, ESTADO_STOCK, estadoStock, type OrigenCatalogo, type ProductoCatalogo } from './CatalogoProductos';
 import { ChipsCodigos } from './ChipsCodigos';
 
 interface Ficha extends ProductoCatalogo {
@@ -14,7 +14,8 @@ interface Ficha extends ProductoCatalogo {
 
 interface Props {
   producto: ProductoCatalogo;
-  /** Cantidad que ya está en la cotización. */
+  origen: OrigenCatalogo;
+  /** Cantidad que ya está en la cotización o en la venta. */
   agregados: number;
   onAgregar: (p: ProductoCatalogo) => void;
   onCerrar: () => void;
@@ -22,10 +23,10 @@ interface Props {
 
 // "Ver información" del catálogo: imagen grande y los datos que pregunta el cliente
 // (códigos de tienda, producto, OEM y referencia, marca, medidas, estante, vehículos compatibles, stock y precio).
-export function FichaCatalogoModal({ producto, agregados, onAgregar, onCerrar }: Props) {
+export function FichaCatalogoModal({ origen, producto, agregados, onAgregar, onCerrar }: Props) {
   const ficha = useQuery({
-    queryKey: ['cotizaciones', 'catalogo', 'ficha', producto.id],
-    queryFn: () => http<Ficha>('/cotizaciones/catalogo/' + producto.id),
+    queryKey: [origen, 'catalogo', 'ficha', producto.id],
+    queryFn: () => http<Ficha>(`/${origen}/catalogo/` + producto.id),
   });
   const p: Ficha | ProductoCatalogo = ficha.data ?? producto;
   const r = ficha.data?.repuesto;
@@ -70,7 +71,7 @@ export function FichaCatalogoModal({ producto, agregados, onAgregar, onCerrar }:
               onCerrar();
             }}
           >
-            <i className="ace-icon fa fa-plus" aria-hidden="true" /> {agregados ? `Agregar otro (ya hay ${agregados})` : 'Agregar a la cotización'}
+            <i className="ace-icon fa fa-plus" aria-hidden="true" /> {agregados ? `Agregar otro (ya hay ${agregados})` : `Agregar a ${DESTINO[origen]}`}
           </button>
         </>
       }
