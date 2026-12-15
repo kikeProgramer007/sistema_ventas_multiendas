@@ -310,3 +310,18 @@ html.modo-oscuro .cot-totales .cot-descuento dd { color: #f08a78; }
 .tarjeta-catalogo .tarjeta-imagen:hover .tarjeta-sin-imagen { color: var(--c-primario, #2679b5); }
 .tarjeta-catalogo .tarjeta-imagen:focus-visible { outline: 2px solid var(--c-primario, #2679b5); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .tarjeta-catalogo .tarjeta-imagen img { transition: none; } }
+
+/* Nueva cotización en pantalla ancha: la × va dentro de la cabecera del panel de la derecha
+   (a la altura del título) y el panel ocupa la franja que antes quedaba libre para ella. */
+@media (min-width: 992px) {
+  .modal-raiz .cot-drawer .modal-body { padding-right: 12px; }
+  .modal-raiz .cot-drawer .modal-header { top: 8px; right: 31px; }
+  .modal-raiz .cot-drawer .modal-header .close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 3px;
+    background: transparent; color: #fff; text-shadow: none; opacity: 0.85;
+  }
+  .modal-raiz .cot-drawer .modal-header .close:hover,
+  .modal-raiz .cot-drawer .modal-header .close:focus-visible { background: rgba(255, 255, 255, 0.18); opacity: 1; outline: 0; }
+  .cot-drawer .widget-cotizacion > .widget-header { padding-right: 34px; }
+}
