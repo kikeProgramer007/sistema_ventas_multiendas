@@ -65,13 +65,7 @@
 .catalogo-filtro { display: flex; flex-direction: column; gap: 2px; margin: 0; font-weight: normal; }
 .catalogo-filtro > span { font-size: 11px; text-transform: uppercase; color: var(--c-texto-3, #8a8a8a); font-weight: 600; }
 .catalogo-filtro .catalogo-filtro-activo { border-color: var(--c-primario); box-shadow: inset 0 0 0 1px var(--c-primario); }
-.catalogo-ajustes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 8px 10px; border: 1px dashed var(--c-borde); border-radius: 4px; }
-.catalogo-ajuste { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: normal; }
-.catalogo-ajuste > span { font-size: 12px; font-weight: 600; white-space: nowrap; }
-.catalogo-ajuste-columnas { flex: 0 1 340px; }
-.catalogo-ajuste-columnas .slider-ace { flex: 1; min-width: 140px; margin: 0 10px; }
-.catalogo-ajuste-valor { min-width: 16px; text-align: center; }
-.catalogo-limpiar { margin-left: auto; }
+.catalogo-limpiar { margin: 0; }
 
 .catalogo-grilla {
   display: grid;
@@ -112,7 +106,7 @@
 .tarjeta-sin-imagen .fa { font-size: 35cqi; opacity: 0.5; }
 .tarjeta-sin-imagen small { font-size: max(9px, 7cqi); }
 .tarjeta-cuerpo { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tarjeta-nombre { margin: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; hyphens: auto; text-transform: uppercase; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tarjeta-nombre { margin: 0; font-size: 13px; font-weight: 700; overflow-wrap: break-word; word-break: break-word; text-transform: uppercase; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tarjeta-codigo, .tarjeta-detalle { color: var(--c-texto-3, #8a8a8a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tarjeta-precio { margin: 4px 0 6px; color: #d15b47; font-size: 15px; }
 .tarjeta-agregar { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: hidden; }
@@ -133,28 +127,36 @@
 .catalogo-por-pagina { margin: 0; font-weight: normal; display: flex; align-items: center; gap: 4px; }
 .catalogo-por-pagina select { width: auto; display: inline-block; }
 
-/* ---- Slider de jQuery UI (base que Ace da por supuesta) con el color del tema ---- */
-.slider-ace.ui-slider { position: relative; height: 7px; border: 0; border-radius: 4px; cursor: pointer; touch-action: none; }
-.slider-ace .ui-slider-range { position: absolute; top: 0; left: 0; height: 100%; border-radius: 4px; background-color: var(--c-primario); }
-.slider-ace .ui-slider-handle {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 17px;
-  height: 17px;
-  margin: -8.5px 0 0 -8.5px;
-  border-radius: 100%;
-  border: 2px solid var(--c-primario) !important;
-  background: #fff;
-  cursor: grab;
-}
-.slider-ace .ui-slider-handle::before, .slider-ace .ui-slider-handle::after { display: none; }
-.slider-ace .ui-slider-handle:focus-visible { box-shadow: 0 0 0 3px rgba(74, 158, 224, 0.35) !important; }
-.slider-ace-globo { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; display: block; white-space: nowrap; pointer-events: none; }
 
 
 html.modo-oscuro .tarjeta-catalogo { background: var(--o-superficie-2); border-color: var(--o-borde); }
 html.modo-oscuro .tarjeta-precio { color: #f08a78; }
-html.modo-oscuro .slider-ace.ui-slider { background: var(--o-borde); }
-html.modo-oscuro .slider-ace .ui-slider-handle { background: var(--o-superficie); }
 html.modo-oscuro .catalogo-busqueda .input-group-addon.catalogo-lupa { background: var(--o-primario); border-color: var(--o-primario); color: #fff; }
+
+/* Columnas: spinner − / + de Ace al final de la fila de filtros */
+.catalogo-columnas > label { font-size: 11px; text-transform: uppercase; color: var(--c-texto-3, #8a8a8a); font-weight: 600; margin: 0; }
+.catalogo-columnas .control-cantidad { max-width: 150px; }
+
+/* Menú de opciones de la tarjeta (arriba a la derecha) */
+.tarjeta-opciones { position: absolute; top: 4px; right: 4px; z-index: 3; }
+.tarjeta-opciones-boton { padding: 0 6px; line-height: 18px; border-radius: 3px !important; }
+.tarjeta-opciones .dropdown-menu { min-width: 190px; font-size: 13px; }
+.tarjeta-stock { max-width: calc(100% - 40px); }
+
+/* Ver información */
+.ficha-catalogo-imagen { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-borde); border-radius: 4px; padding: 8px; container-type: inline-size; background: var(--c-superficie, #fff); }
+.ficha-catalogo-imagen img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ficha-catalogo-precio { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 10px; }
+.ficha-catalogo-precio strong { font-size: 24px; color: #d15b47; }
+.ficha-catalogo-vehiculos { margin-top: 12px; }
+.ficha-catalogo-vehiculos h5 { font-weight: 600; margin: 0 0 6px; }
+.ficha-catalogo-vehiculos li { padding: 2px 0; }
+@media (max-width: 767px) { .ficha-catalogo-imagen { margin-bottom: 12px; } }
+html.modo-oscuro .ficha-catalogo-imagen { background: var(--o-superficie-2); border-color: var(--o-borde); }
+html.modo-oscuro .ficha-catalogo-precio strong { color: #f08a78; }
+.catalogo-columnas .control-cantidad .form-control, .catalogo-columnas .control-cantidad .btn { height: 30px; padding-top: 2px; padding-bottom: 2px; font-size: 14px; line-height: 1; }
+.cotiza .tarjeta-catalogo { overflow: visible; }
+.tarjeta-catalogo:has(.tarjeta-opciones.open) { z-index: 5; }
+html.modo-oscuro .ficha-catalogo .profile-user-info-striped { border-color: var(--o-borde); }
+html.modo-oscuro .ficha-catalogo .profile-info-name { background: var(--o-superficie-2); color: var(--o-texto-2); border-color: var(--o-borde); }
+html.modo-oscuro .ficha-catalogo .profile-info-value { background: var(--o-superficie); color: var(--o-texto); border-color: var(--o-borde); }

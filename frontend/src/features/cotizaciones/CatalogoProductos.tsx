@@ -1,9 +1,10 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { http } from '@/shared/api/http';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { Paginacion } from '@/shared/components/Paginacion';
-import { SliderAce } from '@/shared/components/SliderAce';
+import { ControlCantidad } from '@/shared/components/ControlCantidad';
+import { FichaCatalogoModal } from './FichaCatalogoModal';
 import { Interruptor } from '@/shared/components/Interruptor';
 import { iconoProducto } from '@/features/tienda/perfil';
 import { aMonto } from '../ventas/dinero';
@@ -81,6 +82,21 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
   const [orden, ordenar] = useState('nombre');
   const [elegidos, elegir] = useState<Record<string, string>>({});
   const [pagina, irA] = useState(1);
+  const [menu, abrirMenu] = useState<number>();
+  const [ficha, verFicha] = useState<ProductoCatalogo>();
+  // El menú de opciones de la tarjeta se cierra al hacer clic fuera o con Escape.
+  useEffect(() => {
+    if (menu === undefined) return;
+    const cerrar = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest('.tarjeta-opciones')) abrirMenu(undefined);
+    };
+    document.addEventListener('mousedown', cerrar);
+    document.addEventListener('keydown', cerrar);
+    return () => {
+      document.removeEventListener('mousedown', cerrar);
+      document.removeEventListener('keydown', cerrar);
+    };
+  }, [menu]);
   const q = useDebounce(texto.trim(), 300);
 
   const ajustarVista = (cambio: Partial<Vista>) =>
@@ -167,6 +183,11 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
           ))}
         </select>
         <Interruptor id="catalogo-con-stock" etiqueta="Solo con stock" checked={conStock} onChange={(e) => filtrar(soloConStock)(e.target.checked)} />
+        {hayFiltros && (
+          <button type="button" className="btn btn-xs btn-white btn-warning catalogo-limpiar" onClick={limpiarFiltros}>
+            <i className="ace-icon fa fa-eraser" aria-hidden="true" /> Quitar filtros
+          </button>
+        )}
       </div>
 
       {!!filtros.data?.categorias.length && (
@@ -185,9 +206,8 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
         </div>
       )}
 
-      {!!filtros.data?.filtros.length && (
-        <div className="catalogo-filtros">
-          {filtros.data.filtros.map((f) => {
+      <div className="catalogo-filtros">
+          {filtros.data?.filtros.map((f) => {
             const padre = f.depende ? elegidos[f.depende] : '';
             const opciones = f.depende && padre ? f.opciones.filter((o) => o.padre === padre) : f.opciones;
             return (
@@ -212,29 +232,21 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
               </label>
             );
           })}
-        </div>
-      )}
-
-      <div className="catalogo-ajustes">
-        <div className="catalogo-ajuste catalogo-ajuste-columnas">
-          <span>
-            <i className="ace-icon fa fa-th" aria-hidden="true" /> Columnas
-          </span>
-          <SliderAce
-            valor={vista.columnas}
-            min={MIN_COLUMNAS}
-            max={MAX_COLUMNAS}
-            unidad=" columnas"
-            etiqueta="Columnas del catálogo"
-            onCambiar={(columnas) => ajustarVista({ columnas })}
-          />
-          <strong className="catalogo-ajuste-valor">{vista.columnas}</strong>
-        </div>
-        {hayFiltros && (
-          <button type="button" className="btn btn-xs btn-white btn-warning catalogo-limpiar" onClick={limpiarFiltros}>
-            <i className="ace-icon fa fa-eraser" aria-hidden="true" /> Quitar filtros
-          </button>
-        )}
+          <div className="catalogo-filtro catalogo-columnas">
+            <label htmlFor="catalogo-columnas">
+              <i className="ace-icon fa fa-th" aria-hidden="true" /> Columnas
+            </label>
+            <ControlCantidad
+              id="catalogo-columnas"
+              variante="spinner"
+              ancho="bloque"
+              valor={vista.columnas}
+              min={MIN_COLUMNAS}
+              max={MAX_COLUMNAS}
+              etiqueta="Columnas del catálogo"
+              onCambiar={(columnas) => columnas !== '' && ajustarVista({ columnas })}
+            />
+          </div>
       </div>
 
       {lista.error && <div className="alert alert-danger alerta-compacta">No se pudo cargar el catálogo</div>}
@@ -254,6 +266,48 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
             const agregados = enCotizacion.get(p.id) ?? 0;
             return (
               <article key={p.id} className={`tarjeta-catalogo${p.existencia > 0 ? '' : ' sin-stock'}`}>
+                <div className={`dropdown tarjeta-opciones${menu === p.id ? ' open' : ''}`}>
+                  <button
+                    type="button"
+                    className="btn btn-minier btn-white btn-default tarjeta-opciones-boton"
+                    aria-label={`Opciones de ${p.descripcion}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menu === p.id}
+                    onClick={() => abrirMenu(menu === p.id ? undefined : p.id)}
+                  >
+                    <i className="ace-icon fa fa-ellipsis-v" aria-hidden="true" />
+                  </button>
+                  {menu === p.id && (
+                    <ul className="dropdown-menu dropdown-menu-right dropdown-light dropdown-caret" role="menu">
+                      <li role="none">
+                        <a
+                          href="#"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            abrirMenu(undefined);
+                            verFicha(p);
+                          }}
+                        >
+                          <i className="ace-icon fa fa-info-circle blue" aria-hidden="true" /> Ver información
+                        </a>
+                      </li>
+                      <li role="none">
+                        <a
+                          href="#"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            abrirMenu(undefined);
+                            onAgregar(p);
+                          }}
+                        >
+                          <i className="ace-icon fa fa-plus green" aria-hidden="true" /> Agregar a la cotización
+                        </a>
+                      </li>
+                    </ul>
+                  )}
+                </div>
                 <span className={`label label-sm tarjeta-stock ${p.existencia > 0 ? 'label-success' : 'label-danger'}`}>
                   {p.existencia > 0 ? `DISPONIBLE ${p.existencia}` : 'AGOTADO'}
                 </span>
@@ -297,6 +351,8 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
           })}
         </div>
       )}
+
+      {ficha && <FichaCatalogoModal producto={ficha} agregados={enCotizacion.get(ficha.id) ?? 0} onAgregar={onAgregar} onCerrar={() => verFicha(undefined)} />}
 
       {!!datos?.total && (
         <div className="catalogo-pie">

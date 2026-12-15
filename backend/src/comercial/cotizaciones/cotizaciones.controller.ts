@@ -18,6 +18,9 @@ export class CotizacionesController {
   @Get('catalogo/filtros') filtrosCatalogo() {
     return this.servicio.filtrosCatalogo();
   }
+  @Get('catalogo/:id') fichaCatalogo(@Param('id', ParseIntPipe) id: number) {
+    return this.servicio.fichaCatalogo(id);
+  }
   @Get('catalogo') catalogo(@Query({ schema: catalogo }) q: CatalogoQuery) {
     return this.servicio.catalogo(q);
   }

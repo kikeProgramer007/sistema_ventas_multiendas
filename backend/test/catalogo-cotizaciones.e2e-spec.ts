@@ -73,6 +73,13 @@ describe('Catálogo de Cotizaciones con filtros de repuestos', () => {
     expect((await pagina('porPagina=4&pagina=2')).datos).toEqual([]);
   });
 
+  it('Ver información trae la ficha del repuesto con sus vehículos', async () => {
+    const f = (await t.http().get('/api/cotizaciones/catalogo/' + ids['C-1']).set(auth()).expect(200)).body;
+    expect(f).toMatchObject({ codigo: 'C-1', fabricante: 'Fleetguard', existencia: 4, repuesto: { marca: 'Fleetguard', ubicacion: 'Estante A1' } });
+    expect(f.repuesto.compatibles.map((c: { vehiculo: string }) => c.vehiculo)).toEqual(['Volvo FH D13A']);
+    await t.http().get('/api/cotizaciones/catalogo/999999').set(auth()).expect(404);
+  });
+
   it('rechaza parámetros fuera de rango', async () => {
     await t.http().get('/api/cotizaciones/catalogo?porPagina=500').set(auth()).expect(400);
   });

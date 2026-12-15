@@ -6,7 +6,7 @@ import { perfil, exigirModulo } from '../../sistema/rubros/perfil.js';
 import { VentasService } from '../ventas/ventas.service.js';
 import type { BuscarQuery } from '../ventas/ventas.schemas.js';
 import type { NuevaCotizacion, CambioEstado, CobroCotizacion, CatalogoQuery } from './cotizaciones.types.js';
-import { filtrosCatalogo, paginaCatalogo } from './catalogo.js';
+import { fichaCatalogo, filtrosCatalogo, paginaCatalogo } from './catalogo.js';
 @Injectable()
 export class CotizacionesService {
   constructor(
@@ -18,6 +18,9 @@ export class CotizacionesService {
   }
   filtrosCatalogo() {
     return filtrosCatalogo(this.db);
+  }
+  fichaCatalogo(id: number) {
+    return fichaCatalogo(this.db, id);
   }
   catalogo(q: CatalogoQuery) {
     return paginaCatalogo(this.db, q);
