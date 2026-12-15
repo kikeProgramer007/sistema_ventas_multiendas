@@ -12,6 +12,7 @@ services:
       BIND_ADDRESS: 0.0.0.0
       DATABASE_URL: file:/app/datos/tienda.db
       RESPALDOS_DIR: /app/datos/respaldos
+      LICENCIA_ARCHIVO: /app/datos/licencia.json
       TRUST_PROXY: "true"
       TZ: America/La_Paz
     ports:
