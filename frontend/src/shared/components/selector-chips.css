@@ -1,0 +1,77 @@
+/* Selección múltiple con etiquetas (SelectorChips), al estilo Chosen / Select2 multiple de Ace. */
+.pharmacy-app .selector-chips.form-control,
+.selector-chips.form-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  height: auto !important;
+  min-height: var(--alto-control, 34px);
+  padding: 3px 6px;
+  cursor: text;
+}
+.selector-chips.abierto { border-color: var(--c-primario, #6fb3e0); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-primario, #6fb3e0) 18%, transparent); }
+.selector-chips.invalido { border-color: #d15b47; }
+.selector-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 2px 0 7px;
+  border-radius: 2px;
+  background: #91b8d0;
+  color: #fff;
+  font-size: 12px;
+  line-height: 22px;
+  text-shadow: none;
+}
+.selector-chip-texto { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.selector-chip-quitar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  opacity: 0.8;
+  cursor: pointer;
+}
+.selector-chip-quitar:hover, .selector-chip-quitar:focus-visible { opacity: 1; background: rgba(0, 0, 0, 0.18); outline: 0; }
+.selector-chips-entrada {
+  flex: 1 0 120px;
+  min-width: 120px;
+  height: 24px;
+  padding: 0 2px;
+  border: 0 !important;
+  outline: 0;
+  background: transparent;
+  box-shadow: none !important;
+  font-size: 13px;
+  color: inherit;
+}
+.selector-chips-menu { display: block; padding: 4px 0; margin-top: 2px; }
+.selector-chips-lista { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.selector-chips-lista li { padding: 6px 12px; font-size: 13px; color: #444; cursor: pointer; }
+.selector-chips-lista li.resaltado { background: var(--c-primario, #4f99c6); color: #fff; }
+/* Lo ya elegido (o que no se puede agregar) queda en gris, como en Chosen. */
+.selector-chips-lista li.deshabilitado { color: #b0b0b0; cursor: default; }
+.selector-chips-lista li.deshabilitado.resaltado { background: #f2f2f2; color: #a0a0a0; }
+.selector-chips-lista li .fa-check { color: #87b87f; }
+.selector-chips-vacio { color: #999 !important; cursor: default !important; text-align: center; }
+.selector-chips-lista li.selector-chips-accion { border-top: 1px solid #eee; color: var(--c-primario, #4f99c6); font-weight: 600; }
+.selector-chips-lista li.selector-chips-accion.resaltado { color: #fff; }
+
+html[data-skin="skin-verde"]:not(.modo-oscuro) .selector-chips-lista li.resaltado:not(.deshabilitado) { background: var(--v-primario, #167a50); }
+html.modo-oscuro .selector-chips.form-control { background: #151a20; border-color: #3a4552; }
+html.modo-oscuro .selector-chip { background: #3a6d8f; }
+html.modo-oscuro .selector-chips-lista li { color: var(--o-texto); }
+html.modo-oscuro .selector-chips-lista li.resaltado { background: var(--o-primario, #3a7fb0); color: #fff; }
+html.modo-oscuro .selector-chips-lista li.deshabilitado { color: #5f6b78; }
+html.modo-oscuro .selector-chips-lista li.deshabilitado.resaltado { background: var(--o-superficie-2); color: #6f7b88; }
+html.modo-oscuro .selector-chips-lista li.selector-chips-accion { border-color: var(--o-borde); color: #8cc4ea; }

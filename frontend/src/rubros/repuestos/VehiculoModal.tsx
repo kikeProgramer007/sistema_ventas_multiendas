@@ -50,7 +50,16 @@ function aFormulario(version: Version): VehiculoForm {
 
 const vacio: VehiculoForm = { marca: '', modelo: '', motor: '', desde: '', hasta: '' };
 
-export function VehiculoModal({ version, onCerrar, onGuardado }: { version: Version | null; onCerrar: () => void; onGuardado: () => Promise<unknown> }) {
+interface Props {
+  version: Version | null;
+  /** Datos con los que se abre una versión nueva (ej. lo que se escribió en el buscador). */
+  inicial?: Partial<VehiculoForm>;
+  onCerrar: () => void;
+  /** Recibe la etiqueta con la que quedó guardada la versión. */
+  onGuardado: (version: { etiqueta: string }) => Promise<unknown>;
+}
+
+export function VehiculoModal({ version, inicial, onCerrar, onGuardado }: Props) {
   const editando = version !== null;
   const {
     register,
@@ -59,12 +68,12 @@ export function VehiculoModal({ version, onCerrar, onGuardado }: { version: Vers
     formState: { errors, isSubmitting },
   } = useForm<VehiculoForm>({
     resolver: zodResolver(schema),
-    defaultValues: version ? aFormulario(version) : vacio,
+    defaultValues: version ? aFormulario(version) : { ...vacio, ...inicial },
   });
 
   const enviar = handleSubmit(async (datos) => {
     try {
-      await http('/vehiculos', {
+      const guardada = await http<{ etiqueta: string }>('/vehiculos', {
         method: 'POST',
         body: {
           etiqueta: version?.etiqueta,
@@ -75,7 +84,7 @@ export function VehiculoModal({ version, onCerrar, onGuardado }: { version: Vers
           hasta: datos.hasta ? Number(datos.hasta) : null,
         },
       });
-      await onGuardado();
+      await onGuardado(guardada);
       notificar.exito(editando ? 'Versión actualizada' : 'Versión registrada');
       onCerrar();
     } catch (error) {
@@ -92,7 +101,16 @@ export function VehiculoModal({ version, onCerrar, onGuardado }: { version: Vers
       onCerrar={onCerrar}
       pie={<BotonesModal formId={FORM_ID} guardando={isSubmitting} onCancelar={onCerrar} textoGuardar={editando ? 'Guardar cambios' : 'Registrar'} />}
     >
-      <form id={FORM_ID} onSubmit={enviar} noValidate autoComplete="off">
+      {/* Puede abrirse sobre el formulario del producto: el envío no debe llegar a ese formulario. */}
+      <form
+        id={FORM_ID}
+        onSubmit={(e) => {
+          e.stopPropagation();
+          void enviar(e);
+        }}
+        noValidate
+        autoComplete="off"
+      >
         <div className="row">
           <div className="col-sm-6">
             <Campo id="vehiculo-marca" etiqueta="Marca" error={errors.marca?.message}>

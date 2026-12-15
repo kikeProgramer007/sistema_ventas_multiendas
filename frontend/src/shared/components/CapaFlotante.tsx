@@ -47,6 +47,8 @@ export function CapaFlotante({ ancla, refCapa, className = '', mismoAncho = fals
     ubicar();
     const observador = new ResizeObserver(ubicar);
     if (capa.current) observador.observe(capa.current);
+    // El campo también puede cambiar de alto (ej. etiquetas que pasan a otra línea).
+    if (ancla.current) observador.observe(ancla.current);
     window.addEventListener('scroll', ubicar, true);
     window.addEventListener('resize', ubicar);
     return () => {
