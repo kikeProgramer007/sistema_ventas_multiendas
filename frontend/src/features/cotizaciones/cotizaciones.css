@@ -292,3 +292,13 @@ html.modo-oscuro .cot-totales .cot-total { background: var(--o-primario); }
 html.modo-oscuro .cot-totales .cot-descuento dd { color: #f08a78; }
 /* Deja libre la esquina donde flota el botón de ajustes de apariencia cuando el panel queda fijo. */
 @media (min-width: 992px) { .widget-cotizacion .widget-toolbar { margin-right: 30px; } }
+
+/* ---- Documento impreso de la cotización ---- */
+/* Margen de página 0: el navegador ya no tiene dónde poner su encabezado y pie (fecha, título
+   "BITSYS Comercial", dirección y número de página). El margen del papel lo da el documento. */
+@media print {
+  @page cotizacion { margin: 0; }
+  .detalle-cot .cot-papel { margin: 12mm 14mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+}
+/* Observaciones y totales, un poco más abajo de la tabla de ítems. */
+.cot-papel .cot-resumen-papel { margin-top: 18px; }
