@@ -11,3 +11,7 @@ descargas/
 
 # Servicio de licencias: proyecto independiente (tiene su propio repositorio)
 /licencias/
+
+# Despliegue Docker
+/datos/
+.env

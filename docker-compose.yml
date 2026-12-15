@@ -1,0 +1,20 @@
+# Despliegue en el VPS: docker compose up -d --build
+# Nginx (en el host) recibe multirubros.bitsys.com.bo y reenvía a 127.0.0.1:${PUERTO_HOST}
+services:
+  app:
+    build: .
+    image: pos_multitiendas:latest
+    container_name: pos_multitiendas
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 3000
+      BIND_ADDRESS: 0.0.0.0
+      DATABASE_URL: file:/app/datos/tienda.db
+      RESPALDOS_DIR: /app/datos/respaldos
+      TRUST_PROXY: "true"
+      TZ: America/La_Paz
+    ports:
+      - "127.0.0.1:${PUERTO_HOST:-3010}:3000"
+    volumes:
+      - ./datos:/app/datos

@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.env
+**/*.db
+**/*.db-*
+backend/src/generated
+backend/respaldos
+datos
+legacy
+instalador
+colaborador
+docs
+Claude outputs
+.git
