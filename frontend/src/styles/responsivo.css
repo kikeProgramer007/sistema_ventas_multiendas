@@ -1,0 +1,28 @@
+/* ===== Responsividad general: celulares, tablets, laptops, PC y TV =====
+   Se carga después de los temas; lo propio de cada pantalla va en su CSS. */
+
+/* Celular: el encabezado de las tarjetas pasa a dos líneas (título arriba, botones abajo) en vez de
+   empujar los botones fuera de la pantalla y ensanchar la página. */
+@media (max-width: 767px) {
+  .pharmacy-app.tema-compacto .widget-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; height: auto; padding-bottom: 4px; }
+  .pharmacy-app.tema-compacto .widget-header::before,
+  .pharmacy-app.tema-compacto .widget-header::after { display: none; }
+  .pharmacy-app.tema-compacto .widget-header > .widget-title { flex: 1 1 auto; min-width: 0; float: none; }
+  .pharmacy-app.tema-compacto .widget-header > .widget-toolbar {
+    float: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px;
+    margin-left: auto; padding: 2px 0; line-height: normal; max-width: 100%;
+  }
+  .pharmacy-app.tema-compacto .widget-header > .widget-toolbar::before { display: none; }
+  .pharmacy-app.tema-compacto .widget-header > .widget-toolbar > * { margin: 0 !important; }
+}
+
+/* En celular las tablas de datos piden 560 px y se desplazan dentro de su contenedor. Las tablas cortas
+   (avisos de Inicio, ítems elegidos en venta y cotización) deben caber en la pantalla. */
+.pharmacy-app .table.tabla-atencion,
+.pharmacy-app .table.tabla-sel-items { min-width: 0; }
+
+/* Menú desplegado con la hamburguesa (celular y tablet): ítems más altos para tocarlos con el dedo. */
+@media (max-width: 991px) {
+  .pharmacy-app.tema-compacto .sidebar.responsive.display .nav-list > li > a { height: 42px; }
+  .pharmacy-app.tema-compacto .sidebar.responsive.display .nav-list > li > .submenu > li > a { padding-top: 10px; padding-bottom: 10px; }
+}
