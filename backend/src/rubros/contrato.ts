@@ -25,6 +25,29 @@ export const incluirFicha = {
   repuesto: { include: { marca: { select: { nombre: true } }, ubicacion: { select: { nombre: true } } } },
 } satisfies Prisma.ProductoInclude;
 
+/** Columnas de la ficha en la plantilla de importación (la columna "detalle" y la del fabricante). */
+export interface ImportacionRubro {
+  detalle: { titulo: string; nota: string };
+  fabricante: {
+    titulo: string;
+    nota: string;
+    /** Obligatorio al crear un producto. */
+    obligatorio: boolean;
+    /** Título de la lista desplegable (hoja oculta "Listas"). */
+    lista: string;
+    /** true = se compara con el catálogo y los nombres nuevos se informan como "se crearán". */
+    catalogado: boolean;
+  };
+  /** Nombres del catálogo de fabricantes, para la lista desplegable y la revisión. */
+  fabricantes(db: Prisma.TransactionClient): Promise<{ nombre: string }[]>;
+  /** Ficha actual de un producto, con los mismos datos que tiene la fila del Excel. */
+  fichaActual(p: ProductoConFicha): FichaImportada;
+  /** Fila de ejemplo de la plantilla vacía (claves de columna → valor). */
+  ejemplo(catalogos: { tipo?: string; presentacion?: string; fabricante?: string }): Record<string, string | number>;
+  /** Paso 4 de la hoja de ayuda. */
+  ayudaCatalogos: string;
+}
+
 /** Datos de la ficha que vienen de una fila del Excel de importación. */
 export interface FichaImportada {
   /** Columna "Nombre genérico" (Farmacia) o "Número de parte" (Repuestos). */
@@ -50,12 +73,18 @@ export interface Rubro {
   /** Lo que el buscador muestra debajo del nombre y como fabricante. */
   resumen(p: ProductoConFicha): { detalle: string; fabricante: string };
 
+  /** Filtro del listado por fabricante (laboratorio, marca…) y sus nombres para el reporte exportado. */
+  filtroFabricantes(ids: number[]): Prisma.ProductoWhereInput;
+  nombresFabricantes(db: Prisma.TransactionClient, ids: number[]): Promise<{ nombre: string }[]>;
+
   /** Comprueba que el formulario trae la ficha del rubro y que sus catálogos existen. Lanza BadRequestException si no. */
   validarFicha(db: Prisma.TransactionClient, dto: ProductoDto): Promise<void>;
   /** Datos anidados de la ficha para `producto.create`. */
   fichaNueva(dto: ProductoDto, opciones: Manifiesto): Pick<Prisma.ProductoUncheckedCreateInput, 'farmacia' | 'repuesto'>;
   /** Datos anidados de la ficha para `producto.update`. */
   fichaEditada(dto: ProductoDto, opciones: Manifiesto): Pick<Prisma.ProductoUncheckedUpdateInput, 'farmacia' | 'repuesto'>;
+  /** Cómo se presentan y leen las columnas de la ficha en el Excel de importación. */
+  importacion: ImportacionRubro;
   /** Guarda la ficha de un producto importado. `idFabricante` crea o busca el catálogo común. */
   guardarFichaImportada(
     tx: Prisma.TransactionClient,

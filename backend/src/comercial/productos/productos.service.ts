@@ -93,19 +93,22 @@ export class ProductosService {
   private async filtroListado(query: Omit<ListadoProductosQuery, 'pagina' | 'porPagina'>): Promise<Prisma.ProductoWhereInput> {
     const minimo = this.prisma.producto.fields.stockMinimo;
     const condiciones: Prisma.ProductoWhereInput[] = [{ activo: true }];
-    if (query.q) condiciones.push(filtroTextoProducto(query.q, (await rubroActivo(this.prisma)).rubro));
+    const { rubro } = await rubroActivo(this.prisma);
+    if (query.q) condiciones.push(filtroTextoProducto(query.q, rubro));
     if (query.alerta) condiciones.push(filtroStock(query.alerta, minimo));
     if (query.stock === 'con_stock') condiciones.push({ existencia: { gt: 0 } });
     else if (query.stock) condiciones.push(filtroStock(query.stock, minimo));
     if (query.tipoIds.length) condiciones.push({ tipoId: { in: query.tipoIds } });
     if (query.presentacionIds.length) condiciones.push({ presentacionId: { in: query.presentacionIds } });
-    if (query.laboratorioIds.length) condiciones.push({ farmacia: { laboratorioId: { in: query.laboratorioIds } } });
+    // laboratorioIds: ids del catálogo de fabricantes del rubro (laboratorios, marcas…).
+    if (query.laboratorioIds.length) condiciones.push(rubro.filtroFabricantes(query.laboratorioIds));
     return { AND: condiciones };
   }
 
   async exportar(query: ExportarProductosQuery): Promise<Exportable> {
     const where = await this.filtroListado(query);
     const ref = await this.referencia();
+    const { rubro } = await rubroActivo(this.prisma);
     const nombres = { select: { nombre: true }, orderBy: { nombre: 'asc' } } as const;
     const [productos, tipos, presentaciones, laboratorios] = await Promise.all([
       this.prisma.producto.findMany({
@@ -118,11 +121,9 @@ export class ProductosService {
       query.presentacionIds.length
         ? this.prisma.presentacion.findMany({ where: { id: { in: query.presentacionIds } }, ...nombres })
         : [],
-      query.laboratorioIds.length
-        ? this.prisma.laboratorio.findMany({ where: { id: { in: query.laboratorioIds } }, ...nombres })
-        : [],
+      query.laboratorioIds.length ? rubro.nombresFabricantes(this.prisma, query.laboratorioIds) : [],
     ]);
-    const { etiquetas } = (await rubroActivo(this.prisma)).rubro;
+    const { etiquetas } = rubro;
     const ALERTA = { agotados: 'Agotados', stock_bajo: 'Stock bajo' } as const;
     const filtros: FiltroAplicado[] = [];
     filtro(filtros, 'Alerta', query.alerta ? ALERTA[query.alerta] : null);
@@ -130,7 +131,7 @@ export class ProductosService {
     const unidos = (registros: { nombre: string }[]) => registros.map((r) => r.nombre).join(', ');
     filtro(filtros, tipos.length > 1 ? 'Tipos' : 'Tipo', unidos(tipos));
     filtro(filtros, presentaciones.length > 1 ? 'Presentaciones' : 'Presentación', unidos(presentaciones));
-    filtro(filtros, laboratorios.length > 1 ? 'Laboratorios' : 'Laboratorio', unidos(laboratorios));
+    filtro(filtros, etiquetas.fabricante, unidos(laboratorios));
     filtro(filtros, 'Búsqueda', query.q ? `"${query.q}"` : null);
     const lista = productos.slice(0, MAXIMO_FILAS).map((p) => formatear(p, ref));
     const estado = (p: (typeof lista)[number]) =>

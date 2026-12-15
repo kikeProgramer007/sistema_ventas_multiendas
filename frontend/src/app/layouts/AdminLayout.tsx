@@ -12,6 +12,7 @@ import { useLicencia } from '@/features/licencia/hooks';
 import { BarraPrueba } from '@/features/licencia/BarraPrueba';
 import { PantallaBloqueo } from '@/features/licencia/PantallaBloqueo';
 import { AvisoVersion } from '@/features/actualizaciones/AvisoVersion';
+import { AvisoPerfil } from '@/features/tienda/AvisoPerfil';
 
 const CLAVE_MENU_MINIMIZADO = 'farmacia.menuMinimizado';
 
@@ -97,6 +98,7 @@ export function AdminLayout() {
                 </div>
               )}
               <AvisoVersion />
+              <AvisoPerfil />
               {licencia && <BarraPrueba licencia={licencia} />}
               <AvisoCajaDiaAnterior />
               <LimiteError key={pathname + search}>

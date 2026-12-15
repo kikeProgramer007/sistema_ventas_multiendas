@@ -16,6 +16,32 @@ export const farmacia: Rubro = {
   textoRelevancia: (p) => p.farmacia?.nombreGenerico ?? '',
   resumen: (p) => ({ detalle: p.farmacia?.nombreGenerico ?? '', fabricante: p.farmacia?.laboratorio.nombre ?? '' }),
 
+  filtroFabricantes: (ids) => ({ farmacia: { laboratorioId: { in: ids } } }),
+  nombresFabricantes: (db, ids) => db.laboratorio.findMany({ where: { id: { in: ids } }, select: { nombre: true }, orderBy: { nombre: 'asc' } }),
+
+  importacion: {
+    detalle: { titulo: 'Nombre genérico', nota: 'Opcional. Principio activo (ej: Ibuprofeno para Mebidox). También se busca por este nombre.' },
+    fabricante: { titulo: 'Laboratorio', nota: 'Elige de la lista o escribe uno nuevo (se crea solo).', obligatorio: true, lista: 'Laboratorios', catalogado: true },
+    fabricantes: (db) => db.laboratorio.findMany({ where: { activo: true }, orderBy: { nombre: 'asc' }, select: { nombre: true } }),
+    fichaActual: (p) => ({ detalle: p.farmacia?.nombreGenerico ?? '', fabricante: p.farmacia?.laboratorio.nombre ?? '' }),
+    ejemplo: (c) => ({
+      codigo: '7750001000017',
+      descripcion: 'Paracetamol 500 mg (EJEMPLO: borra esta fila)',
+      nombreGenerico: 'Paracetamol',
+      tipo: c.tipo ?? 'Analgésico',
+      presentacion: c.presentacion ?? 'Tableta',
+      laboratorio: c.fabricante ?? 'Genérico',
+      precioCompra: 0.2,
+      precio: 0.5,
+      stockMinimo: 10,
+      empaque: 'Tira',
+      unidadesPorTira: 12,
+      precioTira: 5,
+      cantidad: 100,
+    }),
+    ayudaCatalogos: 'Tipo, Presentación y Laboratorio: elige de la lista o escribe uno nuevo; se crea automáticamente.',
+  },
+
   async validarFicha(db, dto) {
     if (dto.repuesto) throw new BadRequestException('La ficha no corresponde al rubro de la tienda');
     const { laboratorioId } = datosFarmacia(dto);

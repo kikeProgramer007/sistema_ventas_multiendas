@@ -20,5 +20,5 @@ export function obtenerRubro(codigo: string): Rubro {
   return RUBROS[codigo];
 }
 
-export type { Rubro, Opcion, Manifiesto, ProductoConFicha, FichaImportada } from './contrato.js';
+export type { Rubro, Opcion, Manifiesto, ProductoConFicha, FichaImportada, ImportacionRubro } from './contrato.js';
 export { OPCIONES, incluirFicha } from './contrato.js';

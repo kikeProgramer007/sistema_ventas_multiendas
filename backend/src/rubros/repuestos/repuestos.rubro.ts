@@ -19,6 +19,26 @@ export const repuestos: Rubro = {
     fabricante: p.repuesto?.marca?.nombre ?? '',
   }),
 
+  filtroFabricantes: (ids) => ({ repuesto: { marcaId: { in: ids } } }),
+  nombresFabricantes: (db, ids) => db.marca.findMany({ where: { id: { in: ids } }, select: { nombre: true }, orderBy: { nombre: 'asc' } }),
+
+  importacion: {
+    detalle: { titulo: 'Número de parte', nota: 'Referencia del fabricante' },
+    fabricante: { titulo: 'Marca', nota: 'Marca del repuesto', obligatorio: false, lista: 'Marcas', catalogado: false },
+    fabricantes: (db) => db.marca.findMany({ orderBy: { nombre: 'asc' }, select: { nombre: true } }),
+    fichaActual: (p) => ({ detalle: p.repuesto?.parte ?? '', fabricante: p.repuesto?.marca?.nombre ?? '' }),
+    ejemplo: () => ({
+      codigo: 'REP-001',
+      descripcion: 'Filtro de aceite (EJEMPLO: borra esta fila)',
+      tipo: 'Filtros',
+      presentacion: 'Pieza',
+      precioCompra: 80,
+      precio: 110,
+      stockMinimo: 2,
+    }),
+    ayudaCatalogos: 'Selecciona tipo, presentación y marca de las listas o ingresa valores nuevos.',
+  },
+
   async validarFicha(_db, dto) {
     if (!dto.repuesto) throw new BadRequestException('La ficha no corresponde al rubro de la tienda');
   },
