@@ -1,9 +1,11 @@
-%% Sistema de Farmacia v2 (BITSYS) - estructura de la base de datos (SQLite, Prisma 7)
-%% Generado desde backend/prisma/schema.prisma el 13/12/2026 (28 tablas, sin _prisma_migrations).
+%% Sistema de venta multirrubro (BITSYS) - estructura de la base de datos (SQLite, Prisma 7)
+%% Generado con "npm run diagrama-db" desde backend/prisma/schema.prisma el 15/12/2026 (47 tablas, sin _prisma_migrations).
+%% No editar a mano: cambiar schema.prisma y volver a generar.
 %% Nombres reales de tablas y columnas. PK = clave primaria, FK = clave foránea, UK = única.
 %% Dinero en centavos (enteros): Bs 10.50 = 1050. Borrado lógico con "activo" + "eliminado_en".
+%% Colores: gris = común · verde = solo Farmacia · naranja = solo Repuestos.
 %% Relaciones:  ||--o{  uno a muchos (obligatoria)   |o--o{  uno a muchos (opcional, FK nullable)
-%%              ||--o|  uno a uno
+%%              ||--o|  uno a uno                    |o--o|  uno a uno (opcional)
 erDiagram
     producto ||--o| producto_imagen : "producto_id"
     usuario |o--o{ notificacion : "para_usuario_id"
@@ -17,49 +19,98 @@ erDiagram
     sonidos |o--o{ configuracion_sonidos : "advertencia_id"
     usuario ||--o{ usuario_permiso : "usuario_id"
     permiso ||--o{ usuario_permiso : "permiso_id"
-    laboratorio ||--o{ producto : "laboratorio_id"
+    tienda |o--o{ cliente : "tienda_id"
+    tienda ||--o{ laboratorio : "tienda_id"
+    tienda ||--o{ presentacion : "tienda_id"
+    tienda ||--o{ tipo : "tienda_id"
+    tienda ||--o{ producto : "tienda_id"
     presentacion ||--o{ producto : "presentacion_id"
     tipo ||--o{ producto : "tipo_id"
     producto ||--o{ lote : "producto_id"
     compra |o--o{ lote : "compra_id"
+    tienda ||--o{ compra : "tienda_id"
     caja_turno |o--o{ compra : "turno_id"
     usuario ||--o{ compra : "usuario_id"
     proveedor |o--o{ compra : "proveedor_id"
     usuario |o--o{ compra : "anulada_por_id"
+    tienda ||--o{ proveedor : "tienda_id"
     compra ||--o{ detalle_compra : "compra_id"
     producto ||--o{ detalle_compra : "producto_id"
+    tienda ||--o{ ajuste_inventario : "tienda_id"
     lote |o--o{ ajuste_inventario : "lote_id"
     producto |o--o{ ajuste_inventario : "producto_id"
     usuario ||--o{ ajuste_inventario : "usuario_id"
+    tienda ||--o{ servicio : "tienda_id"
+    tienda ||--o{ venta : "tienda_id"
     cliente ||--o{ venta : "cliente_id"
     usuario ||--o{ venta : "usuario_id"
     usuario |o--o{ venta : "anulada_por_id"
     caja_turno |o--o{ venta : "turno_id"
+    tienda ||--o{ caja_turno : "tienda_id"
     usuario ||--o{ caja_turno : "usuario_id"
     venta ||--o{ detalle_venta : "venta_id"
     producto |o--o{ detalle_venta : "producto_id"
     lote |o--o{ detalle_venta : "lote_id"
     servicio |o--o{ detalle_venta : "servicio_id"
+    detalle_venta ||--o{ detalle_venta_lote : "detalle_id"
+    lote ||--o{ detalle_venta_lote : "lote_id"
+    tienda ||--o{ gasto : "tienda_id"
     categoria_gasto ||--o{ gasto : "categoria_id"
     usuario ||--o{ gasto : "usuario_id"
     usuario |o--o{ gasto : "anulado_por_id"
     caja_turno |o--o{ gasto : "turno_id"
+    tienda ||--o{ otro_ingreso : "tienda_id"
     categoria_ingreso ||--o{ otro_ingreso : "categoria_id"
     usuario ||--o{ otro_ingreso : "usuario_id"
     usuario |o--o{ otro_ingreso : "anulado_por_id"
     caja_turno |o--o{ otro_ingreso : "turno_id"
+    rubro ||--o{ tienda : "rubro"
+    configuracion ||--o| tienda : "configuracionId"
+    opcion_sistema ||--o{ opcion_tienda : "codigo"
+    tienda ||--o{ opcion_tienda : "tiendaId"
+    producto ||--o| producto_repuesto : "productoId"
+    marca |o--o{ producto_repuesto : "marca_id"
+    ubicacion |o--o{ producto_repuesto : "ubicacion_id"
+    producto_repuesto ||--o{ referencia_repuesto : "productoId"
+    producto_repuesto ||--o{ aplicacion_vehicular : "productoId"
+    version_vehiculo ||--o{ aplicacion_vehicular : "vehiculo"
+    tienda ||--o{ cotizacion : "tiendaId"
+    usuario ||--o{ cotizacion : "usuarioId"
+    cliente ||--o{ cotizacion : "clienteId"
+    venta |o--o| cotizacion : "ventaId"
+    cotizacion ||--o{ detalle_cotizacion : "cotizacionId"
+    producto |o--o{ detalle_cotizacion : "productoId"
+    servicio |o--o{ detalle_cotizacion : "servicioId"
+    cotizacion ||--o{ cambio_cotizacion : "cotizacionId"
+    usuario ||--o{ cambio_cotizacion : "usuarioId"
+    producto ||--o| producto_farmacia : "producto_id"
+    laboratorio ||--o{ producto_farmacia : "laboratorio_id"
+    usuario ||--o{ usuario_tienda : "usuario_id"
+    tienda ||--o{ usuario_tienda : "tienda_id"
+    tienda ||--o{ auditoria : "tienda_id"
+    usuario ||--o{ auditoria : "usuario_id"
+    marca_vehiculo ||--o{ modelo_vehiculo : "marca_id"
+    modelo_vehiculo |o--o{ version_vehiculo : "modelo_id"
 
+    %% ───── COMÚN (todos los rubros): 37 tablas ─────
     configuracion {
         int id PK
         text nombre
         text telefono
         text email
         text direccion
+        días //
         int dias_por_vencer
+        texto //
         text pie_ticket
+        caja //
         text caja_dia_anterior
+        avisar //
         int horas_aviso_caja
+        true //
         bool compras_descuentan_caja
+        identificador //
+        lo //
         text instalacion_id
         bool activo
         datetime eliminado_en "nullable"
@@ -130,6 +181,7 @@ erDiagram
     }
     permiso {
         int id PK
+        identificador //
         text clave UK
         text nombre
     }
@@ -138,6 +190,7 @@ erDiagram
         int permiso_id PK,FK
     }
     cliente {
+        int tienda_id FK "nullable"
         int id PK
         text nombre
         text telefono
@@ -145,14 +198,8 @@ erDiagram
         bool activo
         datetime eliminado_en "nullable"
     }
-    laboratorio {
-        int id PK
-        text nombre
-        text direccion
-        bool activo
-        datetime eliminado_en "nullable"
-    }
     presentacion {
+        int tienda_id FK
         int id PK
         text nombre
         text nombre_corto
@@ -160,50 +207,69 @@ erDiagram
         datetime eliminado_en "nullable"
     }
     tipo {
+        int tienda_id FK
         int id PK
         text nombre
         bool activo
         datetime eliminado_en "nullable"
     }
     producto {
+        int tienda_id FK
         int id PK
         text codigo UK
         text descripcion
-        text nombre_generico
+        precio //
         int precio_centavos
+        precio //
         int precio_compra_centavos
+        stock //
         int existencia
+        con //
         int stock_minimo
+        0 //
         int unidades_por_tira
+        precio //
         int precio_tira_centavos "nullable"
+        cómo //
         text empaque
-        int laboratorio_id FK
         int presentacion_id FK
         int tipo_id FK
         bool activo
         datetime eliminado_en "nullable"
+        foto //
+        para //
         int imagen_version "nullable"
+        vencimiento //
+        copia //
         datetime proximo_vencimiento "nullable"
     }
     lote {
         int id PK
         int producto_id FK
         int compra_id FK "nullable"
+        n° //
         text numero
+        null //
         datetime vencimiento "nullable"
+        fecha //
         datetime fabricado "nullable"
+        fecha //
         datetime comprado "nullable"
+        cantidades //
         int cantidad_inicial
         int existencia
+        costo //
         int costo_centavos
         bool activo
         datetime creado_en
     }
     compra {
+        int tienda_id FK
         int id PK
         datetime fecha
         int usuario_id FK
         int proveedor_id FK "nullable"
+        n° //
         text documento
         text observacion
         int total_centavos
@@ -211,12 +277,15 @@ erDiagram
         datetime anulada_en "nullable"
         int anulada_por_id FK "nullable"
         text motivo_anulacion "nullable"
+        forma //
         text metodo_pago
         int pago_efectivo_centavos
         int pago_qr_centavos
+        caja //
         int turno_id FK "nullable"
     }
     proveedor {
+        int tienda_id FK
         int id PK
         text nombre
         text nit
@@ -233,22 +302,29 @@ erDiagram
         int costo_centavos
     }
     ajuste_inventario {
+        int tienda_id FK
         int id PK
         datetime fecha
         int lote_id FK "nullable"
         int producto_id FK "nullable"
         int usuario_id FK
+        positivo //
         int cantidad
         text motivo
     }
     servicio {
+        int tienda_id FK
         int id PK
         text nombre
+        precio //
         int precio_centavos
+        ícono //
+        text icono
         bool activo
         datetime eliminado_en "nullable"
     }
     venta {
+        int tienda_id FK
         int id PK
         datetime fecha
         int cliente_id FK
@@ -256,26 +332,36 @@ erDiagram
         int total_centavos
         int importe_recibido_centavos "nullable"
         int cambio_centavos "nullable"
+        forma //
         int pago_efectivo_centavos
         int pago_qr_centavos
+        turno //
         int turno_id FK "nullable"
         bool activo
         datetime eliminado_en "nullable"
+        anulación: //
         bool anulada
         datetime anulada_en "nullable"
         int anulada_por_id FK "nullable"
         text motivo_anulacion "nullable"
     }
     caja_turno {
+        int tienda_id FK
         int id PK
         int usuario_id FK
         datetime abierta_en
         int monto_inicial_centavos
+        saldo //
+        int monto_inicial_qr_centavos
         datetime cerrada_en "nullable"
+        al //
         int esperado_centavos "nullable"
+        lo //
+        int esperado_qr_centavos "nullable"
         int contado_centavos "nullable"
         int diferencia_centavos "nullable"
         text observacion
+        último //
         datetime aviso_abierta_en "nullable"
     }
     detalle_venta {
@@ -284,15 +370,27 @@ erDiagram
         int producto_id FK "nullable"
         int lote_id FK "nullable"
         int servicio_id FK "nullable"
+        nombre //
         text descripcion
         int cantidad
         int precio_centavos
         int descuento_centavos
         int total_centavos
+        costo //
         int costo_centavos
+        histórico: //
         bool fraccion
+        true //
         bool por_tira
+        unidades //
         int unidades
+        lotes //
+    }
+    detalle_venta_lote {
+        int detalle_id PK,FK
+        int lote_id PK,FK
+        int unidades
+        int costo_centavos
     }
     categoria_gasto {
         int id PK
@@ -301,13 +399,16 @@ erDiagram
         datetime eliminado_en "nullable"
     }
     gasto {
+        int tienda_id FK
         int id PK
         datetime fecha
         int categoria_id FK
         text descripcion
         int monto_centavos
         text metodo
-        text comprobante
+        parte //
+        int monto_qr_centavos
+        n° //
         int usuario_id FK
         int turno_id FK "nullable"
         bool anulado
@@ -322,17 +423,148 @@ erDiagram
         datetime eliminado_en "nullable"
     }
     otro_ingreso {
+        int tienda_id FK
         int id PK
         datetime fecha
         int categoria_id FK
         text descripcion
         int monto_centavos
         text metodo
-        text comprobante
+        parte //
+        int monto_qr_centavos
         int usuario_id FK
+        caja //
         int turno_id FK "nullable"
         bool anulado
         datetime anulado_en "nullable"
         int anulado_por_id FK "nullable"
         text motivo_anulacion "nullable"
     }
+    rubro {
+        text codigo PK
+        text nombre
+    }
+    tienda {
+        int dias_cotizacion
+        int id PK
+        text rubro FK
+        int configuracionId FK,UK
+        text nit
+    }
+    opcion_tienda {
+        int tiendaId PK,FK
+        text codigo PK,FK
+        bool habilitada
+    }
+    cotizacion {
+        int revision
+        int id PK
+        int tiendaId FK
+        int usuarioId FK
+        int clienteId FK
+        text nombreCliente
+        datetime fecha
+        datetime vence
+        text observaciones
+        text estado
+        int totalCentavos
+        int ventaId FK,UK "nullable"
+    }
+    detalle_cotizacion {
+        int id PK
+        int cotizacionId FK
+        int productoId FK "nullable"
+        int servicioId FK "nullable"
+        text descripcion
+        int cantidad
+        int precioCentavos
+        int descuentoCentavos
+    }
+    cambio_cotizacion {
+        int id PK
+        int cotizacionId FK
+        int usuarioId FK
+        datetime fecha
+        text estado
+    }
+    opcion_sistema {
+        text codigo PK
+        text clase
+        text nombre
+    }
+    usuario_tienda {
+        int usuario_id PK,FK
+        int tienda_id PK,FK
+    }
+    auditoria {
+        int id PK
+        int tienda_id FK
+        int usuario_id FK
+        datetime fecha
+        text accion
+        text detalle
+    }
+
+    %% ───── RUBRO FARMACIA: 2 tablas ─────
+    laboratorio {
+        int tienda_id FK
+        int id PK
+        text nombre
+        text direccion
+        bool activo
+        datetime eliminado_en "nullable"
+    }
+    producto_farmacia {
+        int producto_id PK,FK
+        text nombre_generico
+        int laboratorio_id FK
+    }
+
+    %% ───── RUBRO REPUESTOS: 8 tablas ─────
+    producto_repuesto {
+        int productoId PK,FK
+        int marca_id FK "nullable"
+        text parte
+        text oem
+        int ubicacion_id FK "nullable"
+        text procedencia
+    }
+    referencia_repuesto {
+        int productoId PK,FK
+        text codigo PK
+    }
+    aplicacion_vehicular {
+        int productoId PK,FK
+        text vehiculo PK,FK
+    }
+    marca {
+        int id PK
+        text nombre UK
+    }
+    ubicacion {
+        int id PK
+        text nombre UK
+    }
+    marca_vehiculo {
+        int id PK
+        text nombre UK
+    }
+    modelo_vehiculo {
+        int id PK
+        text nombre
+        int marca_id FK
+    }
+    version_vehiculo {
+        text etiqueta PK
+        int modelo_id FK "nullable"
+        text motor "nullable"
+        int desde "nullable"
+        int hasta "nullable"
+    }
+
+    classDef comun fill:#f4f4f4,stroke:#888
+    classDef farmacia fill:#e3f4e1,stroke:#3c8d2f
+    classDef repuestos fill:#fdebd3,stroke:#d9822b
+    class configuracion,configuracion_logo,producto_imagen,notificacion,notificacion_lectura,sonidos,configuracion_sonidos,usuario,permiso,usuario_permiso,cliente,presentacion,tipo,producto,lote,compra,proveedor,detalle_compra,ajuste_inventario,servicio,venta,caja_turno,detalle_venta,detalle_venta_lote,categoria_gasto,gasto,categoria_ingreso,otro_ingreso,rubro,tienda,opcion_tienda,cotizacion,detalle_cotizacion,cambio_cotizacion,opcion_sistema,usuario_tienda,auditoria comun
+    class laboratorio,producto_farmacia farmacia
+    class producto_repuesto,referencia_repuesto,aplicacion_vehicular,marca,ubicacion,marca_vehiculo,modelo_vehiculo,version_vehiculo repuestos
