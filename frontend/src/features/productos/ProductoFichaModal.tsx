@@ -6,6 +6,7 @@ import { formatearFecha } from './fechas';
 import { nombreEmpaque } from './empaques';
 import { Vencimiento } from '../inventario/Vencimiento';
 import type { Producto } from './types';
+import { muestraLotes } from '@/features/tienda/perfil';
 
 export type PestanaFicha = 'datos' | 'lotes';
 
@@ -20,12 +21,12 @@ interface Props {
 
 /** Ficha de solo lectura del producto: sus datos y los lotes con stock (vencimiento, costo, compra de origen). */
 export function ProductoFichaModal({ producto: p, pestanaInicial = 'datos', onCerrar, onEditar, onContar }: Props) {
-  const [pestana, setPestana] = useState<PestanaFicha>(pestanaInicial);
+  const [pestana, setPestana] = useState<PestanaFicha>(muestraLotes() ? pestanaInicial : 'datos');
   const lotes = useLotesProducto(p.id);
 
   const pestanas: { id: PestanaFicha; icono: string; texto: string }[] = [
     { id: 'datos', icono: 'info-circle', texto: 'Datos' },
-    { id: 'lotes', icono: 'cubes', texto: `Lotes (${p.lotesConStock})` },
+    ...(muestraLotes() ? [{ id: 'lotes' as const, icono: 'cubes', texto: `Lotes (${p.lotesConStock})` }] : []),
   ];
 
   return (
@@ -73,9 +74,11 @@ export function ProductoFichaModal({ producto: p, pestanaInicial = 'datos', onCe
               <Dato titulo="Stock">
                 <strong>{p.existencia}</strong> unidades <span className="text-muted">(mínimo {p.stockMinimo})</span>
               </Dato>
-              <Dato titulo="Próximo vencimiento">
-                {p.vence ? <Vencimiento fecha={p.vence.fecha} estado={p.vence.estado} enLinea /> : <span className="text-muted">No controla vencimiento</span>}
-              </Dato>
+              {muestraLotes() && (
+                <Dato titulo="Próximo vencimiento">
+                  {p.vence ? <Vencimiento fecha={p.vence.fecha} estado={p.vence.estado} enLinea /> : <span className="text-muted">No controla vencimiento</span>}
+                </Dato>
+              )}
             </dl>
           </div>
         ) : lotes.isError ? (

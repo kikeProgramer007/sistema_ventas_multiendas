@@ -61,26 +61,60 @@ export class VentasService {
       include: { presentacion: { select: { nombreCorto: true } }, ...incluirFicha },
       take: CANDIDATOS_BUSQUEDA,
     });
-    const productos = candidatos.sort(compararRelevancia(q, rubro)).slice(0, 15);
-    return productos
-      .map((p) => ({
-        id: p.id,
-        codigo: p.codigo,
-        descripcion: p.descripcion,
-        nombreGenerico: rubro.resumen(p).detalle,
-        presentacion: p.presentacion.nombreCorto,
-        laboratorio: rubro.resumen(p).fabricante,
-        precio: aMonto(p.precioCentavos),
-        precioCentavos: p.precioCentavos,
-        unidadesPorTira: p.unidadesPorTira,
-        precioTira: p.precioTiraCentavos === null ? null : aMonto(p.precioTiraCentavos),
-        precioTiraCentavos: p.precioTiraCentavos,
-        empaque: p.empaque,
-        existencia: p.existencia,
-        imagen: urlImagen(p.id, p.imagenVersion),
-        coincidenciaExacta: p.codigo === q,
-      }))
-      .sort((a, b) => Number(b.coincidenciaExacta) - Number(a.coincidenciaExacta));
+    const encontrados = candidatos.sort(compararRelevancia(q, rubro)).slice(0, 15);
+    encontrados.sort((a, b) => Number(b.codigo === q) - Number(a.codigo === q));
+
+    // El rubro puede agregar datos a cada fila y productos relacionados (equivalentes en Repuestos),
+    // que se muestran debajo del producto encontrado.
+    const ampliacion = rubro.ampliarBusqueda ? await rubro.ampliarBusqueda(this.prisma, encontrados.map((p) => p.id), q) : null;
+    const idsRelacionados = [...new Set(ampliacion?.equivalentes.flatMap((e) => e.ids) ?? [])];
+    const relacionados = idsRelacionados.length
+      ? await this.prisma.producto.findMany({
+          where: { id: { in: idsRelacionados }, activo: true },
+          include: { presentacion: { select: { nombreCorto: true } }, ...incluirFicha },
+        })
+      : [];
+    const porId = new Map(relacionados.map((p) => [p.id, p]));
+
+    const fila = (p: (typeof encontrados)[number], equivalenteDe: string | null) => ({
+      id: p.id,
+      codigo: p.codigo,
+      descripcion: p.descripcion,
+      nombreGenerico: rubro.resumen(p).detalle,
+      presentacion: p.presentacion.nombreCorto,
+      laboratorio: rubro.resumen(p).fabricante,
+      precio: aMonto(p.precioCentavos),
+      precioCentavos: p.precioCentavos,
+      unidadesPorTira: p.unidadesPorTira,
+      precioTira: p.precioTiraCentavos === null ? null : aMonto(p.precioTiraCentavos),
+      precioTiraCentavos: p.precioTiraCentavos,
+      empaque: p.empaque,
+      existencia: p.existencia,
+      imagen: urlImagen(p.id, p.imagenVersion),
+      coincidenciaExacta: equivalenteDe === null && p.codigo === q,
+      /** Código del producto encontrado del que este es equivalente (null = coincide con lo escrito). */
+      equivalenteDe,
+      ...ampliacion?.datos.get(p.id),
+    });
+    const filas: ReturnType<typeof fila>[] = [];
+    const mostrados = new Set<number>();
+    for (const p of encontrados) {
+      filas.push(fila(p, null));
+      mostrados.add(p.id);
+    }
+    // Cada equivalente va justo debajo del primer encontrado que lo trae (y una sola vez).
+    for (const e of ampliacion?.equivalentes ?? []) {
+      const origen = encontrados.find((p) => p.id === e.origen)!;
+      const debajo = filas.findIndex((f) => f.id === e.origen);
+      const nuevas = e.ids
+        .filter((id) => !mostrados.has(id) && porId.has(id))
+        .map((id) => (mostrados.add(id), fila(porId.get(id)!, origen.codigo)))
+        .sort((a, b) => Number(b.existencia > 0) - Number(a.existencia > 0));
+      let fin = debajo + 1;
+      while (fin < filas.length && filas[fin].equivalenteDe !== null) fin++;
+      filas.splice(fin, 0, ...nuevas);
+    }
+    return filas;
   }
 
   /** Clientes para el selector de la venta (no requiere el permiso "clientes"). */

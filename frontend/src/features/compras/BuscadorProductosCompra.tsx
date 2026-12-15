@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { iconoProducto } from '@/features/tienda/perfil';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { notificar } from '@/shared/utils/notificar';
 import { formatearFecha } from '@/features/ventas/fechas';
@@ -82,7 +83,7 @@ export function BuscadorProductosCompra({ onAgregar, proveedorId }: Props) {
                 onMouseEnter={() => setIndice(i)} onMouseDown={(e) => { e.preventDefault(); elegir(p); }}>
                 <div className="resultado-fila">
                   <span className="resultado-foto" aria-hidden="true">
-                    {p.imagen ? <img src={p.imagen} alt="" /> : <i className="ace-icon fa fa-medkit" />}
+                    {p.imagen ? <img src={p.imagen} alt="" /> : <i className={`ace-icon fa fa-${iconoProducto()}`} />}
                   </span>
                   <span className="resultado-info">
                     <strong className="resultado-nombre">{p.descripcion}</strong>

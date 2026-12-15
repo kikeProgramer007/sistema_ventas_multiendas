@@ -63,11 +63,17 @@ export class CotizacionesService {
       },
       take: 40,
       orderBy: { id: 'desc' },
-      include: { detalles: { orderBy: { id: 'asc' } }, historial: { orderBy: { id: 'asc' } } },
+      include: {
+        detalles: { orderBy: { id: 'asc' }, include: { producto: { select: { existencia: true } } } },
+        historial: { orderBy: { id: 'asc' } },
+      },
     });
-    return rows.map((c) =>
-      c.vence <= new Date() && ['BORRADOR', 'PENDIENTE', 'APROBADA'].includes(c.estado) ? { ...c, estado: 'VENCIDA' } : c,
-    );
+    return rows.map(({ detalles, ...c }) => ({
+      ...c,
+      estado: c.vence <= new Date() && ['BORRADOR', 'PENDIENTE', 'APROBADA'].includes(c.estado) ? 'VENCIDA' : c.estado,
+      // Stock actual de cada producto (null en servicios), para avisar antes de convertir en venta.
+      detalles: detalles.map(({ producto, ...l }) => ({ ...l, existencia: producto?.existencia ?? null })),
+    }));
   }
   crear(d: NuevaCotizacion, u: UsuarioSesion) {
     return this.db.$transaction(async (tx) => {

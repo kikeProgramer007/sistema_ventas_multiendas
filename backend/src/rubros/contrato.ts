@@ -25,6 +25,12 @@ export const incluirFicha = {
   repuesto: { include: { marca: { select: { nombre: true } }, ubicacion: { select: { nombre: true } } } },
 } satisfies Prisma.ProductoInclude;
 
+/** Resultado de `ampliarBusqueda`: datos por producto (encontrados y relacionados) y relacionados de cada encontrado. */
+export interface AmpliacionMostrador {
+  datos: Map<number, Record<string, unknown>>;
+  equivalentes: { origen: number; ids: number[] }[];
+}
+
 /** Columnas de la ficha en la plantilla de importación (la columna "detalle" y la del fabricante). */
 export interface ImportacionRubro {
   detalle: { titulo: string; nota: string };
@@ -76,6 +82,12 @@ export interface Rubro {
   /** Filtro del listado por fabricante (laboratorio, marca…) y sus nombres para el reporte exportado. */
   filtroFabricantes(ids: number[]): Prisma.ProductoWhereInput;
   nombresFabricantes(db: Prisma.TransactionClient, ids: number[]): Promise<{ nombre: string }[]>;
+
+  /**
+   * Opcional. Datos extra de cada resultado del buscador de venta y cotización (se agregan a la fila)
+   * y productos relacionados que se muestran debajo de cada encontrado (equivalentes en Repuestos).
+   */
+  ampliarBusqueda?(db: Prisma.TransactionClient, encontrados: number[], q: string): Promise<AmpliacionMostrador>;
 
   /** Comprueba que el formulario trae la ficha del rubro y que sus catálogos existen. Lanza BadRequestException si no. */
   validarFicha(db: Prisma.TransactionClient, dto: ProductoDto): Promise<void>;

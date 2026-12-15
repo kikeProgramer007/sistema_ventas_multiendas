@@ -4,16 +4,18 @@ import type { VentaPayload } from './types';
 
 export const ventasKeys = {
   todas: ['ventas'] as const,
-  productos: (q: string) => ['ventas', 'buscar', 'productos', q] as const,
+  productos: (q: string, origen: OrigenBusqueda = 'ventas') => [origen, 'buscar', 'productos', q] as const,
   clientes: (q: string) => ['ventas', 'buscar', 'clientes', q] as const,
   listado: (p: ParametrosVentas) => ['ventas', 'listado', p] as const,
   detalle: (id: number) => ['ventas', 'detalle', id] as const,
 };
 
-export function useBuscarProductosVenta(q: string) {
+/** ventas = caja (permiso de venta) · cotizaciones = cotizaciones (mismo resultado, otro permiso). */
+export type OrigenBusqueda = 'ventas' | 'cotizaciones';
+export function useBuscarProductosVenta(q: string, origen: OrigenBusqueda = 'ventas') {
   return useQuery({
-    queryKey: ventasKeys.productos(q),
-    queryFn: ({ signal }) => ventasApi.buscarProductos(q, signal),
+    queryKey: ventasKeys.productos(q, origen),
+    queryFn: ({ signal }) => ventasApi.buscarProductos(q, signal, origen),
     enabled: q.length > 0,
     placeholderData: keepPreviousData,
     staleTime: 5_000,

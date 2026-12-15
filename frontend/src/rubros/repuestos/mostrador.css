@@ -1,0 +1,13 @@
+/* Buscador de venta y cotización en tiendas de Repuestos */
+.detalle-repuesto { display: block; }
+.detalle-repuesto .resultado-meta > span + span { margin-left: 8px; }
+.detalle-repuesto .label { margin: 2px 0; }
+.repuesto-estante { color: var(--c-texto-2, #5b6b79); font-weight: 600; }
+.repuesto-vehiculos > .fa-truck { margin-right: 4px; }
+.repuesto-vehiculos > span + span::before { content: '·'; margin: 0 6px 0 -2px; color: var(--c-texto-3, #8a99a6); }
+.vehiculo-coincide { color: #2e7d32; font-weight: 700; }
+.resultados-venta > li.resultado-equivalente { margin-left: 18px; border-left: 3px solid #9585bf; border-radius: 0 4px 4px 0; }
+
+html.modo-oscuro .repuesto-estante { color: var(--o-texto-2); }
+html.modo-oscuro .vehiculo-coincide { color: #7fd08a; }
+html.modo-oscuro .resultados-venta > li.resultado-equivalente { border-left-color: #b3a5e0; }

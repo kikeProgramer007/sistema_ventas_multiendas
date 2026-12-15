@@ -1,4 +1,5 @@
 import {perfil} from '@/features/tienda/perfil';
+import { iconoProducto } from '@/features/tienda/perfil';
 import { useMemo, useState } from 'react';
 import { Modal } from '@/shared/components/Modal';
 import { Tooltip } from '@/shared/components/Tooltip';
@@ -233,7 +234,7 @@ export function NuevaCompraModal({ onCerrar }: { onCerrar: () => void }) {
                     <td>
                       <div className="celda-producto">
                         <span className="resultado-foto foto-chica" aria-hidden="true">
-                          {l.producto.imagen ? <img src={l.producto.imagen} alt="" /> : <i className="ace-icon fa fa-medkit" />}
+                          {l.producto.imagen ? <img src={l.producto.imagen} alt="" /> : <i className={`ace-icon fa fa-${iconoProducto()}`} />}
                         </span>
                         <span>
                           <strong className="producto-nombre">{l.producto.descripcion}</strong>

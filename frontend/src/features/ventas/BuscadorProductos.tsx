@@ -2,38 +2,50 @@ import { useEffect, useRef, useState } from 'react';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { notificar } from '@/shared/utils/notificar';
 import { ventasApi } from './api';
-import { useBuscarProductosVenta } from './hooks';
+import { useBuscarProductosVenta, type OrigenBusqueda } from './hooks';
 import { vendePorTira } from './carrito';
 import { nombreEmpaque } from '@/features/productos/empaques';
 import type { ProductoVenta } from './types';
-import { esRepuestos } from '@/features/tienda/perfil';
+import { esRepuestos, iconoProducto } from '@/features/tienda/perfil';
+import { DetalleResultado } from '@/rubros/repuestos/DetalleResultado';
 
 interface Props {
   /** Agregar el producto por unidad. El segundo argumento pide el empaque. */
   onAgregar: (producto: ProductoVenta, porTira?: boolean) => void;
   /** Cambia cada vez que hay que volver a poner el foco en el buscador (ej: venta nueva). */
   enfocar: number;
+  /** De dónde se buscan los productos: la caja o las cotizaciones (mismo resultado, otro permiso). */
+  origen?: OrigenBusqueda;
+  /** false = sin los botones de unidad/empaque (cotizaciones). */
+  conEmpaques?: boolean;
 }
 
-// Buscador de la caja:
-// - Cada medicamento muestra sus lotes: el que vence primero va adelante y, si está por vencer, en rojo.
-// - Enter (o el lector de código de barras) agrega el lote que vence primero.
-// - Clic en un lote agrega ese lote.
-export function BuscadorProductos({ onAgregar, enfocar }: Props) {
+// Buscador de la caja y de las cotizaciones:
+// - Enter (o el lector de código de barras) agrega el producto resaltado o el de código exacto.
+// - Los productos que se venden por empaque muestran un botón para la unidad y otro para el empaque.
+// - En Repuestos cada fila muestra parte, OEM, estante y vehículos compatibles, y debajo de la pieza
+//   encontrada aparecen sus equivalentes (con su stock), para venderlas sin salir de la pantalla.
+export function BuscadorProductos({ onAgregar, enfocar, origen = 'ventas', conEmpaques = true }: Props) {
   const [texto, setTexto] = useState('');
-  const [indice, setIndice] = useState(0);
+  // null = el resaltado por defecto (ver `preferido`); un número = el que eligió el vendedor.
+  const [elegido, setIndice] = useState<number | null>(null);
   const [abierto, setAbierto] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const q = useDebounce(texto.trim(), 200);
-  const { data: resultados = [], isFetching } = useBuscarProductosVenta(q);
+  const { data: resultados = [], isFetching } = useBuscarProductosVenta(q, origen);
+  // Si lo encontrado está agotado y tiene un equivalente con stock (Repuestos), se resalta ese:
+  // Enter agrega la pieza que sí se puede vender.
+  const conStock = resultados[0]?.existencia <= 0 ? resultados.findIndex((p) => p.equivalenteDe && p.existencia > 0) : -1;
+  const indice = elegido ?? Math.max(conStock, 0);
 
   useEffect(() => inputRef.current?.focus(), [enfocar]);
+
 
   // Deja el buscador limpio y con el foco, listo para el siguiente escaneo.
   const limpiar = () => {
     setTexto('');
     setAbierto(false);
-    setIndice(0);
+    setIndice(null);
     inputRef.current?.focus();
   };
 
@@ -48,7 +60,7 @@ export function BuscadorProductos({ onAgregar, enfocar }: Props) {
     // Si los resultados en pantalla son de este mismo texto, usar el resaltado.
     if (q === termino && resultados.length) return agregar(resultados[Math.min(indice, resultados.length - 1)]);
     // Lector de código de barras: es más rápido que la búsqueda con demora, se consulta al instante.
-    const encontrados = await ventasApi.buscarProductos(termino);
+    const encontrados = await ventasApi.buscarProductos(termino, undefined, origen);
     const exacto = encontrados.find((p) => p.coincidenciaExacta) ?? (encontrados.length === 1 ? encontrados[0] : undefined);
     if (exacto) agregar(exacto);
     else if (encontrados.length === 0) {
@@ -73,11 +85,11 @@ export function BuscadorProductos({ onAgregar, enfocar }: Props) {
           onChange={(e) => {
             setTexto(e.target.value);
             setAbierto(true);
-            setIndice(0);
+            setIndice(null);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'ArrowDown') { e.preventDefault(); setIndice((i) => Math.min(i + 1, resultados.length - 1)); }
-            if (e.key === 'ArrowUp') { e.preventDefault(); setIndice((i) => Math.max(i - 1, 0)); }
+            if (e.key === 'ArrowDown') { e.preventDefault(); setIndice(Math.min(indice + 1, resultados.length - 1)); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); setIndice(Math.max(indice - 1, 0)); }
             if (e.key === 'Enter') { e.preventDefault(); void alPresionarEnter(); }
             if (e.key === 'Escape') setAbierto(false);
           }}
@@ -101,22 +113,31 @@ export function BuscadorProductos({ onAgregar, enfocar }: Props) {
                 role="option"
                 aria-selected={i === indice}
                 aria-disabled={agotado}
-                className={`resultado-producto${i === indice ? ' resaltado' : ''}${agotado ? ' bloqueado' : ''}`}
+                className={`resultado-producto${i === indice ? ' resaltado' : ''}${agotado ? ' bloqueado' : ''}${p.equivalenteDe ? ' resultado-equivalente' : ''}`}
                 onMouseEnter={() => setIndice(i)}
                 onMouseDown={(e) => { e.preventDefault(); agregar(p); }}
               >
                 <div className="resultado-fila">
                   <span className="resultado-foto" aria-hidden="true">
-                    {p.imagen ? <img src={p.imagen} alt="" /> : <i className="ace-icon fa fa-medkit" />}
+                    {p.imagen ? <img src={p.imagen} alt="" /> : <i className={`ace-icon fa fa-${iconoProducto()}`} />}
                   </span>
                   <span className="resultado-info">
                     <strong className="resultado-nombre">{p.descripcion}</strong>
                     {p.presentacion && <span className="text-muted"> {p.presentacion}</span>}
-                    {p.nombreGenerico && <span className="blue"> · {p.nombreGenerico}</span>}
-                    <small className="resultado-meta">
-                      <span className="resultado-codigo">{p.codigo}</span>
-                      {p.laboratorio && <span className="resultado-lab">{p.laboratorio}</span>}
-                    </small>
+                    {p.repuesto ? (
+                      <>
+                        <small className="resultado-meta"><span className="resultado-codigo">{p.codigo}</span></small>
+                        <DetalleResultado r={p.repuesto} equivalenteDe={p.equivalenteDe} />
+                      </>
+                    ) : (
+                      <>
+                        {p.nombreGenerico && <span className="blue"> · {p.nombreGenerico}</span>}
+                        <small className="resultado-meta">
+                          <span className="resultado-codigo">{p.codigo}</span>
+                          {p.laboratorio && <span className="resultado-lab">{p.laboratorio}</span>}
+                        </small>
+                      </>
+                    )}
                   </span>
                   <span className="resultado-stock">
                     {agotado ? (
@@ -134,7 +155,7 @@ export function BuscadorProductos({ onAgregar, enfocar }: Props) {
                     )}
                   </span>
                 </div>
-                {vendePorTira(p) && !agotado && (
+                {conEmpaques && vendePorTira(p) && !agotado && (
                   <div className="resultado-lotes">
                     <button type="button" className="chip-lote chip-ok chip-sugerido" title="Agregar una unidad"
                       onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); onAgregar(p, false); limpiar(); }}>

@@ -6,18 +6,11 @@ import { perfil } from '@/features/tienda/perfil';
 import { useAuth } from '../auth/AuthContext';
 import { configuracionApi } from '../configuracion/api';
 import type { Servicio } from '../servicios/api';
+import { BuscadorProductos } from '../ventas/BuscadorProductos';
+import type { ProductoVenta } from '../ventas/types';
 import './cotizaciones.css';
 
 type Cliente = { id: number; nombre: string };
-type Producto = {
-  id: number;
-  descripcion: string;
-  codigo: string;
-  precioCentavos: number;
-  existencia: number;
-  laboratorio: string;
-  nombreGenerico: string;
-};
 type Linea = {
   productoId?: number;
   servicioId?: number;
@@ -25,6 +18,8 @@ type Linea = {
   cantidad: number;
   precioCentavos: number;
   descuentoCentavos: number;
+  /** Stock del producto cuando se agregó o se leyó la cotización (null/undefined = servicio o desconocido). */
+  existencia?: number | null;
 };
 type Documento = {
   revision: number;
@@ -44,6 +39,31 @@ const bs = (n: number) => (n / 100).toFixed(2);
 const neto = (l: Linea) => l.cantidad * l.precioCentavos - l.descuentoCentavos;
 const fecha = (s: string) => new Date(s).toLocaleDateString('es-BO');
 const numero = (id: number) => 'COT-' + String(id).padStart(6, '0');
+/** Unidades que faltan para cubrir la línea con el stock actual (0 = alcanza o no aplica). */
+const faltante = (l: Linea) => (l.productoId && l.existencia != null && l.cantidad > l.existencia ? l.cantidad - l.existencia : 0);
+
+/** Aviso de stock por línea: se ve al cotizar, antes de que el cliente llegue a la caja. */
+function AvisoStock({ l }: { l: Linea }) {
+  const falta = faltante(l);
+  if (!falta) return null;
+  return (
+    <span className="label label-warning arrowed-in-right" title={`Hay ${l.existencia} en stock`}>
+      <i className="ace-icon fa fa-exclamation-triangle" aria-hidden="true" />{' '}
+      {l.existencia === 0 ? 'Sin stock' : `Faltan ${falta}`}
+    </span>
+  );
+}
+/** Mensaje general cuando alguna línea no alcanza. */
+function AlertaStock({ lineas, texto }: { lineas: Linea[]; texto: string }) {
+  const sinStock = lineas.filter((l) => faltante(l) > 0);
+  if (!sinStock.length) return null;
+  return (
+    <div className="alert alert-warning aviso-stock-cotizacion" role="status">
+      <i className="ace-icon fa fa-exclamation-triangle" aria-hidden="true" /> {texto}{' '}
+      <strong>{sinStock.map((l) => l.descripcion).join(', ')}</strong>
+    </div>
+  );
+}
 
 function useBuscar<T>(ruta: string, q: string, enabled = true) {
   return useQuery({
@@ -63,11 +83,10 @@ export function CotizacionesPage() {
     queryFn: () => http<Documento[]>('/cotizaciones?q=' + encodeURIComponent(filtro) + (antes ? '&antes=' + antes : '')),
   });
   const tienda = useQuery({ queryKey: ['marca-cotizacion'], queryFn: configuracionApi.obtener }).data;
-  const [q, buscar] = useState('');
+  const [enfocar, reenfocar] = useState(0);
   const [nombre, filtrar] = useState('');
   const [cliente, elegir] = useState<Cliente>({ id: 1, nombre: 'Público general' });
   const clientes = useBuscar<Cliente>('clientes', nombre, !!nombre);
-  const productos = useBuscar<Producto>('productos', q, !!q);
   const servicios = useQuery({
     queryKey: ['servicios'],
     queryFn: () => http<Servicio[]>('/servicios'),
@@ -88,7 +107,17 @@ export function CotizacionesPage() {
     const i = lineas.findIndex((x) => (l.productoId ? x.productoId === l.productoId : x.servicioId === l.servicioId));
     if (i === -1) poner([...lineas, l]);
     else editar(i, { cantidad: lineas[i].cantidad + 1 });
-    buscar('');
+  }
+  function agregarProducto(p: ProductoVenta) {
+    agregar({
+      productoId: p.id,
+      descripcion: p.codigo + ' · ' + p.descripcion,
+      precioCentavos: p.precioCentavos,
+      cantidad: 1,
+      descuentoCentavos: 0,
+      existencia: p.existencia,
+    });
+    reenfocar((n) => n + 1);
   }
   async function enviar(ruta: string, body: object) {
     if (ocupado) return;
@@ -192,33 +221,9 @@ export function CotizacionesPage() {
               {c.nombre}
             </button>
           ))}
-        <input
-          className="form-control"
-          maxLength={100}
-          value={q}
-          onChange={(e) => buscar(e.target.value)}
-          placeholder="Buscar producto por código, nombre o referencia"
-        />
-        {q &&
-          productos.data?.map((p) => (
-            <button
-              className="btn-enlace resultado"
-              key={p.id}
-              onClick={() =>
-                agregar({
-                  productoId: p.id,
-                  descripcion: p.codigo + ' · ' + p.descripcion,
-                  precioCentavos: p.precioCentavos,
-                  cantidad: 1,
-                  descuentoCentavos: 0,
-                })
-              }
-            >
-              {p.codigo} · {p.descripcion} {p.laboratorio} {p.nombreGenerico} · Bs {bs(p.precioCentavos)} · Stock{' '}
-              {p.existencia}
-            </button>
-          ))}
-        {q && productos.data?.length === 0 && <p>Sin coincidencias</p>}
+        <div className="buscador-cotizacion">
+          <BuscadorProductos origen="cotizaciones" conEmpaques={false} enfocar={enfocar} onAgregar={agregarProducto} />
+        </div>
         {perfil.servicios && (
           <select
             className="form-control"
@@ -258,7 +263,9 @@ export function CotizacionesPage() {
             <tbody>
               {lineas.map((l, i) => (
                 <tr key={l.productoId ? 'p' + l.productoId : 's' + l.servicioId}>
-                  <td>{l.descripcion}</td>
+                  <td>
+                    {l.descripcion} <AvisoStock l={l} />
+                  </td>
                   <td>
                     <input
                       aria-label="Cantidad"
@@ -310,6 +317,7 @@ export function CotizacionesPage() {
           value={nota}
           onChange={(e) => anotar(e.target.value)}
         />
+        <AlertaStock lineas={lineas} texto="No hay stock suficiente de:" />
         <h4>Total Bs {bs(total)}</h4>
         <button className="btn btn-sm btn-default" disabled={ocupado || !lineas.length} onClick={() => guardar(true)}>
           Guardar borrador
@@ -318,7 +326,7 @@ export function CotizacionesPage() {
           Emitir cotización
         </button>
       </Widget>
-      {(error || lista.error || productos.error || clientes.error) && (
+      {(error || lista.error || clientes.error) && (
         <div role="alert" className="alert alert-danger">
           {error || 'No se pudo completar la consulta'}
         </div>
@@ -386,7 +394,14 @@ export function CotizacionesPage() {
               <tbody>
                 {doc.detalles.map((l, i) => (
                   <tr key={i}>
-                    <td>{l.descripcion}</td>
+                    <td>
+                      {l.descripcion}{' '}
+                      {['BORRADOR', 'PENDIENTE', 'APROBADA'].includes(doc.estado) && (
+                        <span className="hidden-print">
+                          <AvisoStock l={l} />
+                        </span>
+                      )}
+                    </td>
                     <td>{l.cantidad}</td>
                     <td>{bs(l.precioCentavos)}</td>
                     <td>{bs(l.descuentoCentavos)}</td>
@@ -451,6 +466,9 @@ export function CotizacionesPage() {
             <button className="btn btn-sm btn-default" disabled={ocupado} onClick={() => cambiar('ANULADA')}>
               Anular
             </button>
+          )}
+          {['PENDIENTE', 'APROBADA'].includes(doc.estado) && (
+            <AlertaStock lineas={doc.detalles} texto="Hoy no alcanza el stock para cobrar esta cotización:" />
           )}
           {doc.estado === 'APROBADA' && puede('nueva_venta') && (
             <div>

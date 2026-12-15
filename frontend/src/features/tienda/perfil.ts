@@ -24,3 +24,11 @@ export async function cargarPerfil() {
 export function esRepuestos() {
   return perfil.rubro === 'REPUESTOS';
 }
+/** Ícono Font Awesome (sin "fa-") de un producto sin foto y de los totales de productos. */
+export function iconoProducto() {
+  return esRepuestos() ? 'cog' : 'medkit';
+}
+/** Lotes y vencimientos a la vista: en Repuestos solo si la tienda activó Vencimientos (los lotes siguen por dentro). */
+export function muestraLotes() {
+  return !esRepuestos() || perfil.vencimientos;
+}

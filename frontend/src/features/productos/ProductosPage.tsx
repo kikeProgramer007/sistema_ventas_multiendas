@@ -1,4 +1,5 @@
 import {FiltrosFarmacia} from '@/rubros/farmacia/FiltrosFarmacia';
+import { iconoProducto } from '@/features/tienda/perfil';
 import {esRepuestos} from '@/features/tienda/perfil';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -69,7 +70,7 @@ export function ProductosPage() {
   return (
     <>
       <div className="infobox-container fila-indicadores">
-        <Infobox color="blue" icono="medkit" valor={r?.total} titulo="Productos activos" ayuda="Todos los productos. Clic para quitar filtros." activo={sinFiltros} onClick={() => alternar(undefined)} />
+        <Infobox color="blue" icono={iconoProducto()} valor={r?.total} titulo="Productos activos" ayuda="Todos los productos. Clic para quitar filtros." activo={sinFiltros} onClick={() => alternar(undefined)} />
         <Infobox color="grey" icono="times-circle" valor={r?.agotados} titulo="Agotados" ayuda="Sin stock. Clic para filtrar." activo={indicador('agotados')} onClick={() => alternar('agotados')} />
         <Infobox color="orange" icono="exclamation-triangle" valor={r?.stockBajo} titulo="Stock bajo" ayuda="En o bajo el mínimo. Clic para filtrar." activo={indicador('stock_bajo')} onClick={() => alternar('stock_bajo')} />
       </div>

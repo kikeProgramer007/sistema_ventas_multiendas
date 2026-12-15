@@ -45,3 +45,7 @@
     break-inside: avoid;
   }
 }
+.cotiza .buscador-cotizacion { margin: 6px 0 8px; }
+.cotiza .buscador-cotizacion .form-control { margin: 0; }
+.cotiza td .label { white-space: nowrap; }
+.cotiza .aviso-stock-cotizacion { margin: 8px 0; padding: 8px 12px; }
