@@ -29,26 +29,15 @@ interface Props {
   onCantidad: (clave: string, cantidad: number) => void;
   onDescuento: (clave: string, descuento: string) => void;
   onQuitar: (clave: string) => void;
-  /** Botones a la derecha del título (ej. Vaciar). */
-  acciones?: ReactNode;
   /** Texto bajo "Aún no agregaste productos." */
   ayudaVacio: ReactNode;
 }
 
 // Ítems elegidos en el panel derecho (Nueva venta y Cotizaciones): foto, nombre, cantidad, descuento y total.
-export function ItemsSeleccionados({ filas, onCantidad, onDescuento, onQuitar, acciones, ayudaVacio }: Props) {
+export function ItemsSeleccionados({ filas, onCantidad, onDescuento, onQuitar, ayudaVacio }: Props) {
   const [foto, setFoto] = useState<{ src: string; titulo: string } | null>(null);
   return (
     <>
-      <div className="sel-items-titulo">
-        <span>
-          <i className="ace-icon fa fa-list-ul" aria-hidden="true" /> Ítems seleccionados
-        </span>
-        <div className="sel-items-acciones">
-          <span className="badge badge-info">{filas.length}</span>
-          {acciones}
-        </div>
-      </div>
       {filas.length === 0 ? (
         <div className="sel-items-vacio">
           <i className="ace-icon fa fa-shopping-basket" aria-hidden="true" />

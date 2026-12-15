@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { perfil } from '@/features/tienda/perfil';
 import { InputMonto } from '@/shared/components/InputMonto';
 import { repartirPago, type Totales } from './carrito';
@@ -19,6 +20,8 @@ interface Props {
   cobrando: boolean;
   onCobrar: () => void;
   hayLineas: boolean;
+  /** Botón a la izquierda de Cobrar (ej. Vaciar, solo ícono). */
+  accionIzquierda?: ReactNode;
   /** Sin cliente, resumen ni total: los muestra el panel de ítems seleccionados (Nueva venta). */
   compacto?: boolean;
 }
@@ -41,7 +44,7 @@ export function PanelCobro(props: Props) {
   const falta = conEfectivo && recibido.trim() !== '' && recibidoCentavos !== null && recibidoCentavos < reparto.efectivo;
   const cambio = conEfectivo && recibido.trim() !== '' && recibidoCentavos !== null && !falta ? recibidoCentavos - reparto.efectivo : null;
   const puedeCobrar =
-    props.hayLineas && !totales.hayErrores && reparto.error === null && (!conEfectivo || (recibidoValido && !falta)) && !props.cobrando;
+    props.hayLineas && !totales.hayErrores && reparto.error === null && (!conEfectivo || (recibido.trim() !== '' && recibidoValido && !falta)) && !props.cobrando;
   // Billetes que alcanzan para pagar la parte en efectivo (dos opciones, junto a "Exacto").
   const sugeridos = BILLETES.filter((b) => b * 100 > reparto.efectivo).slice(0, 2);
   const recibidoActual = recibidoCentavos;
@@ -197,17 +200,20 @@ export function PanelCobro(props: Props) {
         </div>
       )}
 
-      <button type="button" className="btn btn-success btn-block btn-cobrar" disabled={!puedeCobrar} onClick={props.onCobrar}>
-        {props.cobrando ? (
-          <>
-            <i className="ace-icon fa fa-spinner fa-spin" aria-hidden="true" /> Registrando…
-          </>
-        ) : (
-          <>
-            <i className="ace-icon fa fa-check" aria-hidden="true" /> Cobrar Bs {aMonto(totales.total)} <kbd>F9</kbd>
-          </>
-        )}
-      </button>
+      <div className={props.accionIzquierda ? "cobro-botones" : undefined}>
+        {props.accionIzquierda}
+        <button type="button" className="btn btn-success btn-block btn-cobrar" disabled={!puedeCobrar} onClick={props.onCobrar}>
+          {props.cobrando ? (
+            <>
+              <i className="ace-icon fa fa-spinner fa-spin" aria-hidden="true" /> Registrando…
+            </>
+          ) : (
+            <>
+              <i className="ace-icon fa fa-check" aria-hidden="true" /> Confirmar cobro
+            </>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,55 @@
+/* Barra "Cobrar · F9" al pie del panel de Nueva venta (con Vaciar a la izquierda). */
+.venta-abrir-cobro { display: flex; align-items: stretch; gap: 6px; position: sticky; bottom: 0; z-index: 3; padding-top: 8px; padding-bottom: 8px; background: var(--c-superficie); }
+.venta-abrir-cobro > .tooltip-ancla { display: flex; }
+.pharmacy-app .venta-abrir-cobro .btn-vaciar-accion { min-height: 40px; }
+.pharmacy-app .venta-abrir-cobro .btn-abrir-cobro { flex: 1 1 auto; width: auto; height: 40px; margin: 0; font-size: 16px; font-weight: 600; border-radius: 4px !important; }
+
+/* Modal "Cobrar venta": compacto, igual en tablet, laptop y PC. */
+.modal-raiz .venta-modal-cobro { width: min(440px, calc(100% - 16px)); margin: max(8px, 6vh) auto; }
+.venta-modal-cobro .modal-content { max-height: calc(100dvh - 16px); display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; }
+.venta-modal-cobro .modal-header { padding: 9px 14px; background: var(--c-primario); }
+.venta-modal-cobro .modal-header :is(.modal-title, .close) { color: #fff; opacity: 1; }
+.venta-modal-cobro .modal-title { font-size: 16px; }
+.venta-modal-cobro .modal-body { padding: 12px 14px 14px; overflow-y: auto; }
+
+/* Total a cobrar: franja clara con el monto en azul. */
+.pharmacy-app .venta-modal-cobro .cobro-total {
+  display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; padding: 8px 12px;
+  border-radius: 4px; background: var(--c-menu-activo, #e8f1f8); color: var(--c-texto);
+}
+.pharmacy-app .venta-modal-cobro .cobro-total span { color: var(--c-texto); font-size: 15px; font-weight: 700; }
+.pharmacy-app .venta-modal-cobro .cobro-total strong { color: var(--c-primario); font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+
+.pharmacy-app .venta-modal-cobro .panel-cobro { padding: 0; }
+.pharmacy-app .venta-modal-cobro .panel-cobro > .cobro-seccion { margin-bottom: 10px; }
+/* Las pestañas de pago se explican solas: sin la etiqueta "Forma de pago". */
+.pharmacy-app.tema-compacto .venta-modal-cobro .cobro-seccion > .cobro-etiqueta { display: none; }
+.pharmacy-app .venta-modal-cobro .metodos-cobro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pharmacy-app .venta-modal-cobro .metodo-cobro { height: 34px; border-radius: 4px; font-size: 13px; }
+.pharmacy-app .venta-modal-cobro .metodo-cobro-marca { display: none; }
+
+.pharmacy-app .venta-modal-cobro .cobro-montos { margin-bottom: 0; }
+.pharmacy-app .venta-modal-cobro .cobro-fila { grid-template-columns: minmax(0, 1fr) 150px; padding: 3px 0; border-bottom: 0; }
+.pharmacy-app.tema-compacto .venta-modal-cobro .cobro-fila .form-control { height: 32px; font-size: 14px; }
+.pharmacy-app .venta-modal-cobro .cobro-calculado { padding: 5px 10px; }
+.pharmacy-app .venta-modal-cobro .cobro-qr { margin: 0 0 4px; padding: 7px 10px; }
+
+/* Exacto y billetes sugeridos: botones chicos alineados a la derecha, bajo el campo. */
+.pharmacy-app .venta-modal-cobro .panel-cobro .billetes { display: flex; justify-content: flex-end; gap: 6px; margin: 4px 0 8px; }
+.pharmacy-app .venta-modal-cobro .billete { height: 28px; min-width: 64px; padding: 0 10px; border-radius: 4px; font-size: 13px; border-color: var(--c-primario); color: var(--c-primario); background: var(--c-superficie); }
+.pharmacy-app .venta-modal-cobro .billete.activo { border-width: 1px; background: var(--c-primario); color: #fff; }
+
+/* Cambio: una franja baja. */
+.pharmacy-app .venta-modal-cobro .panel-cobro .cobro-cambio { padding: 7px 12px; border-radius: 4px; background: var(--c-menu-activo, #e8f1f8); }
+.pharmacy-app .venta-modal-cobro .panel-cobro .cobro-cambio span { font-size: 14px; }
+.pharmacy-app .venta-modal-cobro .panel-cobro .cobro-cambio strong { font-size: 20px; color: var(--c-primario); }
+.pharmacy-app .venta-modal-cobro .panel-cobro .cobro-falta { background: rgba(209, 91, 71, 0.12); }
+.pharmacy-app .venta-modal-cobro .panel-cobro .cobro-falta strong { color: #c1453a; }
+
+/* Volver a la venta | Confirmar cobro */
+.venta-modal-cobro .cobro-botones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; margin-top: 12px; }
+.pharmacy-app.tema-compacto .venta-modal-cobro .cobro-botones .btn { height: 38px; margin: 0; padding: 0 10px; font-size: 14px; font-weight: 600; border-radius: 4px !important; white-space: nowrap; }
+.pharmacy-app.tema-compacto .venta-modal-cobro .panel-cobro .btn-cobrar { height: 38px; font-size: 15px; }
+
+html.modo-oscuro .venta-modal-cobro .cobro-total,
+html.modo-oscuro .venta-modal-cobro .panel-cobro .cobro-cambio { background: var(--o-superficie-2); }

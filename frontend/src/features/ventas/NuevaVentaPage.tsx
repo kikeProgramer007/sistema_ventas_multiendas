@@ -1,3 +1,5 @@
+import { Modal } from '@/shared/components/Modal';
+import './cobro-modal.css';
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { ApiError } from '@/shared/api/http';
 import { ventasApi } from './api';
@@ -57,6 +59,8 @@ export function NuevaVentaPage() {
   const [cierre, setCierre] = useState<TurnoCaja | null>(null);
   const queryClient = useQueryClient();
   const totales = calcularTotales(lineas);
+  const [cobroAbierto, setCobroAbierto] = useState(false);
+  const puedeAbrirCobro = !!turno.data && !turno.isError && !!lineas.length && !totales.hayErrores && !ventaHecha && !registrar.isPending;
   const [modo, elegirModo] = useModoProductos('ventas.modo', () => setEnfocar((n) => n + 1));
 
   const reiniciar = useCallback(() => {
@@ -86,11 +90,13 @@ export function NuevaVentaPage() {
     if (recibidoCentavos !== null && recibidoCentavos < reparto.efectivo) return;
     try {
       const venta = await registrar.mutateAsync(aPayload(lineas, cliente.id, { metodo, qr: reparto.qr, recibido: recibidoCentavos }));
+      setCobroAbierto(false);
       setVentaHecha(venta);
     } catch (error) {
       // Cambió un precio (u otra caja vendió el stock): traer datos frescos de los productos del carrito.
       if (error instanceof ApiError && error.codigo === 'CAJA_CERRADA') {
         // La caja se cerró (ej: desde otra pestaña): pedir abrirla otra vez, sin perder el carrito.
+        setCobroAbierto(false);
         queryClient.setQueryData(turnoKeys.actual, null);
       } else if (error instanceof ApiError && error.status === 409) void refrescarCarrito();
       notificar.error(error);
@@ -102,7 +108,7 @@ export function NuevaVentaPage() {
     const alTecla = (e: KeyboardEvent) => {
       if (e.key === 'F9') {
         e.preventDefault();
-        if (!ventaHecha) void cobrar();
+        if (puedeAbrirCobro && !e.repeat && !document.querySelector('[aria-modal=true], .swal2-container')) setCobroAbierto(true);
       }
       if (e.key === 'Enter' && ventaHecha && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
@@ -111,7 +117,7 @@ export function NuevaVentaPage() {
     };
     window.addEventListener('keydown', alTecla);
     return () => window.removeEventListener('keydown', alTecla);
-  }, [cobrar, reiniciar, ventaHecha]);
+  }, [puedeAbrirCobro, reiniciar, ventaHecha]);
 
   const agregarProducto = (producto: ProductoVenta, porTira = false) => {
     if (!alcanza(producto, lineas, porTira)) {
@@ -257,10 +263,12 @@ export function NuevaVentaPage() {
           <div className="sel-panel">
             <Widget titulo="Nueva venta" icono="shopping-cart" className="widget-cobro sel-widget" sinRelleno>
               <div className="sel-seccion sel-cliente">
-                <span className="cobro-etiqueta">
+                <label className="cobro-etiqueta" htmlFor="cliente-venta">
                   <i className="ace-icon fa fa-user" aria-hidden="true" /> Cliente
-                </span>
-                <SelectorCliente cliente={cliente} onCambiar={setCliente} />
+                </label>
+                <div className="sel-cliente-campo">
+                  <SelectorCliente cliente={cliente} onCambiar={setCliente} />
+                </div>
               </div>
               <ItemsSeleccionados
                 filas={filas}
@@ -268,18 +276,6 @@ export function NuevaVentaPage() {
                 onDescuento={(clave, descuento) => despachar({ tipo: 'descuento', clave, descuento })}
                 onQuitar={(clave) => despachar({ tipo: 'quitar', clave })}
                 ayudaVacio={<>Escanéalos o elígelos del {modo === 'catalogo' ? 'catálogo' : 'buscador'} de la izquierda.</>}
-                acciones={
-                  <Tooltip texto="Quitar todos los ítems" posicion="left">
-                    <button
-                      type="button"
-                      className="btn btn-xs btn-white btn-danger btn-vaciar"
-                      disabled={lineas.length === 0 || registrar.isPending}
-                      onClick={() => void vaciar()}
-                    >
-                      <i className="ace-icon fa fa-trash-o" aria-hidden="true" /> Vaciar
-                    </button>
-                  </Tooltip>
-                }
               />
               <TotalesSeleccion
                 unidades={totales.unidades}
@@ -288,9 +284,32 @@ export function NuevaVentaPage() {
                 total={totales.total}
                 servicios={perfil.servicios ? totales.servicios : undefined}
                 etiquetaTotal="Total a cobrar"
+                compacto
               />
-              <div className="sel-seccion">
-                <PanelCobro
+              <div className="sel-seccion venta-abrir-cobro">
+                <Tooltip texto="Vaciar: quitar todos los ítems">
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-vaciar-accion"
+                    aria-label="Vaciar: quitar todos los ítems"
+                    disabled={lineas.length === 0 || registrar.isPending}
+                    onClick={() => void vaciar()}
+                  >
+                    <i className="ace-icon fa fa-trash-o" aria-hidden="true" />
+                  </button>
+                </Tooltip>
+                <button type="button" className="btn btn-success btn-block btn-abrir-cobro" disabled={!puedeAbrirCobro} onClick={() => setCobroAbierto(true)}>
+                  <i className="ace-icon fa fa-check" aria-hidden="true" /> Cobrar <kbd>F9</kbd>
+                </button>
+              </div>
+            </Widget>
+          </div>
+        </div>
+
+        {cobroAbierto && <Modal abierto titulo="Cobrar venta" icono="database" classNameDialogo="venta-modal-cobro"
+          ocupado={registrar.isPending} onCerrar={() => setCobroAbierto(false)}>
+          <div className="cobro-total"><span>Total a cobrar</span><strong>Bs {aMonto(totales.total)}</strong></div>
+          <PanelCobro
                   compacto
                   totales={totales}
                   cliente={cliente}
@@ -304,12 +323,9 @@ export function NuevaVentaPage() {
                   cobrando={registrar.isPending}
                   onCobrar={() => void cobrar()}
                   hayLineas={lineas.length > 0}
+                  accionIzquierda={<button type="button" className="btn btn-white btn-default" disabled={registrar.isPending} onClick={() => setCobroAbierto(false)}>← Volver a la venta</button>}
                 />
-              </div>
-            </Widget>
-          </div>
-        </div>
-
+        </Modal>}
         {ventaHecha && <VentaExitosaModal venta={ventaHecha} onNuevaVenta={reiniciar} />}
       </div>
     </>

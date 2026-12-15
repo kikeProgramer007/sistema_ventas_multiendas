@@ -306,10 +306,12 @@ export function CotizacionesPage() {
 
             >
               <div className="sel-seccion sel-cliente">
-                <span className="cobro-etiqueta">
+                <label className="cobro-etiqueta" htmlFor="cliente-venta">
                   <i className="ace-icon fa fa-user" aria-hidden="true" /> Cliente
-                </span>
-                <SelectorCliente origen="cotizaciones" cliente={cliente} onCambiar={elegir} />
+                </label>
+                <div className="sel-cliente-campo">
+                  <SelectorCliente origen="cotizaciones" cliente={cliente} onCambiar={elegir} />
+                </div>
               </div>
 
               <ItemsSeleccionados
@@ -343,15 +345,9 @@ export function CotizacionesPage() {
                 onDescuento={(clave, descuento) => editar(clave, { descuento })}
                 onQuitar={(clave) => poner((ls) => ls.filter((x) => x.clave !== clave))}
                 ayudaVacio={<>Elígelos del {modo === 'catalogo' ? 'catálogo' : 'buscador'} de la izquierda.</>}
-                acciones={
-                  <Tooltip texto={edicion ? 'Cancelar la edición' : 'Quitar todos los ítems'} posicion="left">
-                    <button type="button" className="btn btn-xs btn-white btn-danger btn-vaciar" disabled={!lineas.length && !edicion} onClick={limpiar}>
-                      <i className={`ace-icon fa fa-${edicion ? 'times' : 'trash-o'}`} aria-hidden="true" /> {edicion ? 'Cancelar' : 'Vaciar'}
-                    </button>
-                  </Tooltip>
-                }
               />
-              <TotalesSeleccion unidades={unidades} subtotal={total + descuentos} descuentos={descuentos} total={total} etiquetaTotal="Total cotizado" />
+              <TotalesSeleccion unidades={unidades} subtotal={total + descuentos} descuentos={descuentos} total={total} etiquetaTotal="Total cotizado"
+              />
 
               <div className="sel-seccion cot-condiciones">
                 <div className="cot-validez">
@@ -395,6 +391,12 @@ export function CotizacionesPage() {
                   </div>
                 )}
                 <div className="cot-botones">
+                  <Tooltip texto={edicion ? 'Cancelar la edición' : 'Vaciar: quitar todos los ítems'}>
+                    <button type="button" className="btn btn-danger btn-vaciar-accion" aria-label={edicion ? 'Cancelar la edición' : 'Vaciar: quitar todos los ítems'}
+                      disabled={!lineas.length && !edicion} onClick={limpiar}>
+                      <i className={`ace-icon fa fa-${edicion ? 'times' : 'trash-o'}`} aria-hidden="true" />
+                    </button>
+                  </Tooltip>
                   <button
                     type="button"
                     className="btn btn-white btn-default btn-borrador"

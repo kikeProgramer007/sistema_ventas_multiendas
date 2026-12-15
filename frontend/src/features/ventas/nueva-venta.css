@@ -1,21 +1,22 @@
-/* Nueva venta: el panel derecho lleva además el cobro. La lista de ítems tiene un alto fijo cómodo
-   (unas 4-5 filas en laptop 1366x768 y tablet; crece en monitores altos) y el cobro es compacto;
-   si la pantalla es baja, el panel baja por dentro para llegar a "Cobrar" (o F9). */
-.nueva-venta { --sel-items-alto: clamp(240px, calc(100dvh - 420px), 560px); --sel-panel-top: 8px; }
-.nueva-venta .sel-items { min-height: min(240px, var(--sel-items-alto)); }
+/* Nueva venta: el cobro va en un modal, así que el panel derecho es cliente + ítems + una línea de
+   total + "Cobrar". La lista de ítems usa todo el alto que queda en pantalla (unas 6-7 filas en laptop
+   1366x768, más en PC) para ver la venta sin bajar. */
+.nueva-venta { --sel-items-alto: clamp(200px, calc(100dvh - 330px), 900px); --sel-panel-top: 8px; }
+.nueva-venta .sel-items { min-height: min(200px, var(--sel-items-alto)); }
 @media (max-width: 575px) { .nueva-venta .sel-items { min-height: 0; } }
 @media (min-width: 992px) {
   .nueva-venta .sel-panel { max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
 }
-.nueva-venta .sel-totales { padding: 6px 12px 8px; }
-.nueva-venta .sel-totales > div { padding: 1px 0; }
-.nueva-venta .sel-totales .sel-total { margin-top: 4px; padding: 7px 12px; }
-.nueva-venta .sel-totales .sel-total dd { font-size: 20px; }
-.nueva-venta .panel-cobro-compacto > .cobro-seccion { margin-bottom: 8px; }
-.nueva-venta .panel-cobro-compacto .cobro-montos { margin-bottom: 8px; }
-.nueva-venta .panel-cobro-compacto .billetes { margin-top: 4px; }
-.nueva-venta .panel-cobro-compacto .cobro-cambio { padding-top: 6px; padding-bottom: 6px; }
-.nueva-venta .panel-cobro-compacto .btn-cobrar { margin-bottom: 0; }
+
+/* Filas más bajas: foto chica, nombre en 2 líneas como máximo y controles de 26 px. */
+.nueva-venta .sel-cliente { padding-top: 6px; padding-bottom: 6px; }
+.nueva-venta .tabla-sel-items > tbody > tr > td { padding: 4px 6px; }
+.nueva-venta .tabla-sel-items > thead > tr > th { padding: 4px 6px; }
+.nueva-venta .sel-item-foto { flex-basis: 28px; width: 28px; height: 28px; }
+.nueva-venta .sel-item-texto { line-height: 1.2; }
+.nueva-venta .sel-item-texto strong { font-size: 12.5px; }
+.nueva-venta .sel-item-texto small { font-size: 11px; }
+.nueva-venta .sel-item-descuento { height: 26px !important; }
 
 /* Panel de venta más ancho en laptop y tablet horizontal para que las filas no se aprieten;
    el catálogo toma el resto y ajusta sus columnas solo. */
