@@ -4,7 +4,6 @@ import { http } from '@/shared/api/http';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { Paginacion } from '@/shared/components/Paginacion';
 import { SliderAce } from '@/shared/components/SliderAce';
-import { SpinnerAce } from '@/shared/components/SpinnerAce';
 import { Interruptor } from '@/shared/components/Interruptor';
 import { iconoProducto } from '@/features/tienda/perfil';
 import { aMonto } from '../ventas/dinero';
@@ -53,11 +52,14 @@ const POR_PAGINA = [12, 24, 48, 96];
 
 // Columnas y tamaño de imagen quedan guardados en este equipo (cada vendedor los ajusta a su pantalla).
 const CLAVE_VISTA = 'cotizaciones.catalogo';
-type Vista = { columnas: number; imagen: number; porPagina: number };
-const VISTA_INICIAL: Vista = { columnas: 4, imagen: 120, porPagina: 24 };
+type Vista = { columnas: number; porPagina: number };
+const VISTA_INICIAL: Vista = { columnas: 4, porPagina: 24 };
+const MIN_COLUMNAS = 3;
+const MAX_COLUMNAS = 8;
 function leerVista(): Vista {
   try {
-    return { ...VISTA_INICIAL, ...(JSON.parse(localStorage.getItem(CLAVE_VISTA) ?? '{}') as Partial<Vista>) };
+    const v = { ...VISTA_INICIAL, ...(JSON.parse(localStorage.getItem(CLAVE_VISTA) ?? '{}') as Partial<Vista>) };
+    return { columnas: Math.min(MAX_COLUMNAS, Math.max(MIN_COLUMNAS, Number(v.columnas) || VISTA_INICIAL.columnas)), porPagina: v.porPagina };
   } catch {
     return VISTA_INICIAL;
   }
@@ -214,18 +216,19 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
       )}
 
       <div className="catalogo-ajustes">
-        <label className="catalogo-ajuste" htmlFor="catalogo-columnas">
+        <div className="catalogo-ajuste catalogo-ajuste-columnas">
           <span>
             <i className="ace-icon fa fa-th" aria-hidden="true" /> Columnas
           </span>
-          <SpinnerAce id="catalogo-columnas" valor={vista.columnas} min={1} max={8} etiqueta="Columnas del catálogo" onCambiar={(columnas) => ajustarVista({ columnas })} />
-        </label>
-        <div className="catalogo-ajuste catalogo-ajuste-imagen">
-          <span>
-            <i className="ace-icon fa fa-picture-o" aria-hidden="true" /> Imagen
-          </span>
-          <SliderAce valor={vista.imagen} min={60} max={260} paso={10} unidad=" px" etiqueta="Tamaño de la imagen" onCambiar={(imagen) => ajustarVista({ imagen })} />
-          <small className="catalogo-ajuste-valor">{vista.imagen} px</small>
+          <SliderAce
+            valor={vista.columnas}
+            min={MIN_COLUMNAS}
+            max={MAX_COLUMNAS}
+            unidad=" columnas"
+            etiqueta="Columnas del catálogo"
+            onCambiar={(columnas) => ajustarVista({ columnas })}
+          />
+          <strong className="catalogo-ajuste-valor">{vista.columnas}</strong>
         </div>
         {hayFiltros && (
           <button type="button" className="btn btn-xs btn-white btn-warning catalogo-limpiar" onClick={limpiarFiltros}>
@@ -244,7 +247,7 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
       ) : (
         <div
           className={`catalogo-grilla${lista.isFetching ? ' catalogo-cargando' : ''}`}
-          style={{ '--catalogo-columnas': vista.columnas, '--catalogo-imagen': `${vista.imagen}px` } as CSSProperties}
+          style={{ '--catalogo-columnas': vista.columnas } as CSSProperties}
           aria-busy={lista.isFetching}
         >
           {datos?.datos.map((p) => {
@@ -279,8 +282,15 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
                   )}
                   <strong className="tarjeta-precio">Bs {aMonto(p.precioCentavos)}</strong>
                 </div>
-                <button type="button" className="btn btn-success btn-sm btn-block tarjeta-agregar" onClick={() => onAgregar(p)}>
-                  <i className="ace-icon fa fa-plus" aria-hidden="true" /> {agregados ? `Agregar otro (${agregados})` : 'Agregar'}
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm btn-block tarjeta-agregar"
+                  title={agregados ? `Ya hay ${agregados} en la cotización` : undefined}
+                  aria-label={`Agregar ${p.descripcion}${agregados ? ` (ya hay ${agregados})` : ''}`}
+                  onClick={() => onAgregar(p)}
+                >
+                  <i className="ace-icon fa fa-plus" aria-hidden="true" /> <span className="tarjeta-agregar-texto">Agregar</span>
+                  {agregados > 0 && <span className="badge tarjeta-agregados">{agregados}</span>}
                 </button>
               </article>
             );
