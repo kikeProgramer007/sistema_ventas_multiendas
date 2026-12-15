@@ -138,8 +138,24 @@ html.modo-oscuro .catalogo-busqueda .input-group-addon.catalogo-lupa { backgroun
 .catalogo-columnas .control-cantidad { max-width: 150px; }
 
 /* Menú de opciones de la tarjeta (arriba a la derecha) */
-.tarjeta-opciones { position: absolute; top: 4px; right: 4px; z-index: 3; }
-.tarjeta-opciones-boton { padding: 0 6px; line-height: 18px; border-radius: 3px !important; }
+.tarjeta-opciones { position: absolute; top: 2px; right: 2px; z-index: 3; }
+.tarjeta-opciones-boton {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #7f9db9;
+  font-size: 16px;
+  line-height: 26px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.tarjeta-opciones-boton:hover, .tarjeta-opciones-boton:focus-visible, .tarjeta-opciones.open .tarjeta-opciones-boton { background: rgba(127, 157, 185, 0.18); color: var(--c-primario); outline: 0; }
+html.modo-oscuro .tarjeta-opciones-boton { color: var(--o-texto-3); }
+html.modo-oscuro .tarjeta-opciones-boton:hover, html.modo-oscuro .tarjeta-opciones-boton:focus-visible, html.modo-oscuro .tarjeta-opciones.open .tarjeta-opciones-boton { background: rgba(255, 255, 255, 0.1); color: var(--o-texto); }
 .tarjeta-opciones .dropdown-menu { min-width: 190px; font-size: 13px; }
 .tarjeta-stock { max-width: calc(100% - 40px); }
 

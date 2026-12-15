@@ -4,6 +4,7 @@ import { http } from '@/shared/api/http';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { Paginacion } from '@/shared/components/Paginacion';
 import { ControlCantidad } from '@/shared/components/ControlCantidad';
+import { Tooltip } from '@/shared/components/Tooltip';
 import { FichaCatalogoModal } from './FichaCatalogoModal';
 import { Interruptor } from '@/shared/components/Interruptor';
 import { iconoProducto } from '@/features/tienda/perfil';
@@ -267,16 +268,18 @@ export function CatalogoProductos({ onAgregar, enCotizacion }: Props) {
             return (
               <article key={p.id} className={`tarjeta-catalogo${p.existencia > 0 ? '' : ' sin-stock'}`}>
                 <div className={`dropdown tarjeta-opciones${menu === p.id ? ' open' : ''}`}>
-                  <button
-                    type="button"
-                    className="btn btn-minier btn-white btn-default tarjeta-opciones-boton"
-                    aria-label={`Opciones de ${p.descripcion}`}
-                    aria-haspopup="menu"
-                    aria-expanded={menu === p.id}
-                    onClick={() => abrirMenu(menu === p.id ? undefined : p.id)}
-                  >
-                    <i className="ace-icon fa fa-ellipsis-v" aria-hidden="true" />
-                  </button>
+                  <Tooltip texto="Opciones" posicion="left">
+                    <button
+                      type="button"
+                      className="tarjeta-opciones-boton"
+                      aria-label={`Opciones de ${p.descripcion}`}
+                      aria-haspopup="menu"
+                      aria-expanded={menu === p.id}
+                      onClick={() => abrirMenu(menu === p.id ? undefined : p.id)}
+                    >
+                      <i className="ace-icon fa fa-ellipsis-v" aria-hidden="true" />
+                    </button>
+                  </Tooltip>
                   {menu === p.id && (
                     <ul className="dropdown-menu dropdown-menu-right dropdown-light dropdown-caret" role="menu">
                       <li role="none">
