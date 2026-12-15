@@ -75,6 +75,17 @@ describe.each(['FARMACIA', 'REPUESTOS'] as const)('Flujos comunes en %s', (rubro
     expect(await t.stock(p.id)).toBe(7);
   });
 
+  it('anular una compra anterior a los lotes descuenta del stock actual y deja lotes y existencia cuadrados', async () => {
+    const p = await productoConLotes([{ existencia: 8, costo: 500, vencimiento: null }]);
+    // Compra registrada antes de que existieran los lotes: tiene detalle pero ningún lote propio.
+    const compra = await t.prisma.compra.create({
+      data: { usuarioId: 1, totalCentavos: 1500, detalles: { create: [{ productoId: p.id, cantidad: 3, costoCentavos: 500 }] } },
+    });
+    await t.http().post(`/api/compras/${compra.id}/anular`).set(auth()).send({ tipo: 'Otro', descripcion: 'Cargada dos veces' }).expect(200);
+    expect(await t.stock(p.id)).toBe(5);
+    expect(await existenciaLotes(p.lotes)).toEqual([5]);
+  });
+
   it('la búsqueda por código y nombre es la misma en caja, compras y listado', async () => {
     const p = await t.crearProducto({ existencia: 1, codigo: `COMUN-${rubro}` });
     const esperado = expect.arrayContaining([expect.objectContaining({ id: p.id })]);

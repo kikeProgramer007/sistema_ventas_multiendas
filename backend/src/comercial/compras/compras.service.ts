@@ -8,7 +8,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { aMonto } from '../../shared/utilidades/dinero.js';
 import { fechaADate } from '../../shared/utilidades/fechas.js';
 import { ordenListado, paginar, type Direccion } from '../../shared/utilidades/paginacion.js';
-import { asegurarCoberturaLotes, sincronizarExistencia } from '../inventario/inventario.js';
+import { ajustarLotes, asegurarCoberturaLotes, sincronizarExistencia } from '../inventario/inventario.js';
 import { comprasDescuentanCaja, exigirCajaDelDia } from '../caja/control-caja.js';
 import { efectivoEnCaja } from '../caja/efectivo-caja.js';
 import type { UsuarioSesion } from '../../core/auth/auth.types.js';
@@ -344,13 +344,12 @@ export class ComprasService {
           await tx.lote.update({ where: { id: lote.id }, data: { existencia: 0, activo: false } });
         }
       } else {
-        // Compras anteriores a lotes: se revierte contra el stock del producto.
+        // Compras anteriores a lotes: se retiran las unidades del stock actual del producto,
+        // a través de inventario.ts para que lotes y existencia sigan cuadrando.
         for (const linea of actual.detalles) {
-          const { count } = await tx.producto.updateMany({
-            where: { id: linea.productoId, existencia: { gte: linea.cantidad } },
-            data: { existencia: { decrement: linea.cantidad } },
-          });
-          if (count === 0) {
+          try {
+            await ajustarLotes(tx, linea.productoId, -linea.cantidad);
+          } catch {
             throw new ConflictException(
               'Ya no queda stock suficiente de un producto de esta compra, no se puede anular. Corrige el stock con un ajuste.',
             );

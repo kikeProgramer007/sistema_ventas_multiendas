@@ -7,7 +7,7 @@ import { EventosGateway } from '../../core/eventos/eventos.gateway.js';
 import { ConfiguracionService } from '../../sistema/configuracion/configuracion.service.js';
 import { aCentavos, aMonto } from '../../shared/utilidades/dinero.js';
 import { EMPAQUES, leerEmpaque, nombreEmpaque, type Empaque } from './empaques.js';
-import { asegurarCoberturaLotes } from '../inventario/inventario.js';
+import { cargarStockInicial } from '../inventario/inventario.js';
 
 /** Máximo de filas por archivo (una farmacia grande tiene unos pocos miles de productos). */
 export const MAXIMO_FILAS_IMPORTAR = 5000;
@@ -454,20 +454,20 @@ export class ImportacionProductosService {
           };
           let id = d.productoId;
           if (id === null) {
-            id = (await tx.producto.create({ data: { codigo: f.codigo, ...datos, existencia: d.stock?.cantidad ?? 0 } })).id;
+            id = (await tx.producto.create({ data: { codigo: f.codigo, ...datos } })).id;
           } else if (d.stock) {
             // Volver a comprobar al escribir por si otra caja registró un movimiento.
             const cambio = await tx.producto.updateMany({
               where: { id, codigo: f.codigo, ...SIN_INVENTARIO },
-              data: { ...datos, existencia: d.stock.cantidad },
+              data: datos,
             });
             if (!cambio.count)
               throw new ConflictException(`Cambió el inventario de ${f.codigo}. Vuelve a revisar el Excel.`);
           } else {
             await tx.producto.update({ where: { id }, data: datos });
           }
-          // El stock de la carga inicial queda en un lote (sin vencimiento), con su costo.
-          if (d.stock) await asegurarCoberturaLotes(tx, id);
+          // El stock de la carga inicial entra por inventario.ts: un lote sin vencimiento, con su costo.
+          if (d.stock) await cargarStockInicial(tx, id, d.stock.cantidad, d.stock.costo);
           await rubro.guardarFichaImportada(tx, id, { detalle: d.nombreGenerico, fabricante: d.laboratorio }, (nombre) =>
             idDe('laboratorio', nombre),
           );

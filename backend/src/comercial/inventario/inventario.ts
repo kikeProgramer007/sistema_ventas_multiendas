@@ -64,6 +64,20 @@ export async function sincronizarExistencia(tx: Prisma.TransactionClient, produc
 }
 
 /**
+ * Stock inicial de un producto que todavía no tiene lotes (importación desde Excel): un lote sin
+ * vencimiento con esas unidades y su costo. Llamar dentro de la transacción.
+ */
+export async function cargarStockInicial(tx: Prisma.TransactionClient, productoId: number, unidades: number, costoCentavos: number) {
+  if (unidades > 0) {
+    if (await tx.lote.count({ where: { productoId } })) throw new Error('El producto ya tiene lotes: el stock inicial solo se carga una vez.');
+    await tx.lote.create({
+      data: { productoId, numero: '', vencimiento: null, cantidadInicial: unidades, existencia: unidades, costoCentavos },
+    });
+  }
+  await sincronizarExistencia(tx, [productoId]);
+}
+
+/**
  * Deja los lotes del producto de acuerdo con su `existencia` (llamar dentro de la transacción, antes de mover stock):
  * - Si hay más existencia que en lotes (stock cargado sin lote), crea un lote sin vencimiento con la diferencia.
  * - Si hay menos (bajas hechas con el ajuste anterior, que no tocaba los lotes), descuenta la diferencia de los
