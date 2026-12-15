@@ -34,7 +34,7 @@ const secciones: SeccionMenu[] = [
 
   { ruta: '/ventas', titulo: 'Historial de ventas', descripcion: 'Ventas registradas', icono: 'history', grupo: 'Ventas', permiso: 'ventas', disponible: true },
   { ruta: '/clientes', titulo: 'Clientes', descripcion: 'Registro de clientes', icono: 'users', grupo: 'Ventas', permiso: 'clientes', disponible: true },
-  {ruta:'/cotizaciones',titulo:'Cotizaciones',descripcion:'Presupuestos y conversión a venta',icono:'file-text-o',grupo:'Ventas',permiso:'cotizaciones',disponible:true},
+  {ruta:'/cotizaciones',titulo:'Cotizaciones',descripcion:'Presupuestos y conversión a venta',icono:'file-text-o',grupo:'Ventas',permiso:'cotizaciones',disponible:true,sinEncabezado:true},
   { ruta: '/servicios', titulo: 'Servicios', descripcion: 'Catálogo de servicios', icono: 'stethoscope', grupo: 'Ventas', permiso: 'servicios', disponible: true },
 
   {ruta:'/vehiculos',titulo:'Vehículos',descripcion:'Modelos y repuestos compatibles',icono:'truck',grupo:'Inventario',permiso:'productos',disponible:true},

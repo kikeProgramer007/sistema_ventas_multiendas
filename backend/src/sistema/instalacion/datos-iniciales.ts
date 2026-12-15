@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { hashPassword } from '../../shared/utilidades/password.js';
 import { PERMISOS } from '../../core/permisos/permisos.js';
-import {SERVICIOS} from '../../rubros/farmacia/servicios-iniciales.js';
+import { RUBROS } from '../../rubros/index.js';
 /** Datos mínimos para empezar. Se puede ejecutar varias veces: no duplica nada. */
 export async function sembrarDatosIniciales(prisma: PrismaClient, demo = false) {
   for (const permiso of PERMISOS) {
@@ -38,7 +38,7 @@ export async function sembrarDatosIniciales(prisma: PrismaClient, demo = false) 
   await prisma.$transaction(async (tx) => {
     await tx.tienda.create({ data: { id: 1, rubro: 'FARMACIA', configuracionId: config.id } });
     if(!await tx.cliente.count()) await tx.cliente.create({data:{nombre:"Público general"}});
-    await tx.servicio.createMany({ data: SERVICIOS.map((s) => ({ ...s, precioCentavos: 0 })) });
+    await RUBROS.FARMACIA.datosIniciales(tx);
     await tx.usuario.create({
       data: {
         nombre: 'Administrador',

@@ -1,4 +1,5 @@
-import {exigirModulo} from '../../sistema/rubros/perfil.js';
+import { exigirModulo, rubroActivo } from '../../sistema/rubros/perfil.js';
+import { incluirFicha } from '../../rubros/index.js';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/database/prisma.service.js';
 import { EventosGateway } from '../../core/eventos/eventos.gateway.js';
@@ -7,14 +8,14 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { aMonto } from '../../shared/utilidades/dinero.js';
 import { fechaADate } from '../../shared/utilidades/fechas.js';
 import { ordenListado, paginar, type Direccion } from '../../shared/utilidades/paginacion.js';
-import { asegurarCoberturaLotes, sincronizarExistencia } from '../inventario/inventario.js';
+import { ajustarLotes, asegurarCoberturaLotes, sincronizarExistencia } from '../inventario/inventario.js';
 import { comprasDescuentanCaja, exigirCajaDelDia } from '../caja/control-caja.js';
 import { efectivoEnCaja } from '../caja/efectivo-caja.js';
 import type { UsuarioSesion } from '../../core/auth/auth.types.js';
 import { urlImagen } from '../productos/producto-imagen.service.js';
 import type { AnularCompraDto, BuscarProductosCompraQuery, CrearCompraDto, ExportarComprasQuery, ListadoComprasQuery, MetodoPagoCompra } from './compras.schemas.js';
 import { MAXIMO_FILAS, filtro, periodoTexto, type Exportable, type FiltroAplicado } from '../../shared/exportacion/exportacion.types.js';
-import { CANDIDATOS_BUSQUEDA, compararRelevancia, filtroBusquedaProducto } from '../../shared/utilidades/busqueda-productos.js';
+import { CANDIDATOS_BUSQUEDA, compararRelevancia, filtroBusquedaProducto } from '../productos/busqueda.js';
 
 /** Columnas por las que se puede ordenar el listado (?orden=…&dir=asc|desc). */
 const ORDEN_COMPRAS: Record<string, (d: Direccion) => Prisma.CompraOrderByWithRelationInput> = {
@@ -62,26 +63,27 @@ export class ComprasService {
   async buscarProductos({ q, proveedorId }: BuscarProductosCompraQuery) {
     const historial = proveedorId ? await this.historialProveedor(proveedorId) : new Map<number, { fecha: Date; costoCentavos: number }>();
     if (!q && !historial.size) return [];
+    const { rubro } = await rubroActivo(this.prisma);
     const productos = await this.prisma.producto.findMany({
       where: q
-        ? filtroBusquedaProducto(q)
+        ? filtroBusquedaProducto(q, rubro)
         : { activo: true, id: { in: [...historial.keys()] } },
-      include: { presentacion: { select: { nombreCorto: true } }, repuesto:{include:{marca:true,ubicacion:true}}, farmacia:{include:{laboratorio:true}} },
+      include: { presentacion: { select: { nombreCorto: true } }, ...incluirFicha },
       orderBy: { descripcion: 'asc' },
       take: CANDIDATOS_BUSQUEDA,
     });
     // Con texto: primero lo que mejor coincide (nombre, palabra, genérico); el orden se mantiene
     // al reordenar abajo por exacto / del proveedor, porque el sort es estable.
-    if (q) productos.sort(compararRelevancia(q));
+    if (q) productos.sort(compararRelevancia(q, rubro));
     const resultado = productos.map((p) => {
       const previo = historial.get(p.id);
       return {
         id: p.id,
         codigo: p.codigo,
         descripcion: p.descripcion,
-        nombreGenerico: p.repuesto?[p.repuesto.parte,p.repuesto.oem,p.repuesto.ubicacion?.nombre].filter(Boolean).join(" · "):p.farmacia?.nombreGenerico??"",
+        nombreGenerico: rubro.resumen(p).detalle,
         presentacion: p.presentacion.nombreCorto,
-        laboratorio: p.repuesto?.marca?.nombre??p.farmacia?.laboratorio.nombre??"",
+        laboratorio: rubro.resumen(p).fabricante,
         imagen: urlImagen(p.id, p.imagenVersion),
         precio: aMonto(p.precioCentavos),
         precioCompra: aMonto(p.precioCompraCentavos),
@@ -342,13 +344,12 @@ export class ComprasService {
           await tx.lote.update({ where: { id: lote.id }, data: { existencia: 0, activo: false } });
         }
       } else {
-        // Compras anteriores a lotes: se revierte contra el stock del producto.
+        // Compras anteriores a lotes: se retiran las unidades del stock actual del producto,
+        // a través de inventario.ts para que lotes y existencia sigan cuadrando.
         for (const linea of actual.detalles) {
-          const { count } = await tx.producto.updateMany({
-            where: { id: linea.productoId, existencia: { gte: linea.cantidad } },
-            data: { existencia: { decrement: linea.cantidad } },
-          });
-          if (count === 0) {
+          try {
+            await ajustarLotes(tx, linea.productoId, -linea.cantidad);
+          } catch {
             throw new ConflictException(
               'Ya no queda stock suficiente de un producto de esta compra, no se puede anular. Corrige el stock con un ajuste.',
             );

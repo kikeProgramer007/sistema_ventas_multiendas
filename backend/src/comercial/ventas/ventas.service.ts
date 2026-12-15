@@ -1,5 +1,8 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { exigirModulo } from '../../sistema/rubros/perfil.js';
+import { fichaCatalogo, filtrosCatalogo, paginaCatalogo } from '../cotizaciones/catalogo.js';
+import type { CatalogoQuery } from '../cotizaciones/cotizaciones.types.js';
+import { exigirModulo, rubroActivo } from '../../sistema/rubros/perfil.js';
+import { incluirFicha } from '../../rubros/index.js';
 import { PrismaService } from '../../core/database/prisma.service.js';
 import { EventosGateway } from '../../core/eventos/eventos.gateway.js';
 import { NotificacionesService } from '../../sistema/notificaciones/notificaciones.service.js';
@@ -14,7 +17,7 @@ import type { ClienteDto } from '../clientes/clientes.schemas.js';
 import type { AnularVentaDto, BuscarQuery, CrearVentaDto, ExportarVentasQuery, ListadoVentasQuery } from './ventas.schemas.js';
 import { exigirCajaDelDia } from '../caja/control-caja.js';
 import { MAXIMO_FILAS, filtro, periodoTexto, type Exportable, type FiltroAplicado } from '../../shared/exportacion/exportacion.types.js';
-import { CANDIDATOS_BUSQUEDA, compararRelevancia, filtroBusquedaProducto } from '../../shared/utilidades/busqueda-productos.js';
+import { CANDIDATOS_BUSQUEDA, compararRelevancia, filtroBusquedaProducto } from '../productos/busqueda.js';
 
 /** Columnas por las que se puede ordenar el listado (?orden=…&dir=asc|desc). */
 const ORDEN_VENTAS: Record<string, (d: Direccion) => Prisma.VentaOrderByWithRelationInput> = {
@@ -50,38 +53,81 @@ export class VentasService {
   ) {}
 
   /** Buscador de la caja: productos por código o nombre, con precio de unidad y de empaque. */
+  // Catálogo con imágenes de la caja: el mismo de Cotizaciones, con el permiso de vender.
+  filtrosCatalogo() {
+    return filtrosCatalogo(this.prisma);
+  }
+  fichaCatalogo(id: number) {
+    return fichaCatalogo(this.prisma, id);
+  }
+  catalogo(q: CatalogoQuery) {
+    return paginaCatalogo(this.prisma, q);
+  }
+
   async buscarProductos({ q }: BuscarQuery) {
     if (!q) return [];
+    const { rubro } = await rubroActivo(this.prisma);
     // Se traen varios candidatos y se ordenan por relevancia: así un producto que solo coincide
     // por su nombre genérico (o con minúscula) no queda fuera por el orden alfabético.
     const candidatos = await this.prisma.producto.findMany({
-      where: filtroBusquedaProducto(q),
-      include: {
-        presentacion: { select: { nombreCorto: true } },
-        repuesto:{include:{marca:true,ubicacion:true}}, farmacia:{include:{laboratorio:true}},
-      },
+      where: filtroBusquedaProducto(q, rubro),
+      include: { presentacion: { select: { nombreCorto: true } }, ...incluirFicha },
       take: CANDIDATOS_BUSQUEDA,
     });
-    const productos = candidatos.sort(compararRelevancia(q)).slice(0, 15);
-    return productos
-      .map((p) => ({
-        id: p.id,
-        codigo: p.codigo,
-        descripcion: p.descripcion,
-        nombreGenerico: p.repuesto?[p.repuesto.parte,p.repuesto.oem,p.repuesto.ubicacion?.nombre].filter(Boolean).join(" · "):p.farmacia?.nombreGenerico??"",
-        presentacion: p.presentacion.nombreCorto,
-        laboratorio: p.repuesto?.marca?.nombre??p.farmacia?.laboratorio.nombre??"",
-        precio: aMonto(p.precioCentavos),
-        precioCentavos: p.precioCentavos,
-        unidadesPorTira: p.unidadesPorTira,
-        precioTira: p.precioTiraCentavos === null ? null : aMonto(p.precioTiraCentavos),
-        precioTiraCentavos: p.precioTiraCentavos,
-        empaque: p.empaque,
-        existencia: p.existencia,
-        imagen: urlImagen(p.id, p.imagenVersion),
-        coincidenciaExacta: p.codigo === q,
-      }))
-      .sort((a, b) => Number(b.coincidenciaExacta) - Number(a.coincidenciaExacta));
+    const encontrados = candidatos.sort(compararRelevancia(q, rubro)).slice(0, 15);
+    encontrados.sort((a, b) => Number(b.codigo === q) - Number(a.codigo === q));
+
+    // El rubro puede agregar datos a cada fila y productos relacionados (equivalentes en Repuestos),
+    // que se muestran debajo del producto encontrado.
+    const ampliacion = rubro.ampliarBusqueda ? await rubro.ampliarBusqueda(this.prisma, encontrados.map((p) => p.id), q) : null;
+    const idsRelacionados = [...new Set(ampliacion?.equivalentes.flatMap((e) => e.ids) ?? [])];
+    const relacionados = idsRelacionados.length
+      ? await this.prisma.producto.findMany({
+          where: { id: { in: idsRelacionados }, activo: true },
+          include: { presentacion: { select: { nombreCorto: true } }, ...incluirFicha },
+        })
+      : [];
+    const porId = new Map(relacionados.map((p) => [p.id, p]));
+
+    const fila = (p: (typeof encontrados)[number], equivalenteDe: string | null) => ({
+      id: p.id,
+      codigo: p.codigo,
+      descripcion: p.descripcion,
+      nombreGenerico: rubro.resumen(p).detalle,
+      presentacion: p.presentacion.nombreCorto,
+      laboratorio: rubro.resumen(p).fabricante,
+      precio: aMonto(p.precioCentavos),
+      precioCentavos: p.precioCentavos,
+      unidadesPorTira: p.unidadesPorTira,
+      precioTira: p.precioTiraCentavos === null ? null : aMonto(p.precioTiraCentavos),
+      precioTiraCentavos: p.precioTiraCentavos,
+      empaque: p.empaque,
+      existencia: p.existencia,
+      imagen: urlImagen(p.id, p.imagenVersion),
+      coincidenciaExacta: equivalenteDe === null && p.codigo === q,
+      /** Código del producto encontrado del que este es equivalente (null = coincide con lo escrito). */
+      equivalenteDe,
+      ...ampliacion?.datos.get(p.id),
+    });
+    const filas: ReturnType<typeof fila>[] = [];
+    const mostrados = new Set<number>();
+    for (const p of encontrados) {
+      filas.push(fila(p, null));
+      mostrados.add(p.id);
+    }
+    // Cada equivalente va justo debajo del primer encontrado que lo trae (y una sola vez).
+    for (const e of ampliacion?.equivalentes ?? []) {
+      const origen = encontrados.find((p) => p.id === e.origen)!;
+      const debajo = filas.findIndex((f) => f.id === e.origen);
+      const nuevas = e.ids
+        .filter((id) => !mostrados.has(id) && porId.has(id))
+        .map((id) => (mostrados.add(id), fila(porId.get(id)!, origen.codigo)))
+        .sort((a, b) => Number(b.existencia > 0) - Number(a.existencia > 0));
+      let fin = debajo + 1;
+      while (fin < filas.length && filas[fin].equivalenteDe !== null) fin++;
+      filas.splice(fin, 0, ...nuevas);
+    }
+    return filas;
   }
 
   /** Clientes para el selector de la venta (no requiere el permiso "clientes"). */
@@ -159,6 +205,8 @@ export class VentasService {
             linea(item, precio, item.porTira ? `${producto.descripcion} (${nombreEmpaque(producto.empaque)} x${producto.unidadesPorTira})` : nombre, {
               productoId: producto.id,
               loteId: partes[0]?.loteId,
+              // Todos los lotes tocados: al anular, cada uno recibe de vuelta lo que entregó.
+              lotes: { create: partes.map((p) => ({ loteId: p.loteId, unidades: p.unidades, costoCentavos: p.costoCentavos })) },
               porTira: item.porTira,
               unidades,
               costoCentavos: costoPorCantidad,
@@ -238,13 +286,18 @@ export class VentasService {
       }
 
       const detalles = dto.devolverStock
-        ? await tx.detalleVenta.findMany({ where: { ventaId: id, productoId: { not: null } } })
+        ? await tx.detalleVenta.findMany({ where: { ventaId: id, productoId: { not: null } }, include: { lotes: true } })
         : [];
       const productosDevueltos = new Set<number>();
       for (const d of detalles) {
-        const unidades = d.unidades || d.cantidad;
-        const loteId = d.loteId ?? (await loteParaDevolucion(tx, d.productoId!));
-        await tx.lote.update({ where: { id: loteId }, data: { existencia: { increment: unidades }, activo: true } });
+        // Cada lote recupera lo que entregó. Las ventas anteriores a detalle_venta_lote solo
+        // guardaron el primer lote: todo vuelve a ese (o al más reciente del producto).
+        const devoluciones = d.lotes.length
+          ? d.lotes.map((l) => ({ loteId: l.loteId, unidades: l.unidades }))
+          : [{ loteId: d.loteId ?? (await loteParaDevolucion(tx, d.productoId!)), unidades: d.unidades || d.cantidad }];
+        for (const { loteId, unidades } of devoluciones) {
+          await tx.lote.update({ where: { id: loteId }, data: { existencia: { increment: unidades }, activo: true } });
+        }
         productosDevueltos.add(d.productoId!);
       }
       if (productosDevueltos.size) await sincronizarExistencia(tx, productosDevueltos);
@@ -450,6 +503,7 @@ export class VentasService {
 type DatosLinea = {
   productoId?: number;
   loteId?: number;
+  lotes?: { create: { loteId: number; unidades: number; costoCentavos: number }[] };
   servicioId?: number;
   porTira?: boolean;
   unidades?: number;

@@ -21,9 +21,14 @@ export class LicenciaGuard implements CanActivate {
     const targets = [context.getHandler(), context.getClass()];
     if (this.reflector.getAllAndOverride<boolean>(ES_PUBLICO, targets)) return true;
     if (this.reflector.getAllAndOverride<boolean>(SIN_LICENCIA, targets)) return true;
-    if (!(await this.licencia.bloqueado())) return true;
+    const estado = await this.licencia.estado();
+    if (estado.estado !== 'vencida') return true;
+    const message =
+      estado.modalidad === 'SUSCRIPCION' && estado.aviso
+        ? estado.aviso
+        : 'Terminó el período de prueba. Activa el sistema para seguir usándolo; tus datos están guardados.';
     throw new HttpException(
-      { message: 'Terminó el período de prueba. Activa el sistema para seguir usándolo; tus datos están guardados.', codigo: 'LICENCIA_VENCIDA' },
+      { message, codigo: 'LICENCIA_VENCIDA' },
       HttpStatus.PAYMENT_REQUIRED,
     );
   }

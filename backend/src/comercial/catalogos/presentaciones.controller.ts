@@ -11,9 +11,9 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { RequierePermiso } from '../../../core/auth/auth.decorators.js';
-import { presentacionSchema, type PresentacionDto } from '../../../comercial/catalogos/catalogos.schemas.js';
+import { PrismaService } from '../../core/database/prisma.service.js';
+import { RequierePermiso } from '../../core/auth/auth.decorators.js';
+import { presentacionSchema, type PresentacionDto } from './catalogos.schemas.js';
 
 // /api/presentaciones
 // Listar: cualquier usuario con sesión (lo necesita el formulario de productos).

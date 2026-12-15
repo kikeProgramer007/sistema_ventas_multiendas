@@ -341,6 +341,7 @@ model Lote {
   producto      Producto           @relation(fields: [productoId], references: [id], onDelete: Restrict)
   compra        Compra?            @relation(fields: [compraId], references: [id], onDelete: Restrict)
   detallesVenta DetalleVenta[]
+  salidas       DetalleVentaLote[]
   ajustes       AjusteInventario[]
 
   @@index([productoId, vencimiento])
@@ -561,12 +562,29 @@ model DetalleVenta {
   producto Producto? @relation(fields: [productoId], references: [id], onDelete: Restrict)
   lote     Lote?     @relation(fields: [loteId], references: [id], onDelete: Restrict)
   servicio Servicio? @relation(fields: [servicioId], references: [id], onDelete: Restrict)
+  // Lotes de los que salieron las unidades (ventas desde la versión con esta tabla)
+  lotes    DetalleVentaLote[]
 
   @@index([ventaId])
   @@index([productoId])
   @@index([loteId])
   @@index([servicioId])
   @@map("detalle_venta")
+}
+
+// Unidades que una línea de venta tomó de cada lote, para devolverlas al mismo lote al anular.
+model DetalleVentaLote {
+  detalleId     Int @map("detalle_id")
+  loteId        Int @map("lote_id")
+  unidades      Int
+  costoCentavos Int @map("costo_centavos")
+
+  detalle DetalleVenta @relation(fields: [detalleId], references: [id], onDelete: Restrict)
+  lote    Lote         @relation(fields: [loteId], references: [id], onDelete: Restrict)
+
+  @@id([detalleId, loteId])
+  @@index([loteId])
+  @@map("detalle_venta_lote")
 }
 
 // Categorías de gasto (catálogo editable: Servicios básicos, Alquiler, Sueldos...).
@@ -714,6 +732,10 @@ model ProductoRepuesto {
   ubicacionId  Int?                  @map("ubicacion_id")
   ubicacion    Ubicacion?            @relation(fields: [ubicacionId], references: [id], onDelete: Restrict)
   procedencia  String
+  // Medidas internas de la pieza (ej. "DIAMETRO 127 MM."). Vacío = no se indicó.
+  medidas      String                @default("")
+  // Descripción larga del artículo; el nombre corto es producto.descripcion.
+  articulo     String                @default("")
   referencias  ReferenciaRepuesto[]
   aplicaciones AplicacionVehicular[]
 

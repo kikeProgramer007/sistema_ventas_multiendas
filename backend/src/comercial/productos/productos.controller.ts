@@ -49,6 +49,12 @@ export class ProductosController {
     return this.productos.resumen();
   }
 
+  // GET /api/productos/siguiente-codigo  (código correlativo sugerido para un producto nuevo)
+  @Get('siguiente-codigo')
+  siguienteCodigo() {
+    return this.productos.siguienteCodigo();
+  }
+
   @Get(':id')
   obtener(@Param('id', ParseIntPipe) id: number) {
     return this.productos.obtener(id);

@@ -1,8 +1,14 @@
 import { http } from '@/shared/api/http';
 
 export interface Licencia {
-  /** activada = con licencia · prueba = dentro de los 30 días · vencida = terminó la prueba (sistema bloqueado) */
+  /** activada = con licencia vigente · prueba = dentro de los 30 días · vencida = terminó la prueba o la suscripción (sistema bloqueado) */
   estado: 'activada' | 'prueba' | 'vencida';
+  /** PERPETUA = pago único (versión instalada) · SUSCRIPCION = plan mensual · null = sin activar. */
+  modalidad: 'PERPETUA' | 'SUSCRIPCION' | null;
+  plan: string | null;
+  /** Hasta cuándo vale la activación (null = no vence). */
+  vence: string | null;
+  diasParaVencer: number | null;
   /** Código de equipo de la PC servidor (para la activación sin internet). */
   equipo: string;
   empresa: string | null;

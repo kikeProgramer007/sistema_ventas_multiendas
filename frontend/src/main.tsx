@@ -13,6 +13,7 @@ import './styles/tema-compacto.css';
 import './styles/ajustes-ace.css';
 import './styles/tema-verde.css';
 import './styles/modo-oscuro.css';
+import './styles/responsivo.css';
 import { cargarPerfil } from './features/tienda/perfil';
 import { Registro } from './features/instalacion/Registro';
 import { LimiteError } from './shared/components/LimiteError';

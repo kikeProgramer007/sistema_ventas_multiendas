@@ -2,6 +2,7 @@ import { Injectable, Logger, ServiceUnavailableException, type OnModuleDestroy, 
 import { EventosGateway } from '../../core/eventos/eventos.gateway.js';
 import { compararVersiones, versionSistema } from '../../shared/utilidades/version.js';
 import { SISTEMA, urlLicencias } from '../licencias/clave-publica.js';
+import { esNube } from '../modalidad/modalidad.js';
 
 const INTERVALO = 15 * 60_000;
 
@@ -39,7 +40,7 @@ export class ActualizacionesService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly eventos: EventosGateway) {}
 
   onModuleInit() {
-    if (process.env.ACTUALIZACIONES_AUTOMATICAS !== 'false') this.programar(15_000);
+    if (process.env.ACTUALIZACIONES_AUTOMATICAS !== 'false' && !esNube()) this.programar(15_000);
   }
 
   onModuleDestroy() {

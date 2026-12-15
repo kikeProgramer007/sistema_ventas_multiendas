@@ -42,8 +42,23 @@ export function ProductosTabla({ parametros, busqueda, onBuscar, onCambiarPagina
     }
   };
 
+  const repuestos = perfil.rubro === 'REPUESTOS';
+  const columnasRepuesto: Columna<Producto>[] = [
+    { titulo: 'Marca', celda: p => p.repuesto?.marca || '—' },
+    { titulo: 'OEM / referencias', ocultarEnMovil: true, celda: p => {
+      const codigos = [p.repuesto?.oem, ...(p.repuesto?.referencias || '').split(',')].map(c => c?.trim()).filter(Boolean);
+      return [...new Set(codigos)].join(' · ') || '—';
+    } },
+    ...(perfil.vehiculos ? [{ titulo: 'Aplicación', ocultarEnMovil: true, celda: (p: Producto) => {
+      const versiones = (p.repuesto?.aplicaciones || '').split(',').map(v => v.trim()).filter(Boolean);
+      return versiones.length ? <button className="btn-enlace" title={versiones.join(' · ')} onClick={() => onVer(p)}>
+        {versiones[0]}{versiones.length > 1 && ' (+' + (versiones.length - 1) + ')'}
+      </button> : '—';
+    } }] : []),
+    { titulo: 'Ubicación', ocultarEnMovil: true, celda: p => p.repuesto?.ubicacion || '—' },
+  ];
   const columnas: Columna<Producto>[] = [
-    { titulo: 'Código', orden: 'codigo', ocultarEnMovil: true, celda: (p) => <span className="codigo-barras">{p.codigo}</span> },
+    { titulo: repuestos ? 'Código de tienda' : 'Código', orden: 'codigo', ocultarEnMovil: true, celda: (p) => <span className="codigo-barras">{p.codigo}</span> },
     {
       titulo: 'Producto',
       orden: 'descripcion',
@@ -56,14 +71,16 @@ export function ProductosTabla({ parametros, busqueda, onBuscar, onCambiarPagina
             </button>
             <small className="producto-sub">
               {p.nombreGenerico && <span className="blue">{p.nombreGenerico} · </span>}
-              {p.repuesto?[p.repuesto.marca,p.repuesto.oem,p.repuesto.ubicacion].filter(Boolean).join(' · '):p.laboratorio?.nombre}
+              {repuestos ? p.repuesto?.parte : p.laboratorio?.nombre}
             </small>
           </div>
         </div>
       ),
     },
-    { titulo: 'Tipo', orden: 'tipo', ocultarEnMovil: true, celda: (p) => p.tipo.nombre },
-    { titulo: 'Presentación', orden: 'presentacion', ocultarEnMovil: true, celda: (p) => <span title={p.presentacion.nombre}>{p.presentacion.nombreCorto}</span> },
+    ...(repuestos ? columnasRepuesto : [
+    { titulo: 'Tipo', orden: 'tipo', ocultarEnMovil: true, celda: (p: Producto) => p.tipo.nombre },
+    { titulo: 'Presentación', orden: 'presentacion', ocultarEnMovil: true, celda: (p: Producto) => <span title={p.presentacion.nombre}>{p.presentacion.nombreCorto}</span> },
+    ]),
     {
       titulo: 'Precio',
       orden: 'precio',
@@ -126,7 +143,7 @@ export function ProductosTabla({ parametros, busqueda, onBuscar, onCambiarPagina
 
   return (
     <TablaPaginada
-      columnas={perfil.vencimientos?columnas:columnas.filter(c=>c.orden!=='vence')}
+      columnas={!repuestos && perfil.vencimientos?columnas:columnas.filter(c=>c.orden!=='vence')}
       resultado={consulta.data}
       cargando={consulta.isFetching}
       error={consulta.isError ? consulta.error : null}

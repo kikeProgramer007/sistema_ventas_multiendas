@@ -1,4 +1,5 @@
 import {Pendientes} from '../reportes/ReporteCotizaciones';
+import { iconoProducto } from '@/features/tienda/perfil';
 import {perfil} from '../tienda/perfil';
 import { Link } from 'react-router';
 import { SECCIONES } from '@/config/navegacion';
@@ -32,7 +33,7 @@ export function InicioPage() {
       {verProductos && (
         <>
           <h4 className="header smaller lighter blue flujo-titulo">
-            <i className="ace-icon fa fa-medkit" aria-hidden="true" /> Inventario
+            <i className={`ace-icon fa fa-${iconoProducto()}`} aria-hidden="true" /> Inventario
             <small>{r ? ` · ${r.total} productos activos` : ''}</small>
           </h4>
           <div className="infobox-container fila-indicadores">

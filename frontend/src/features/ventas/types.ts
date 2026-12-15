@@ -15,6 +15,23 @@ export interface ProductoVenta {
   existencia: number;
   imagen: string | null;
   coincidenciaExacta: boolean;
+  /** Código del producto encontrado del que este es equivalente (null = coincide con lo escrito). */
+  equivalenteDe: string | null;
+  /** Solo en tiendas de Repuestos. */
+  repuesto?: ResumenRepuesto;
+}
+
+export interface ResumenRepuesto {
+  parte: string;
+  oem: string;
+  marca: string;
+  ubicacion: string;
+  /** Códigos de referencia, cada uno por separado. */
+  referencias?: string[];
+  medidas?: string;
+  articulo?: string;
+  /** Vehículos compatibles; `coincide` = coincide con lo que se escribió en el buscador. */
+  compatibles: { vehiculo: string; coincide: boolean }[];
 }
 
 export type MetodoPago = 'efectivo' | 'qr' | 'mixto';

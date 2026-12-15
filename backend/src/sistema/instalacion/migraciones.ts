@@ -41,12 +41,10 @@ export function aplicarMigraciones(archivoDb: string, carpetaMigraciones: string
       const sql = readFileSync(join(carpetaMigraciones, nombre, 'migration.sql'), 'utf8');
       const id = randomUUID();
       const checksum = createHash('sha256').update(sql).digest('hex');
-      // En migraciones con reconstrucción, deshabilitar las FK antes de BEGIN.
-      // Envolver también el registro de la migración para poder reintentar tras una interrupción.
-      const reconstruir = nombre === '20261214150000_normalizacion';
-      const sentencias = reconstruir
-        ? sql.slice(sql.indexOf('BEGIN IMMEDIATE;') + 'BEGIN IMMEDIATE;'.length, sql.lastIndexOf('COMMIT;'))
-        : sql;
+      const modo = modoMigracion(sql);
+      const sentencias = modo === 'reconstruccion' ? cuerpoTransaccion(sql) : sql;
+      // El registro en _prisma_migrations va dentro de la misma transacción: si se corta a la mitad,
+      // la migración queda pendiente y se puede reintentar.
       const aplicar = () => {
         db.prepare('INSERT INTO "_prisma_migrations" (id, checksum, migration_name, started_at) VALUES (?, ?, ?, ?)').run(
           id,
@@ -60,15 +58,15 @@ export function aplicarMigraciones(archivoDb: string, carpetaMigraciones: string
           id,
         );
       };
-      // Las migraciones anteriores administran sus propias transacciones y PRAGMA.
-      if (reconstruir) {
+      if (modo === 'reconstruccion') {
+        // Reconstruye tablas: las FK se apagan fuera de la transacción (SQLite no permite hacerlo dentro).
         db.pragma('foreign_keys = OFF');
         try {
           db.transaction(aplicar).immediate();
         } finally {
           db.pragma('foreign_keys = ON');
         }
-      } else if (nombre === '20261214120000_multirrubro'||nombre==='20261214170000_opciones_cotizacion') db.transaction(aplicar).immediate();
+      } else if (modo === 'transaccion') db.transaction(aplicar).immediate();
       else aplicar();
       log(`Migración aplicada: ${nombre}`);
     }
@@ -77,4 +75,27 @@ export function aplicarMigraciones(archivoDb: string, carpetaMigraciones: string
   } finally {
     db.close();
   }
+}
+
+/**
+ * Cómo se aplica una migración, según su propio contenido (no según su nombre):
+ * - `reconstruccion`: trae `PRAGMA foreign_keys=OFF` y su propio `BEGIN IMMEDIATE … COMMIT`.
+ *   Se ejecuta el cuerpo dentro de una transacción con las FK apagadas.
+ * - `propia`: maneja sus propias transacciones o PRAGMA (migraciones antiguas generadas por Prisma).
+ *   Se ejecuta tal cual.
+ * - `transaccion`: todo lo demás. Se envuelve en una transacción: si falla, no queda a medias.
+ *   Es el caso de toda migración nueva que no necesite reconstruir tablas.
+ */
+export function modoMigracion(sql: string): 'reconstruccion' | 'propia' | 'transaccion' {
+  const fkApagadas = /PRAGMA\s+foreign_keys\s*=\s*OFF/i.test(sql);
+  if (fkApagadas && /BEGIN\s+IMMEDIATE\s*;/i.test(sql) && /COMMIT\s*;/i.test(sql)) return 'reconstruccion';
+  if (/\bPRAGMA\b/i.test(sql) || /^\s*(BEGIN|COMMIT)\b/im.test(sql)) return 'propia';
+  return 'transaccion';
+}
+
+/** Sentencias entre `BEGIN IMMEDIATE;` y el último `COMMIT;`. */
+function cuerpoTransaccion(sql: string) {
+  const inicio = sql.search(/BEGIN\s+IMMEDIATE\s*;/i);
+  const marca = sql.slice(inicio).match(/BEGIN\s+IMMEDIATE\s*;/i)![0];
+  return sql.slice(inicio + marca.length, sql.lastIndexOf('COMMIT;'));
 }

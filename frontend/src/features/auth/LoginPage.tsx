@@ -7,6 +7,8 @@ import { mensajeDeError } from '@/shared/utils/errores';
 import { useAuth } from './AuthContext';
 import { useMarca } from '@/features/configuracion/hooks';
 import { MARCA_GENERICA } from '@/features/configuracion/iconoPestana';
+import { fondoLogin } from '@/assets/login/fondos';
+import { perfil } from '@/features/tienda/perfil';
 
 const loginSchema = z.object({
   usuario: z.string().trim().min(1, 'Ingresa tu usuario'),
@@ -42,7 +44,11 @@ export function LoginPage() {
   return (
     <div className="login-page">
       <main className="login-layout">
-        <section className="login-story" aria-label="BITSYS Comercial">
+        <section
+          className="login-story"
+          aria-label="BITSYS Comercial"
+          style={{ ['--login-fondo' as string]: `url(${fondoLogin(perfil.rubro)})` }}
+        >
           <div className="login-brand">
             <i className="fa fa-building-o" aria-hidden="true" /> {marca?.nombre ?? 'BITSYS Comercial'}
           </div>

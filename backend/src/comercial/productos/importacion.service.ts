@@ -1,3 +1,5 @@
+import { rubroActivo } from '../../sistema/rubros/perfil.js';
+import { incluirFicha, type ImportacionRubro } from '../../rubros/index.js';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import ExcelJS from 'exceljs';
@@ -6,7 +8,7 @@ import { EventosGateway } from '../../core/eventos/eventos.gateway.js';
 import { ConfiguracionService } from '../../sistema/configuracion/configuracion.service.js';
 import { aCentavos, aMonto } from '../../shared/utilidades/dinero.js';
 import { EMPAQUES, leerEmpaque, nombreEmpaque, type Empaque } from './empaques.js';
-import { asegurarCoberturaLotes } from '../inventario/inventario.js';
+import { cargarStockInicial } from '../inventario/inventario.js';
 
 /** Máximo de filas por archivo (una farmacia grande tiene unos pocos miles de productos). */
 export const MAXIMO_FILAS_IMPORTAR = 5000;
@@ -159,6 +161,8 @@ interface FilaInterna extends FilaRevisada {
     unidadesPorTira: number;
     precioTira: number | null;
     stock: { cantidad: number; costo: number } | null;
+    /** Columnas propias del rubro (OEM, referencias…), por clave. */
+    extras: Record<string, string>;
   };
 }
 
@@ -199,23 +203,12 @@ export class ImportacionProductosService {
 
   /** Plantilla .xlsx con listas desplegables. Con `conProductos`, viene llena con los productos actuales (para actualizarlos). */
   async plantilla(conProductos: boolean): Promise<Buffer> {
-    const repuestos = (await this.prisma.tienda.findUniqueOrThrow({ where: { id: 1 } })).rubro === 'REPUESTOS';
-    const columnas = COLUMNAS.map((c) => {
-      if (!repuestos) return c;
-      if (c.clave === 'laboratorio') return { ...c, titulo: 'Marca', obligatoria: false, nota: 'Marca del repuesto' };
-      if (c.clave === 'nombreGenerico') return { ...c, titulo: 'Número de parte', nota: 'Referencia del fabricante' };
-      return c;
-    });
+    const imp = (await rubroActivo(this.prisma)).rubro.importacion;
+    const columnas = [...columnasDelRubro(imp), ...columnasExtra(imp)];
     const [tipos, presentaciones, laboratorios, farmacia] = await Promise.all([
       this.prisma.tipo.findMany({ where: { activo: true }, orderBy: { nombre: 'asc' }, select: { nombre: true } }),
       this.prisma.presentacion.findMany({ where: { activo: true }, orderBy: { nombre: 'asc' }, select: { nombre: true } }),
-      repuestos
-        ? this.prisma.marca.findMany({ orderBy: { nombre: 'asc' }, select: { nombre: true } })
-        : this.prisma.laboratorio.findMany({
-            where: { activo: true },
-            orderBy: { nombre: 'asc' },
-            select: { nombre: true },
-          }),
+      imp.fabricantes(this.prisma),
       this.configuracion.obtener(),
     ]);
     const libro = new ExcelJS.Workbook();
@@ -258,21 +251,18 @@ export class ImportacionProductosService {
       const productos = await this.prisma.producto.findMany({
         where: { activo: true },
         orderBy: { descripcion: 'asc' },
-        include: {
-          tipo: true,
-          presentacion: true,
-          farmacia: { include: { laboratorio: true } },
-          repuesto: { include: { marca: true, ubicacion: true } },
-        },
+        include: { tipo: true, presentacion: true, ...incluirFicha },
       });
       for (const p of productos) {
+        const ficha = imp.fichaActual(p);
         hoja.addRow({
+          ...Object.fromEntries(Object.entries(ficha.extras ?? {}).map(([k, v]) => [extra(k), v || null])),
           codigo: p.codigo,
           descripcion: p.descripcion,
-          nombreGenerico: p.farmacia?.nombreGenerico || p.repuesto?.parte || null,
+          nombreGenerico: ficha.detalle || null,
           tipo: p.tipo.nombre,
           presentacion: p.presentacion.nombre,
-          laboratorio: p.farmacia?.laboratorio.nombre ?? p.repuesto?.marca?.nombre ?? '',
+          laboratorio: ficha.fabricante,
           precioCompra: p.precioCompraCentavos / 100,
           precio: p.precioCentavos / 100,
           stockMinimo: p.stockMinimo,
@@ -283,31 +273,7 @@ export class ImportacionProductosService {
       }
     } else {
       hoja.addRow(
-        repuestos
-          ? {
-              codigo: 'REP-001',
-              descripcion: 'Filtro de aceite (EJEMPLO: borra esta fila)',
-              tipo: 'Filtros',
-              presentacion: 'Pieza',
-              precioCompra: 80,
-              precio: 110,
-              stockMinimo: 2,
-            }
-          : {
-              codigo: '7750001000017',
-              descripcion: 'Paracetamol 500 mg (EJEMPLO: borra esta fila)',
-              nombreGenerico: 'Paracetamol',
-              tipo: tipos[0]?.nombre ?? 'Analgésico',
-              presentacion: presentaciones[0]?.nombre ?? 'Tableta',
-              laboratorio: laboratorios[0]?.nombre ?? 'Genérico',
-              precioCompra: 0.2,
-              precio: 0.5,
-              stockMinimo: 10,
-              empaque: 'Tira',
-              unidadesPorTira: 12,
-              precioTira: 5,
-              cantidad: 100,
-            },
+        imp.ejemplo({ tipo: tipos[0]?.nombre, presentacion: presentaciones[0]?.nombre, fabricante: laboratorios[0]?.nombre }),
       );
     }
 
@@ -319,10 +285,10 @@ export class ImportacionProductosService {
       valores.forEach((v, i) => (listas.getCell(i + 2, col).value = v.nombre));
       return valores.length;
     };
-    const rangos: Partial<Record<Clave, string>> = {};
+    const rangos: Partial<Record<string, string>> = {};
     const nT = llenar(1, 'Tipos', tipos),
       nP = llenar(2, 'Presentaciones', presentaciones),
-      nL = llenar(3, repuestos ? 'Marcas' : 'Laboratorios', laboratorios);
+      nL = llenar(3, imp.fabricante.lista, laboratorios);
     if (nT) rangos.tipo = `Listas!$A$2:$A$${nT + 1}`;
     if (nP) rangos.presentacion = `Listas!$B$2:$B$${nP + 1}`;
     if (nL) rangos.laboratorio = `Listas!$C$2:$C$${nL + 1}`;
@@ -365,9 +331,7 @@ export class ImportacionProductosService {
       ],
       [
         '4.',
-        repuestos
-          ? 'Selecciona tipo, presentación y marca de las listas o ingresa valores nuevos.'
-          : 'Tipo, Presentación y Laboratorio: elige de la lista o escribe uno nuevo; se crea automáticamente.',
+        imp.ayudaCatalogos,
       ],
       [
         '5.',
@@ -435,7 +399,7 @@ export class ImportacionProductosService {
           return creado.id;
         };
 
-        const tienda = await tx.tienda.findUniqueOrThrow({ where: { id: 1 } });
+        const { rubro } = await rubroActivo(tx);
         const tocados: number[] = [];
         for (const f of validas) {
           const d = f.datos!;
@@ -453,39 +417,23 @@ export class ImportacionProductosService {
           };
           let id = d.productoId;
           if (id === null) {
-            id = (await tx.producto.create({ data: { codigo: f.codigo, ...datos, existencia: d.stock?.cantidad ?? 0 } })).id;
+            id = (await tx.producto.create({ data: { codigo: f.codigo, ...datos } })).id;
           } else if (d.stock) {
             // Volver a comprobar al escribir por si otra caja registró un movimiento.
             const cambio = await tx.producto.updateMany({
               where: { id, codigo: f.codigo, ...SIN_INVENTARIO },
-              data: { ...datos, existencia: d.stock.cantidad },
+              data: datos,
             });
             if (!cambio.count)
               throw new ConflictException(`Cambió el inventario de ${f.codigo}. Vuelve a revisar el Excel.`);
           } else {
             await tx.producto.update({ where: { id }, data: datos });
           }
-          // El stock de la carga inicial queda en un lote (sin vencimiento), con su costo.
-          if (d.stock) await asegurarCoberturaLotes(tx, id);
-          if (tienda.rubro === 'FARMACIA') {
-            const ficha = { nombreGenerico: d.nombreGenerico, laboratorioId: await idDe('laboratorio', d.laboratorio) };
-            await tx.productoFarmacia.upsert({
-              where: { productoId: id },
-              create: { productoId: id, ...ficha },
-              update: ficha,
-            });
-          } else {
-            const marcaId = d.laboratorio
-              ? (await tx.marca.upsert({ where: { nombre: d.laboratorio }, create: { nombre: d.laboratorio }, update: {} }))
-                  .id
-              : null;
-            const ficha = { marcaId, parte: d.nombreGenerico };
-            await tx.productoRepuesto.upsert({
-              where: { productoId: id },
-              create: { productoId: id, ...ficha, oem: '', procedencia: '' },
-              update: ficha,
-            });
-          }
+          // El stock de la carga inicial entra por inventario.ts: un lote sin vencimiento, con su costo.
+          if (d.stock) await cargarStockInicial(tx, id, d.stock.cantidad, d.stock.costo);
+          await rubro.guardarFichaImportada(tx, id, { detalle: d.nombreGenerico, fabricante: d.laboratorio, extras: d.extras }, (nombre) =>
+            idDe('laboratorio', nombre),
+          );
           tocados.push(id);
         }
         return tocados;
@@ -546,16 +494,30 @@ export class ImportacionProductosService {
     if (!hoja) throw new BadRequestException('El archivo no tiene hojas.');
 
     // Columnas por su título (el orden no importa; acepta "Código *", "codigo", etc.)
-    const repuestos = (await this.prisma.tienda.findUniqueOrThrow({ where: { id: 1 } })).rubro === 'REPUESTOS';
+    const imp = (await rubroActivo(this.prisma)).rubro.importacion;
+    const nombreCampo = Object.fromEntries(columnasDelRubro(imp).map((c) => [c.clave, c.titulo])) as Record<Clave, string>;
     const columna = new Map<Clave, number>();
+    const extras = imp.extras ?? [];
+    const columnaExtra = new Map<string, number>();
+    const es = (titulo: string, ...nombres: (string | undefined)[]) => nombres.some((t) => t && normalizar(t) === titulo);
     hoja.getRow(1).eachCell((celda, n) => {
       const titulo = normalizar(textoDe(celda.value).replace('*', ''));
-      if (repuestos && titulo === normalizar('Marca')) {
+      // Los títulos del rubro ("Marca", "Código de producto", "Código OEM"…) tienen prioridad sobre los genéricos.
+      if (es(titulo, imp.fabricante.titulo)) {
         columna.set('laboratorio', n);
         return;
       }
-      if (repuestos && titulo === normalizar('Número de parte')) {
+      if (es(titulo, imp.detalle.titulo, ...(imp.detalle.alias ?? []))) {
         columna.set('nombreGenerico', n);
+        return;
+      }
+      if (imp.codigo && es(titulo, imp.codigo.titulo)) {
+        columna.set('codigo', n);
+        return;
+      }
+      const ex = extras.find((e) => es(titulo, e.titulo, ...(e.alias ?? [])));
+      if (ex) {
+        if (!columnaExtra.has(ex.clave)) columnaExtra.set(ex.clave, n);
         return;
       }
       const col = COLUMNAS.find((c) =>
@@ -564,22 +526,19 @@ export class ImportacionProductosService {
       if (col && !columna.has(col.clave)) columna.set(col.clave, n);
     });
     if (!columna.has('codigo')) {
-      throw new BadRequestException('No se encontró la columna "Código" en la primera fila. Usa la plantilla del sistema.');
+      throw new BadRequestException(
+        `No se encontró la columna "${imp.codigo?.titulo ?? 'Código'}" en la primera fila. Usa la plantilla del sistema.`,
+      );
     }
 
     const [inicializables, productos, tipos, presentaciones, laboratorios] = await Promise.all([
       columna.has('cantidad') ? this.prisma.producto.findMany({ where: SIN_INVENTARIO, select: { id: true } }) : [],
       this.prisma.producto.findMany({
-        include: {
-          tipo: true,
-          presentacion: true,
-          farmacia: { include: { laboratorio: true } },
-          repuesto: { include: { marca: true, ubicacion: true } },
-        },
+        include: { tipo: true, presentacion: true, ...incluirFicha },
       }),
       this.prisma.tipo.findMany({ where: { activo: true }, select: { nombre: true } }),
       this.prisma.presentacion.findMany({ where: { activo: true }, select: { nombre: true } }),
-      this.prisma.laboratorio.findMany({ where: { activo: true }, select: { nombre: true } }),
+      imp.fabricantes(this.prisma),
     ]);
     const sinInventario = new Set(inicializables.map((p) => p.id));
     const porCodigo = new Map(productos.map((p) => [p.codigo, p]));
@@ -596,7 +555,7 @@ export class ImportacionProductosService {
     const ARTICULO: Record<Catalogo, string> = {
       tipo: 'el tipo',
       presentacion: 'la presentación',
-      laboratorio: 'el laboratorio',
+      laboratorio: `el ${imp.fabricante.titulo.toLowerCase()}`,
     };
     const vistos = new Map<string, number>();
     const filas: FilaInterna[] = [];
@@ -605,7 +564,9 @@ export class ImportacionProductosService {
       const fila = hoja.getRow(n);
       const valor = (c: Clave) => (columna.has(c) ? fila.getCell(columna.get(c)!).value : null);
       const texto = (c: Clave) => textoDe(valor(c)).replace(/\s+/g, ' ').trim();
-      if (COLUMNAS.every((c) => !texto(c.clave))) continue; // fila vacía
+      const textoExtra = (clave: string) =>
+        columnaExtra.has(clave) ? textoDe(fila.getCell(columnaExtra.get(clave)!).value).replace(/\s+/g, ' ').trim() : '';
+      if (COLUMNAS.every((c) => !texto(c.clave)) && extras.every((e) => !textoExtra(e.clave))) continue; // fila vacía
       if (filas.length >= MAXIMO_FILAS_IMPORTAR) {
         throw new BadRequestException(
           `El archivo tiene más de ${MAXIMO_FILAS_IMPORTAR} productos. Divídelo en varios archivos.`,
@@ -628,7 +589,7 @@ export class ImportacionProductosService {
       // Catálogos nuevos de esta fila: si la fila es válida, las siguientes los usan sin volver a avisar.
       const pendientes: [Catalogo, string][] = [];
 
-      if (!codigo) error('Falta el código');
+      if (!codigo) error(`Falta el ${(imp.codigo?.titulo ?? 'código').toLowerCase()}`);
       else if (codigo.length > 50) error('El código tiene más de 50 caracteres');
       else if (vistos.has(codigo)) error(`Código repetido: ya está en la fila ${vistos.get(codigo)}`);
       else vistos.set(codigo, n);
@@ -641,9 +602,10 @@ export class ImportacionProductosService {
       // Obligatorios al crear; al actualizar, vacío = se mantiene.
       if (!existe)
         for (const c of OBLIGATORIAS_CREAR)
-          if (!(repuestos && c === 'laboratorio') && !texto(c)) error(`Falta ${NOMBRE_CAMPO[c]}`);
+          if ((c !== 'laboratorio' || imp.fabricante.obligatorio) && !texto(c)) error(`Falta ${nombreCampo[c]}`);
       if (texto('descripcion').length > 200) error('La descripción tiene más de 200 caracteres');
-      if (texto('nombreGenerico').length > 150) error('El nombre genérico tiene más de 150 caracteres');
+      if (texto('nombreGenerico').length > 150) error(`${imp.detalle.titulo} tiene más de 150 caracteres`);
+      for (const e of extras) if (textoExtra(e.clave).length > e.maximo) error(`${e.titulo} tiene más de ${e.maximo} caracteres`);
 
       const monto = (c: Clave, positivo = true): number | null | undefined => {
         const t = texto(c)
@@ -674,7 +636,7 @@ export class ImportacionProductosService {
         const t = texto(c);
         if (!t) return actualNombre ?? '';
         if (t.length > 80) {
-          error(`${NOMBRE_CAMPO[c]} tiene más de 80 caracteres`);
+          error(`${nombreCampo[c]} tiene más de 80 caracteres`);
           return t;
         }
         const nombre = existentes[c].get(normalizar(t));
@@ -691,9 +653,10 @@ export class ImportacionProductosService {
       const precioTira = monto('precioTira');
       const tipo = catalogo('tipo', actual?.tipo.nombre);
       const presentacion = catalogo('presentacion', actual?.presentacion.nombre);
-      const laboratorio = repuestos
-        ? texto('laboratorio') || actual?.repuesto?.marca?.nombre || ''
-        : catalogo('laboratorio', actual?.farmacia?.laboratorio.nombre);
+      const fichaActual = actual ? imp.fichaActual(actual) : undefined;
+      const laboratorio = imp.fabricante.catalogado
+        ? catalogo('laboratorio', fichaActual?.fabricante)
+        : texto('laboratorio') || fichaActual?.fabricante || '';
 
       const empaqueTexto = texto('empaque');
       const empaque = empaqueTexto ? leerEmpaque(empaqueTexto) : null;
@@ -729,7 +692,7 @@ export class ImportacionProductosService {
         productoId: existe ? actual.id : null,
         descripcion: texto('descripcion') || actual!.descripcion,
         // Vacío al actualizar = se mantiene el que tenía.
-        nombreGenerico: texto('nombreGenerico') || actual?.farmacia?.nombreGenerico || actual?.repuesto?.parte || '',
+        nombreGenerico: texto('nombreGenerico') || fichaActual?.detalle || '',
         tipo,
         presentacion,
         laboratorio,
@@ -740,6 +703,8 @@ export class ImportacionProductosService {
         unidadesPorTira: unidadesFinal > 1 ? unidadesFinal : 0,
         precioTira: unidadesFinal > 1 ? (precioTiraFinal ?? null) : null,
         stock: r.stock ? { cantidad: r.stock.cantidad, costo: precioCompra ?? actual?.precioCompraCentavos ?? 0 } : null,
+        // Vacío al actualizar = se mantiene el que tenía.
+        extras: Object.fromEntries(extras.map((e) => [e.clave, textoExtra(e.clave) || fichaActual?.extras?.[e.clave] || ''])),
       };
       r.datos = d;
       if (!existe) {
@@ -750,12 +715,13 @@ export class ImportacionProductosService {
         if (antes !== despues) r.cambios.push(campo);
       };
       cambio('Descripción', actual.descripcion, d.descripcion);
-      cambio('Nombre genérico', actual.farmacia?.nombreGenerico ?? actual.repuesto?.parte ?? '', d.nombreGenerico);
+      cambio(imp.detalle.titulo, fichaActual!.detalle, d.nombreGenerico);
       cambio('Precio de venta', actual.precioCentavos, d.precio);
       cambio('Precio de compra', actual.precioCompraCentavos, d.precioCompra);
       cambio('Tipo', actual.tipo.nombre, d.tipo);
       cambio('Presentación', actual.presentacion.nombre, d.presentacion);
-      cambio('Laboratorio', actual.farmacia?.laboratorio.nombre ?? actual.repuesto?.marca?.nombre ?? '', d.laboratorio);
+      cambio(imp.fabricante.titulo, fichaActual!.fabricante, d.laboratorio);
+      for (const e of extras) cambio(e.titulo, fichaActual!.extras?.[e.clave] ?? '', d.extras[e.clave]);
       cambio('Stock mínimo', actual.stockMinimo, d.stockMinimo);
       cambio('Empaque', actual.empaque, d.empaque);
       cambio('Unidades por empaque', actual.unidadesPorTira, d.unidadesPorTira);
@@ -773,10 +739,36 @@ export class ImportacionProductosService {
     for (const f of filas) {
       if (!f.datos) continue;
       for (const c of ['tipo', 'presentacion', 'laboratorio'] as const)
-        if (!(repuestos && c === 'laboratorio') && !originales[c].has(normalizar(f.datos[c]))) nuevos[c].add(f.datos[c]);
+        if ((c !== 'laboratorio' || imp.fabricante.catalogado) && !originales[c].has(normalizar(f.datos[c]))) nuevos[c].add(f.datos[c]);
     }
     return { filas, nuevos };
   }
+}
+
+/** Clave de ExcelJS de una columna propia del rubro (no choca con las comunes). */
+const extra = (clave: string) => `extra:${clave}`;
+
+/** Columnas propias del rubro (OEM, referencias…), con el mismo formato que las comunes. */
+function columnasExtra(imp: ImportacionRubro) {
+  return (imp.extras ?? []).map((e) => ({
+    clave: extra(e.clave) as Clave,
+    titulo: e.titulo,
+    ancho: e.ancho,
+    nota: e.nota,
+    texto: true,
+    obligatoria: false,
+  }));
+}
+
+/** Columnas de la plantilla con los títulos y notas del rubro para la ficha. */
+function columnasDelRubro(imp: ImportacionRubro) {
+  return COLUMNAS.map((c) => {
+    if (c.clave === 'codigo' && imp.codigo) return { ...c, titulo: imp.codigo.titulo, nota: imp.codigo.nota };
+    if (c.clave === 'laboratorio')
+      return { ...c, titulo: imp.fabricante.titulo, nota: imp.fabricante.nota, obligatoria: imp.fabricante.obligatorio };
+    if (c.clave === 'nombreGenerico') return { ...c, titulo: imp.detalle.titulo, nota: imp.detalle.nota };
+    return c;
+  });
 }
 
 /** Texto de una celda de ExcelJS (texto, número, fórmula, texto enriquecido, hipervínculo). */

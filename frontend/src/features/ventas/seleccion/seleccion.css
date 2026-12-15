@@ -1,0 +1,103 @@
+/* Panel derecho compartido por Nueva venta y Cotizaciones: ítems seleccionados y totales. */
+@media (min-width: 992px) {
+  /* Las columnas se estiran al alto de la fila para que el panel quede fijo al bajar por el catálogo. */
+  .sel-layout { display: flex; align-items: stretch; }
+  .sel-layout::before, .sel-layout::after { display: none; }
+  .sel-panel { position: sticky; top: var(--sel-panel-top, 0px); z-index: 2; }
+}
+.modo-productos { margin-right: 6px; }
+.modo-productos .btn { margin: 0; }
+.sel-ayuda-buscador { margin: 10px 2px 0; color: var(--c-texto-3, #8a8a8a); font-size: 12px; }
+.sel-widget .widget-main { padding: 0 !important; }
+.sel-seccion { padding: 10px 12px; }
+.sel-cliente { border-bottom: 1px solid var(--c-borde); }
+.sel-cliente .cobro-etiqueta { display: block; margin-bottom: 4px; }
+.sel-items-titulo {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+  background: var(--c-fondo-2, #f5f7f9); border-bottom: 1px solid var(--c-borde); color: var(--c-texto-2, #555);
+}
+.sel-items-acciones { display: flex; align-items: center; gap: 8px; }
+.sel-items-vacio { padding: 24px 12px; text-align: center; color: var(--c-texto-3, #999); }
+.sel-items-vacio .fa { font-size: 32px; opacity: 0.45; }
+.sel-items-vacio p { margin: 6px 0 2px; font-weight: 600; }
+.sel-items { max-height: var(--sel-items-alto, clamp(220px, 48dvh, 780px)); overflow-y: auto; border-bottom: 1px solid var(--c-borde); }
+.tabla-sel-items { margin: 0; font-size: 12px; }
+.tabla-sel-items > thead > tr > th {
+  position: sticky; top: 0; z-index: 1; padding: 5px 6px; font-size: 11px; text-transform: uppercase;
+  background: var(--c-superficie, #fff); border-bottom: 1px solid var(--c-borde) !important; white-space: nowrap;
+}
+.tabla-sel-items > tbody > tr > td { padding: 6px; vertical-align: middle; border-top: 1px solid var(--c-borde); }
+.tabla-sel-items > tbody > tr:first-child > td { border-top: 0; }
+.tabla-sel-items > tbody > tr.sel-item-error { background: rgba(209, 91, 71, 0.06); }
+.tabla-sel-items td.sel-item-producto { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.sel-item-foto {
+  flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border-radius: 4px; border: 1px solid var(--c-borde);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--c-superficie, #fff); color: var(--c-texto-3, #aaa);
+}
+button.sel-item-foto { cursor: zoom-in; }
+.sel-item-foto img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.sel-item-texto { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.sel-item-texto strong { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sel-item-texto small { color: var(--c-texto-3, #8a8a8a); white-space: nowrap; }
+.sel-item-texto .label { align-self: flex-start; margin-top: 2px; }
+.sel-item-texto .selector-fraccion { margin-top: 3px; align-self: flex-start; }
+.sel-item-precio { display: inline-block; width: 74px !important; height: 22px !important; padding: 0 4px !important; font-size: 12px; }
+.sel-item-precio.has-error { border-color: #d15b47; }
+.tabla-sel-items .control-cantidad { width: 92px; margin: 0 auto; }
+.pharmacy-app .tabla-sel-items .control-cantidad .form-control, .pharmacy-app .tabla-sel-items .control-cantidad .btn { height: 26px; }
+.pharmacy-app .tabla-sel-items .control-cantidad .btn { padding: 0 6px; }
+.sel-item-descuento { width: 62px !important; height: 26px !important; padding: 0 4px !important; font-size: 12px; margin-left: auto; }
+.sel-item-total { font-weight: 700; white-space: nowrap; }
+
+.sel-totales { margin: 0; padding: 8px 12px 10px; border-bottom: 1px solid var(--c-borde); }
+.sel-totales > div { display: flex; justify-content: space-between; padding: 2px 0; font-size: 13px; }
+.sel-totales dt { font-weight: normal; color: var(--c-texto-2, #666); }
+.sel-totales dd { margin: 0; font-weight: 600; }
+.sel-totales .sel-descuento dd { color: #d15b47; }
+.sel-totales .sel-total {
+  margin-top: 6px; padding: 9px 12px; border-radius: 4px; align-items: center;
+  background: var(--c-primario); color: #fff;
+}
+.sel-totales .sel-total dt { color: #fff; font-weight: 700; text-transform: uppercase; font-size: 13px; }
+.sel-totales .sel-total dd { font-size: 22px; font-weight: 700; }
+
+html.modo-oscuro .sel-items-titulo { background: var(--o-superficie-2); color: var(--o-texto-2); border-color: var(--o-borde); }
+html.modo-oscuro .tabla-sel-items > thead > tr > th { background: var(--o-superficie); }
+html.modo-oscuro .sel-item-foto { background: var(--o-superficie-2); border-color: var(--o-borde); }
+html.modo-oscuro .sel-totales .sel-total { background: var(--o-primario); }
+html.modo-oscuro .sel-totales .sel-descuento dd { color: #f08a78; }
+/* Deja libre la esquina donde flota el botón de ajustes de apariencia cuando el panel queda fijo. */
+@media (min-width: 992px) { .sel-widget .widget-toolbar { margin-right: 30px; } }
+
+/* Barra "Ver venta" pegada abajo en celulares y tablets (el panel queda debajo del catálogo). */
+.sel-barra-movil { position: sticky; bottom: 0; z-index: 5; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+.pharmacy-app .sel-barra-movil .btn { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 46px; font-size: 15px; border-radius: 6px !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+.sel-barra-movil .badge { background: #fff; color: var(--c-primario); font-size: 13px; }
+.sel-barra-movil .sel-barra-texto { flex: 1; text-align: left; }
+@media (min-width: 992px) { .sel-barra-movil { display: none; } }
+/* Al ir al panel desde la barra, que no quede debajo de la barra superior fija. */
+.sel-panel { scroll-margin-top: 56px; }
+/* Celular: cada ítem en dos líneas (producto arriba; cantidad, descuento, total y quitar abajo)
+   para que quepa sin desplazar la tabla de lado. */
+@media (max-width: 575px) {
+  .tabla-sel-items > thead { display: none; }
+  .tabla-sel-items, .tabla-sel-items > tbody { display: block; width: 100%; }
+  .tabla-sel-items > tbody > tr { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 6px 10px; padding: 8px 10px; border-top: 1px solid var(--c-borde); }
+  .tabla-sel-items > tbody > tr:first-child { border-top: 0; }
+  .tabla-sel-items > tbody > tr > td { display: block; padding: 0 !important; border: 0 !important; }
+  .tabla-sel-items > tbody > tr > td.sel-item-producto { display: flex; grid-column: 1 / -1; }
+  .tabla-sel-items .control-cantidad { width: 108px; }
+  .pharmacy-app .tabla-sel-items .control-cantidad .form-control, .pharmacy-app .tabla-sel-items .control-cantidad .btn { height: 34px; }
+  .sel-item-descuento { width: 72px !important; height: 34px !important; }
+  .sel-item-total { font-size: 14px; }
+  .tabla-sel-items .btn-icono { padding: 6px; }
+  .sel-items { max-height: none; }
+}
+html.modo-oscuro .tabla-sel-items > tbody > tr { border-color: var(--o-borde); }
+/* Pantallas muy anchas (monitores grandes, TV): el panel derecho no se estira más de 640 px;
+   el espacio sobrante va al catálogo, que suma columnas. */
+@media (min-width: 2200px) {
+  .sel-layout > .col-md-7 { flex: 1 1 0; width: auto; min-width: 0; }
+  .sel-layout > .col-md-5 { flex: 0 0 auto; width: clamp(520px, 30%, 640px); }
+}

@@ -1,38 +1,38 @@
-.cotiza .widget-box {
-  margin-bottom: 8px;
-}
-.cotiza .resultado {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 4px 6px;
-  border-bottom: 1px solid var(--ph-border);
-}
-.cotiza .resultado[aria-pressed='true'] {
-  font-weight: 700;
-  text-decoration: underline;
-}
-.cotiza td input {
-  width: 80px;
-}
-.cotiza .form-control,
-.cotiza .btn {
-  margin: 3px 4px 3px 0;
-}
+/* Cotizaciones: mismo diseño que Nueva venta (pantalla-venta, tabla-carrito, panel-cobro). */
+.cotiza .widget-box { margin-bottom: 12px; }
+.cotiza .btn-borrador { margin-top: 6px; }
+.cotiza .aviso-stock-cotizacion { margin: 8px 0; }
+.cotiza .producto-sub .label { margin-left: 4px; }
+.cotiza td .label { white-space: nowrap; }
+.tabla-historial-cot > tbody > tr { cursor: pointer; }
+.tabla-historial-cot > tbody > tr:focus { outline: 2px solid var(--c-primario); outline-offset: -2px; }
+.tabla-historial-cot .nowrap, .cotiza .nowrap { white-space: nowrap; }
+.cot-encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.cot-encabezado .cot-tienda { flex: 1; }
+.cot-encabezado h4 { margin: 0 0 2px; }
+.cot-datos { margin-bottom: 10px; }
+.cot-datos dt { width: 100px; text-align: left; }
+.cot-datos dd { margin-left: 110px; }
+.cot-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.cot-cobro { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--c-borde); }
+.cot-cobro .metodos-cobro { margin-bottom: 8px; }
 .cotiza article {
   overflow: auto;
 }
 @media print {
-  @page {
-    size: A4;
+  @page cotizacion {
+    size: letter portrait;
     margin: 14mm;
   }
   body:has(.detalle-cot)
     :is(.navbar, .sidebar, .footer, .breadcrumbs, .page-header, .widget-header, .ace-settings-container),
-  .cotiza > :not(.detalle-cot),
+  .cotiza .pantalla-venta,
+  .cotiza .cot-historial,
+  body:has(.detalle-cot) .aviso-version,
   .detalle-cot .widget-main > :not(article) {
     display: none !important;
   }
+  .cotiza .row:has(.detalle-cot) > div { width: 100% !important; float: none !important; padding: 0 !important; }
   body:has(.detalle-cot) :is(.main-content, .page-content, .main-content-inner, .detalle-cot, .widget-body, .widget-main) {
     margin: 0 !important;
     padding: 0 !important;
@@ -44,4 +44,273 @@
   .detalle-cot tr {
     break-inside: avoid;
   }
+}
+@media screen {
+  .pharmacy-app .cotiza .detalle-cot .widget-main.padding-8 { padding: 10px 14px; }
+}
+
+
+/* ---- Catálogo con imágenes ---- */
+.catalogo-cot { display: flex; flex-direction: column; gap: 10px; }
+.catalogo-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.catalogo-busqueda { flex: 1 1 260px; }
+.catalogo-busqueda .catalogo-lupa { background: var(--c-primario); border-color: var(--c-primario); color: #fff; }
+.catalogo-orden { width: auto; flex: 0 0 190px; }
+.catalogo-categorias { display: flex; flex-wrap: wrap; gap: 4px; }
+.catalogo-categorias .btn { margin: 0; }
+.catalogo-filtros { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-items: end; }
+.catalogo-filtro { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; margin: 0; font-weight: normal; }
+.catalogo-filtro > span { font-size: 11px; text-transform: uppercase; color: var(--c-texto-3, #8a8a8a); font-weight: 600; }
+.catalogo-filtro .catalogo-filtro-activo { border-color: var(--c-primario); box-shadow: inset 0 0 0 1px var(--c-primario); }
+.catalogo-limpiar { margin: 0; }
+
+.catalogo-grilla {
+  display: grid;
+  /* Al menos las columnas elegidas; en pantallas muy anchas (PC grandes, TV) entran más tarjetas
+     en vez de estirarlas: ninguna pasa de unos 260-300 px. */
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, (100% - (var(--catalogo-columnas, 4) - 1) * 10px) / var(--catalogo-columnas, 4)), 1fr));
+  gap: 10px;
+  transition: opacity 0.15s;
+}
+.catalogo-grilla.catalogo-cargando { opacity: 0.6; }
+@media (max-width: 767px) { .catalogo-grilla { grid-template-columns: repeat(min(var(--catalogo-columnas, 4), 2), minmax(0, 1fr)); } }
+.tarjeta-catalogo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--c-borde);
+  border-radius: 4px;
+  background: var(--c-superficie, #fff);
+  padding: 0;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.tarjeta-catalogo:hover { border-color: var(--c-primario); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.tarjeta-catalogo.tarjeta-agotado .tarjeta-imagen { opacity: 0.45; filter: grayscale(0.6); }
+.tarjeta-catalogo.tarjeta-agotado { border-color: rgba(209, 91, 71, 0.45); }
+.tarjeta-catalogo.tarjeta-bajo { border-color: rgba(255, 183, 82, 0.6); }
+.tarjeta-stock {
+  position: absolute; top: 6px; left: 6px; z-index: 2; width: fit-content; max-width: calc(100% - 40px);
+  border-radius: 10px; padding: 2px 8px; font-weight: 600; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+/* La imagen ocupa todo el ancho, pegada arriba, y sigue el ancho de la tarjeta; la etiqueta de stock y el ⋮ van encima. */
+.tarjeta-imagen {
+  aspect-ratio: 3 / 2; width: 100%; display: flex; align-items: center; justify-content: center; margin: 0;
+  overflow: hidden; container-type: inline-size; border-radius: 3px 3px 0 0; background: #fff; border-bottom: 1px solid var(--c-borde);
+}
+.tarjeta-imagen img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tarjeta-sin-imagen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(127, 127, 127, 0.06) 8px 16px);
+  color: var(--c-texto-3, #aaa);
+}
+.tarjeta-sin-imagen .fa { font-size: 35cqi; opacity: 0.5; }
+.tarjeta-sin-imagen small { font-size: max(9px, 7cqi); }
+.tarjeta-cuerpo { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 5px 7px 0; }
+.tarjeta-nombre { margin: 0; font-size: 13px; font-weight: 700; overflow-wrap: break-word; word-break: break-word; text-transform: uppercase; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tarjeta-codigo, .tarjeta-detalle { color: var(--c-texto-3, #8a8a8a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta-titulo-precio { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
+.tarjeta-titulo-precio .tarjeta-precio { flex: none; white-space: nowrap; }
+@container tarjeta (max-width: 180px) {
+  .tarjeta-titulo-precio { flex-direction: column; gap: 1px; }
+}
+.tarjeta-precio { margin: 0; color: #d15b47; font-size: 15px; line-height: 1.2; }
+.tarjeta-agregar { margin: auto 7px 7px; width: auto !important; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; overflow: hidden; }
+.tarjeta-agregar-texto { overflow: hidden; text-overflow: ellipsis; }
+.tarjeta-agregados { background: #fff; color: #5b8f3e; font-size: 11px; padding: 1px 6px; }
+/* Tarjetas angostas (muchas columnas o pantalla chica): letra más chica y el botón queda solo con + y la cantidad. */
+.tarjeta-catalogo { container: tarjeta / inline-size; }
+@container tarjeta (max-width: 125px) {
+  .tarjeta-nombre { font-size: 11px; }
+  .tarjeta-precio { font-size: 13px; }
+  .tarjeta-stock { font-size: 9px; padding: 1px 4px; }
+  .tarjeta-agregar-texto { display: none; }
+  .tarjeta-codigo, .tarjeta-detalle { font-size: 10px; }
+}
+
+.catalogo-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.catalogo-pie .pagination { margin: 0; }
+.catalogo-por-pagina { margin: 0; font-weight: normal; display: flex; align-items: center; gap: 4px; }
+.catalogo-por-pagina select { width: auto; display: inline-block; }
+
+
+
+html.modo-oscuro .tarjeta-catalogo { background: var(--o-superficie-2); border-color: var(--o-borde); }
+html.modo-oscuro .tarjeta-precio { color: #f08a78; }
+html.modo-oscuro .catalogo-busqueda .input-group-addon.catalogo-lupa { background: var(--o-primario); border-color: var(--o-primario); color: #fff; }
+
+/* Columnas: spinner − / + de Ace al final de la fila de filtros */
+.catalogo-columnas > label { font-size: 11px; text-transform: uppercase; color: var(--c-texto-3, #8a8a8a); font-weight: 600; margin: 0; }
+.catalogo-columnas .control-cantidad { max-width: 150px; }
+
+/* Menú de opciones de la tarjeta (arriba a la derecha) */
+.tarjeta-opciones { position: absolute; top: 3px; right: 3px; z-index: 3; }
+.tarjeta-opciones-boton {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b8299;
+  font-size: 16px;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+  line-height: 26px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.tarjeta-opciones-boton:hover, .tarjeta-opciones-boton:focus-visible, .tarjeta-opciones.open .tarjeta-opciones-boton { background: rgba(127, 157, 185, 0.18); color: var(--c-primario); outline: 0; }
+html.modo-oscuro .tarjeta-opciones-boton { color: #6b8299; }
+html.modo-oscuro .tarjeta-opciones-boton:hover, html.modo-oscuro .tarjeta-opciones-boton:focus-visible, html.modo-oscuro .tarjeta-opciones.open .tarjeta-opciones-boton { background: rgba(127, 157, 185, 0.25); color: #2a6496; }
+/* Sin foto, en oscuro el recuadro sigue el tema y el ⋮ pasa a claro. */
+html.modo-oscuro .tarjeta-imagen:has(.tarjeta-sin-imagen) { background: var(--o-superficie); border-color: var(--o-borde); }
+html.modo-oscuro .tarjeta-catalogo:has(.tarjeta-sin-imagen) .tarjeta-opciones-boton { color: var(--o-texto-3); text-shadow: none; }
+html.modo-oscuro .tarjeta-catalogo:has(.tarjeta-sin-imagen) .tarjeta-opciones-boton:hover,
+html.modo-oscuro .tarjeta-catalogo:has(.tarjeta-sin-imagen) .tarjeta-opciones.open .tarjeta-opciones-boton { background: rgba(255, 255, 255, 0.1); color: var(--o-texto); }
+html.modo-oscuro .tarjeta-imagen { border-color: var(--o-borde); }
+.tarjeta-opciones .dropdown-menu { min-width: 190px; font-size: 13px; }
+
+/* Códigos de la pieza como etiquetas (COD, PROD, OEM, REF y marca) en la tarjeta y en la ficha. */
+.chips-codigos { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0 1px; min-width: 0; }
+.chip-codigo {
+  display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 0 5px; border-radius: 3px;
+  border: 1px solid var(--c-borde); background: var(--c-fondo-2, #f5f7f9); color: var(--c-texto-2, #555);
+  font-size: 10.5px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chip-codigo b { font-size: 9.5px; letter-spacing: 0.3px; color: var(--c-texto-3, #8a8a8a); }
+.chip-codigo.chip-cod { border-color: #a7c7e0; background: #edf5fb; color: #2a6496; }
+.chip-codigo.chip-cod b { color: #2a6496; }
+.chip-codigo.chip-oem { border-color: #d9c9a8; background: #fcf7ec; color: #8a6d3b; }
+.chip-codigo.chip-mas { color: var(--c-primario); cursor: help; }
+.chip-codigo.chip-marca { border-color: transparent; background: #6fb3e0; color: #fff; font-weight: 600; }
+.ficha-catalogo .chips-codigos { margin: 0 0 10px; gap: 5px; }
+.ficha-catalogo .chip-codigo { font-size: 12px; line-height: 22px; padding: 0 8px; }
+.ficha-catalogo .chip-codigo b { font-size: 11px; }
+.ficha-catalogo-articulo { margin: 0 0 10px; color: var(--c-texto-2, #555); white-space: pre-line; }
+html.modo-oscuro .chip-codigo { background: var(--o-superficie); border-color: var(--o-borde); color: var(--o-texto-2); }
+html.modo-oscuro .chip-codigo b { color: var(--o-texto-3); }
+html.modo-oscuro .chip-codigo.chip-cod { background: rgba(111, 179, 224, 0.14); border-color: rgba(111, 179, 224, 0.4); color: #8cc4ea; }
+html.modo-oscuro .chip-codigo.chip-cod b { color: #8cc4ea; }
+html.modo-oscuro .chip-codigo.chip-oem { background: rgba(219, 180, 100, 0.12); border-color: rgba(219, 180, 100, 0.35); color: #e1c27e; }
+html.modo-oscuro .chip-codigo.chip-marca { background: #3a7fb0; color: #fff; border-color: transparent; }
+html.modo-oscuro .ficha-catalogo-articulo { color: var(--o-texto-2); }
+
+/* Ver información */
+.ficha-catalogo-imagen { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-borde); border-radius: 4px; padding: 8px; container-type: inline-size; background: var(--c-superficie, #fff); }
+.ficha-catalogo-imagen img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ficha-catalogo-precio { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 10px; }
+.ficha-catalogo-precio strong { font-size: 24px; color: #d15b47; }
+.ficha-catalogo-vehiculos { margin-top: 12px; }
+.ficha-catalogo-vehiculos h5 { font-weight: 600; margin: 0 0 6px; }
+.ficha-catalogo-vehiculos li { padding: 2px 0; }
+@media (max-width: 767px) { .ficha-catalogo-imagen { margin-bottom: 12px; } }
+html.modo-oscuro .ficha-catalogo-imagen { background: var(--o-superficie-2); border-color: var(--o-borde); }
+html.modo-oscuro .ficha-catalogo-precio strong { color: #f08a78; }
+.cotiza .tarjeta-catalogo { overflow: visible; }
+.tarjeta-catalogo:has(.tarjeta-opciones.open) { z-index: 5; }
+html.modo-oscuro .ficha-catalogo .profile-user-info-striped { border-color: var(--o-borde); }
+html.modo-oscuro .ficha-catalogo .profile-info-name { background: var(--o-superficie-2); color: var(--o-texto-2); border-color: var(--o-borde); }
+html.modo-oscuro .ficha-catalogo .profile-info-value { background: var(--o-superficie); color: var(--o-texto); border-color: var(--o-borde); }
+.pharmacy-app .catalogo-columnas .control-cantidad .form-control, .pharmacy-app .catalogo-columnas .control-cantidad .btn { height: 28px; }
+.catalogo-filtro > span, .catalogo-columnas > label { display: block; line-height: 16px; }
+.pharmacy-app .catalogo-filtros > .catalogo-filtro { margin: 0; }
+
+/* ===== Panel derecho: ítems y totales en ventas/seleccion/seleccion.css; aquí lo propio de la cotización ===== */
+.cot-condiciones .cobro-etiqueta { display: block; margin-bottom: 4px; }
+.cot-condiciones { display: grid; grid-template-columns: 110px 1fr; gap: 8px; border-bottom: 1px solid var(--c-borde); }
+.cot-condiciones textarea { resize: vertical; min-height: 30px; }
+.cot-acciones-panel .aviso-stock-cotizacion { margin: 0 0 8px; }
+.cot-botones { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.pharmacy-app .cot-botones .btn { margin: 0; height: 42px; font-size: 14px; font-weight: 600; border-radius: 4px !important; }
+
+
+.modal-raiz .modal-dialog.cot-drawer { width: 100%; margin: 0; }
+.modal-raiz .cot-drawer .modal-content { height: 100vh; height: 100dvh; border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cot-drawer { animation: cot-entrar .18s ease-out; }
+  @keyframes cot-entrar { from { transform: translateX(8%); opacity: .4; } }
+}
+@media print {
+  body:has(.detalle-cot) > :not(.modal-raiz),
+  .modal-raiz:has(.detalle-cot) :is(.modal-header, .modal-backdrop) { display: none !important; }
+  .modal-raiz:has(.detalle-cot) :is(.modal, .modal-dialog, .modal-content, .modal-body) {
+    position: static !important; width: auto !important; height: auto !important; max-height: none !important;
+    overflow: visible !important; margin: 0 !important; padding: 0 !important; box-shadow: none; border: 0;
+  }
+  body.modal-open:has(.detalle-cot) { overflow: visible !important; }
+}
+
+.modal-raiz .cot-drawer .modal-header {
+  position: absolute; top: 4px; right: 4px; z-index: 5;
+  padding: 0; border: 0; background: transparent;
+}
+.cot-drawer .modal-header .modal-title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.modal-raiz .cot-drawer .modal-header .close {
+  position: static; margin: 0; width: 28px; height: 28px;
+  background: var(--c-superficie); color: var(--c-texto); opacity: 1;
+}
+.modal-raiz .cot-drawer .modal-body { padding: 4px 36px 12px 12px; }
+.cot-drawer .widget-box { margin-top: 0; }
+
+.cot-papel { padding: 12px; border: 1px solid currentColor; }
+.cot-papel .cot-encabezado { padding-bottom: 8px; border-bottom: 1px solid; }
+.cot-papel .cot-datos { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 8px; }
+.cot-papel .cot-datos::before, .cot-papel .cot-datos::after { display: none; }
+.cot-papel .cot-datos dt, .cot-papel .cot-datos dd { width: auto; margin: 0; white-space: normal; }
+.cot-resumen-papel { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.cot-resumen-papel td { text-align: right; }
+.cot-resumen-papel :is(td, th) { padding: 2px 8px; }
+@media print {
+  body:has(.cot-papel) { page: cotizacion; }
+  .detalle-cot .cot-papel, .detalle-cot .cot-papel * {
+    color: black !important; background: white !important; text-shadow: none !important;
+  }
+  .cot-papel { font: 10pt Arial, sans-serif; }
+  .cot-papel table { border-collapse: collapse; }
+  .detalle-cot .cot-papel :is(td, th) { border: 1px solid black !important; }
+  .cot-resumen-papel { break-inside: avoid; }
+  .cot-papel .cot-encabezado .label { display: none; }
+}
+
+/* ---- Documento impreso de la cotización ---- */
+/* Margen de página 0: el navegador ya no tiene dónde poner su encabezado y pie (fecha, título
+   "BITSYS Comercial", dirección y número de página). El margen del papel lo da el documento. */
+@media print {
+  @page cotizacion { margin: 0; }
+  .detalle-cot .cot-papel { margin: 12mm 14mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+}
+/* Observaciones y totales, un poco más abajo de la tabla de ítems. */
+.cot-papel .cot-resumen-papel { margin-top: 18px; }
+
+/* La foto de la tarjeta abre Ver información. */
+.tarjeta-catalogo .tarjeta-imagen { cursor: pointer; }
+.tarjeta-catalogo .tarjeta-imagen img { transition: transform 0.2s ease; }
+.tarjeta-catalogo .tarjeta-imagen:hover img { transform: scale(1.05); }
+.tarjeta-catalogo .tarjeta-imagen:hover .tarjeta-sin-imagen { color: var(--c-primario, #2679b5); }
+.tarjeta-catalogo .tarjeta-imagen:focus-visible { outline: 2px solid var(--c-primario, #2679b5); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .tarjeta-catalogo .tarjeta-imagen img { transition: none; } }
+
+/* Nueva cotización en pantalla ancha: la × va dentro de la cabecera del panel de la derecha
+   (a la altura del título) y el panel ocupa la franja que antes quedaba libre para ella. */
+@media (min-width: 992px) {
+  .modal-raiz .cot-drawer .modal-body { padding-right: 12px; }
+  .modal-raiz .cot-drawer .modal-header { top: 8px; right: 31px; }
+  .modal-raiz .cot-drawer .modal-header .close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 3px;
+    background: transparent; color: #fff; text-shadow: none; opacity: 0.85;
+  }
+  .modal-raiz .cot-drawer .modal-header .close:hover,
+  .modal-raiz .cot-drawer .modal-header .close:focus-visible { background: rgba(255, 255, 255, 0.18); opacity: 1; outline: 0; }
+  .cot-drawer .widget-cotizacion > .widget-header { padding-right: 34px; }
 }

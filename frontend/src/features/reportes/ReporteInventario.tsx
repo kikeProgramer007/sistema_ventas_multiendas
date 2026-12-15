@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { iconoProducto } from '@/features/tienda/perfil';
 import { descargarCsv } from '@/shared/utils/csv';
 import { BarraDato } from '@/shared/components/BarraDato';
 import { Infobox } from '@/shared/components/Infobox';
@@ -15,10 +16,10 @@ import { AlertaError } from '@/shared/components/AlertaError';
 export function ReporteInventario() {
   const { data, isLoading, error } = useReporteInventario();
   const [verPdf, setVerPdf] = useState(false);
+  const tipos = useOrdenLocal(data?.porTipo, { tipo: (t) => t.tipo, productos: (t) => t.productos, unidades: (t) => t.unidades, valor: (t) => t.valorCentavos });
   if (error) return <AlertaError error={error} />;
   const r = data?.resumen;
   const maximo = Math.max(0, ...(data?.porTipo.map((t) => t.valorCentavos) ?? []));
-  const tipos = useOrdenLocal(data?.porTipo, { tipo: (t) => t.tipo, productos: (t) => t.productos, unidades: (t) => t.unidades, valor: (t) => t.valorCentavos });
 
   return (
     <>
@@ -30,7 +31,7 @@ export function ReporteInventario() {
       </div>
       <div className="infobox-container fila-indicadores">
         <Infobox color="green" icono="money" valor={r && `Bs ${r.valor}`} titulo="Valor del inventario" ayuda="Valor del stock al costo." />
-        <Infobox color="blue" icono="medkit" valor={r?.productos} titulo="Productos activos" ayuda="Productos en el catálogo." />
+        <Infobox color="blue" icono={iconoProducto()} valor={r?.productos} titulo="Productos activos" ayuda="Productos en el catálogo." />
         <Infobox color="blue" icono="cubes" valor={r?.unidades} titulo="Unidades en stock" ayuda="Unidades en existencia." />
         <Infobox color="orange" icono="exclamation-triangle" valor={r?.stockBajo} titulo={r?.sinStock ? `Stock bajo · ${r.sinStock} sin stock` : 'Stock bajo'} ayuda="En o bajo el mínimo." />
       </div>

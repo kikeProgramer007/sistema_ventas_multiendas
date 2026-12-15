@@ -7,6 +7,8 @@ import { VentasService } from './ventas.service.js';
 import { TicketService } from './ticket.service.js';
 import { ExportacionService } from '../../shared/exportacion/exportacion.service.js';
 import { clienteSchema, type ClienteDto } from '../clientes/clientes.schemas.js';
+import { catalogo as catalogoSchema } from '../cotizaciones/cotizaciones.schemas.js';
+import type { CatalogoQuery } from '../cotizaciones/cotizaciones.types.js';
 import {
   anularVentaSchema,
   buscarSchema,
@@ -38,6 +40,25 @@ export class VentasController {
   @Get('productos')
   buscarProductos(@Query({ schema: buscarSchema }) query: BuscarQuery) {
     return this.ventas.buscarProductos(query);
+  }
+
+  // GET /api/ventas/catalogo  -> catálogo con imágenes de la caja (el mismo de Cotizaciones)
+  @RequierePermiso('nueva_venta')
+  @Get('catalogo/filtros')
+  filtrosCatalogo() {
+    return this.ventas.filtrosCatalogo();
+  }
+
+  @RequierePermiso('nueva_venta')
+  @Get('catalogo/:id')
+  fichaCatalogo(@Param('id', ParseIntPipe) id: number) {
+    return this.ventas.fichaCatalogo(id);
+  }
+
+  @RequierePermiso('nueva_venta')
+  @Get('catalogo')
+  catalogo(@Query({ schema: catalogoSchema }) query: CatalogoQuery) {
+    return this.ventas.catalogo(query);
   }
 
   // GET /api/ventas/clientes?q=juan  -> selector de cliente de la caja

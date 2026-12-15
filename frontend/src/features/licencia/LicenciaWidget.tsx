@@ -49,11 +49,17 @@ export function LicenciaWidget() {
                 ) : l.estado === 'prueba' ? (
                   <span className="label label-warning">Prueba · {l.diasRestantes} {l.diasRestantes === 1 ? 'día' : 'días'}</span>
                 ) : (
-                  <span className="label label-danger">Prueba terminada</span>
+                  <span className="label label-danger">{l.modalidad === 'SUSCRIPCION' ? 'Suscripción vencida' : 'Prueba terminada'}</span>
                 )}
               </td>
             </tr>
-            {l.estado === 'activada' ? (
+            {l.modalidad === 'SUSCRIPCION' && (
+              <>
+                <tr><th>Plan</th><td>{l.plan ?? '—'}</td></tr>
+                <tr><th>Vence</th><td>{fecha(l.vence)}{l.diasParaVencer !== null && l.estado === 'activada' ? ` (${l.diasParaVencer} ${l.diasParaVencer === 1 ? 'día' : 'días'})` : ''}</td></tr>
+              </>
+            )}
+            {l.estado === 'activada' || l.modalidad === 'SUSCRIPCION' ? (
               <>
                 <tr><th>Licenciado a</th><td>{l.empresa}</td></tr>
                 <tr><th>Serial</th><td>{l.serial ? <DatoOculto valor={l.serial} nombre="serial" /> : "—"}</td></tr>
