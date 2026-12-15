@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { Licencia } from './api';
 import { ActivarLicenciaModal } from './ActivarLicenciaModal';
+import { modalidad } from '@/features/tienda/perfil';
 
 // Aviso arriba del contenido mientras el sistema está en período de prueba.
 export function BarraPrueba({ licencia }: { licencia: Licencia }) {
   const { puede } = useAuth();
   const [activando, setActivando] = useState(false);
-  if (licencia.estado !== 'prueba') return null;
+  if (licencia.estado !== 'prueba' || modalidad === 'nube') return null;
   const urgente = licencia.diasRestantes <= 7;
   const dias = licencia.diasRestantes === 1 ? 'queda 1 día' : `quedan ${licencia.diasRestantes} días`;
 
